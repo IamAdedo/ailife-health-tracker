@@ -1,0 +1,1 @@
+this is the alternative app to use health sensor on smartwatch made by DW
