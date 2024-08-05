@@ -120,6 +120,7 @@ public class OxygenManager  {
         }
         this.isMeasuring = false;
         HealthMeasureListener healthMeasureListener = this.healthMeasureListener;
+        this.mSensorManager = null;
         if (healthMeasureListener != null) {
             healthMeasureListener.onstop();
         }

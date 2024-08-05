@@ -1,29 +1,48 @@
 package com.ailife.betterhealth;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
+import com.smart.cc.stepcounter.PEDOMETERALG;
+
 
 public class MainActivity extends AppCompatActivity {
 
     Button btoxygen;
     Button bthr;
-
-
+    Button btpedometer;
+    Button btstop;
+    TextView textview;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-
+        SensorManager sensorManager = (SensorManager) this.getSystemService(Context.SENSOR_SERVICE);
         btoxygen = (Button) findViewById(R.id.oxygenbutton);
         bthr = (Button) findViewById(R.id.hrbutton);
+        btpedometer = (Button) findViewById(R.id.pedometerbutton);
+        btstop = (Button) findViewById(R.id.stopbutton);
+        textview = (TextView) findViewById(R.id.textView);
+        Sensor stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
+        Sensor stepSensor2 = sensorManager.getDefaultSensor(18);
+        Sensor hrSensor = sensorManager.getDefaultSensor(65599);
+        Sensor oxygenSensor = sensorManager.getDefaultSensor(65596);
+        textview.setText("default step sensor:"+ stepSensor+"\n DW step sensor:"+ stepSensor2+"\n heart rate sensor:"+ hrSensor+"\n blood oxygen sensor:"+ oxygenSensor);
+        if(!(PEDOMETERALG.enable()>0)){
+            Toast.makeText(getApplicationContext(), "pedometer unavailable", Toast.LENGTH_LONG).show();
+        }
         btoxygen.setOnClickListener(new View.OnClickListener() {
             @Override
 
             public void onClick(View view) {
-                Toast.makeText(getApplicationContext(), "test blood oxygen", Toast.LENGTH_LONG).show();
+                Toast.makeText(getApplicationContext(), "test blood oxygen", Toast.LENGTH_SHORT).show();
                 OxygenManager.getInstance().start(getApplicationContext(),false, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
@@ -37,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onHealthMeasure(int i) {
                         btoxygen.setText(i+"");
+
                     }
 
                     @Override
@@ -46,16 +66,15 @@ public class MainActivity extends AppCompatActivity {
 
                     @Override
                     public void onstop() {
-
+                        btoxygen.setText("blood oxygen");
                     }
                 })
             ;}
         });
         bthr.setOnClickListener(new View.OnClickListener() {
             @Override
-
             public void onClick(View view) {
-                Toast.makeText(getApplicationContext(), "test heart rate", Toast.LENGTH_LONG).show();
+                Toast.makeText(getApplicationContext(), "test heart rate", Toast.LENGTH_SHORT).show();
                 OxygenManager.getInstance().start(getApplicationContext(),true, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
@@ -69,6 +88,7 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onHealthMeasure(int i) {
                         bthr.setText(i+"");
+
                     }
 
                     @Override
@@ -78,11 +98,24 @@ public class MainActivity extends AppCompatActivity {
 
                     @Override
                     public void onstop() {
-
+                        bthr.setText("heart rate");
                     }
                 })
                 ;}
         });
+        btpedometer.setOnClickListener(new View.OnClickListener() {
+            @Override
 
+            public void onClick(View view) {
+                btpedometer.setText(PEDOMETERALG.getSteps()+"step");
+                ;}
+        });
+        btstop.setOnClickListener(new View.OnClickListener() {
+            @Override
+
+            public void onClick(View view) {
+                OxygenManager.getInstance().stop();
+                ;}
+        });
     }
 }
