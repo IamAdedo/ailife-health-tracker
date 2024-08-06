@@ -95,8 +95,10 @@ public class OxygenManager  {
             this.mSensorManager = sensorManager;
             if(this.measuringHeartRate) {
                 this.mSensor = sensorManager.getDefaultSensor(65599);
+                //this.mSensor = sensorManager.getDefaultSensor(65598);
             }else {
                 this.mSensor = sensorManager.getDefaultSensor(65596);
+                //this.mSensor = sensorManager.getDefaultSensor(65600);
             }
             Log.d(TAG, "mSensor = " + this.mSensor + " port = 65596");
             this.mSensorManager.registerListener(this.mDataListener, this.mSensor, 3);

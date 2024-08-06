@@ -12,6 +12,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
+import java.util.List;
+
 
 public class MainActivity extends AppCompatActivity {
 
@@ -31,10 +33,10 @@ public class MainActivity extends AppCompatActivity {
         btstop = (Button) findViewById(R.id.stopbutton);
         textview = (TextView) findViewById(R.id.textView);
         Sensor stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-        Sensor stepSensor2 = sensorManager.getDefaultSensor(18);
+        List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
         Sensor hrSensor = sensorManager.getDefaultSensor(65599);
         Sensor oxygenSensor = sensorManager.getDefaultSensor(65596);
-        textview.setText("default step sensor:"+ stepSensor+"\n DW step sensor:"+ stepSensor2+"\n heart rate sensor:"+ hrSensor+"\n blood oxygen sensor:"+ oxygenSensor);
+        textview.setText("default step sensor:"+ stepSensor+"\n DW sensor list:"+ stepSensor2+"\n heart rate sensor:"+ hrSensor+"\n blood oxygen sensor:"+ oxygenSensor);
         if(!(PEDOMETERALG.enable()>0)){
             Toast.makeText(getApplicationContext(), "pedometer unavailable", Toast.LENGTH_LONG).show();
         }

@@ -4,79 +4,87 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context="com.ailife.betterhealth.MainActivity">
+    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+        <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:tools="http://schemas.android.com/tools"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <Button
+                android:id="@id/oxygenbutton"
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:background="@android:color/darker_gray"
+                android:text="blood oxygen"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginStart="108dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginEnd="103dp"
+                android:textColor="@android:color/white"
+                android:textStyle="bold" />
 
+            <Button
+                android:id="@+id/hrbutton"
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/oxygenbutton"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginStart="108dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginEnd="103dp"
+                android:background="@android:color/darker_gray"
+                android:text="heart rate"
+                android:textColor="@android:color/white"
+                android:textStyle="bold" />
 
-    <Button
-        android:id="@id/oxygenbutton"
-        android:layout_width="200dp"
-        android:layout_height="wrap_content"
-        android:background="@android:color/darker_gray"
-        android:text="blood oxygen"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="108dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="103dp"
-        android:textColor="@android:color/white"
-        android:textStyle="bold" />
+            <Button
+                android:id="@+id/pedometerbutton"
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/hrbutton"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginStart="110dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginEnd="101dp"
+                android:background="@android:color/darker_gray"
+                android:text="pedometer"
+                android:textColor="@android:color/white"
+                android:textStyle="bold" />
+            <Button
+                android:id="@+id/stopbutton"
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/pedometerbutton"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginStart="110dp"
+                android:layout_marginTop="18dp"
+                android:layout_marginEnd="101dp"
+                android:background="@android:color/darker_gray"
+                android:text="stop"
+                android:textColor="@android:color/white"
+                android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/hrbutton"
-        android:layout_width="200dp"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/oxygenbutton"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="108dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="103dp"
-        android:background="@android:color/darker_gray"
-        android:text="heart rate"
-        android:textColor="@android:color/white"
-        android:textStyle="bold" />
+            <TextView
+                android:id="@+id/textView"
+                android:layout_width="413dp"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginStart="-2dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="0dp"
+                android:text="text for textview"
+                android:layout_below="@+id/stopbutton"
+                android:textColor="@android:color/holo_red_dark"
+                android:textSize="15dp" />
 
-    <Button
-        android:id="@+id/pedometerbutton"
-        android:layout_width="200dp"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/hrbutton"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="110dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="101dp"
-        android:background="@android:color/darker_gray"
-        android:text="pedometer"
-        android:textColor="@android:color/white"
-        android:textStyle="bold" />
-    <Button
-        android:id="@+id/stopbutton"
-        android:layout_width="200dp"
-        android:layout_height="wrap_content"
-        android:layout_below="@+id/pedometerbutton"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="110dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="101dp"
-        android:background="@android:color/darker_gray"
-        android:text="stop"
-        android:textColor="@android:color/white"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/textView"
-        android:layout_width="413dp"
-        android:layout_height="272dp"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_marginStart="-2dp"
-        android:layout_marginTop="3dp"
-        android:layout_marginEnd="0dp"
-        android:text="text for textview"
-        android:textColor="@android:color/holo_red_dark"
-        android:textSize="15dp" />
-
+        </RelativeLayout>
+    </ScrollView>
 
 </RelativeLayout>
