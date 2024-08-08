@@ -13,6 +13,11 @@ import android.os.Looper;
 
 /* loaded from: classes.dex */
 
+enum MeasureType {
+    Measure_HeartRate,
+    Measure_BloodOxygen,
+    Measure_BloodPressure
+}
 
 
 
@@ -27,7 +32,7 @@ public class OxygenManager  {
     private PowerManager.WakeLock wakeLock;
     private int heartValue = 0;
     private boolean isMeasuring = false;
-    private boolean measuringHeartRate = true;
+    private MeasureType measureType = MeasureType.Measure_HeartRate;
     private final Handler mHandler = new Handler(Looper.getMainLooper(), new Handler.Callback() { // from class: com.dw.oxygen.OxygenManager$$ExternalSyntheticLambda0
         @Override // android.os.Handler.Callback
         public final boolean handleMessage(Message message) {
@@ -51,7 +56,7 @@ public class OxygenManager  {
             Log.d(OxygenManager.TAG, sb.toString());
             int i2 = (int) sensorEvent.values[0];
             float f;
-            if(OxygenManager.this.measuringHeartRate){
+            if(OxygenManager.this.measureType == MeasureType.Measure_HeartRate){
                 f = sensorEvent.values[1];
             }else{
                 f = sensorEvent.values[2];
@@ -78,12 +83,12 @@ public class OxygenManager  {
     };
 
 
-    public void start(Context context, boolean measureHeartRate, HealthMeasureListener healthMeausureListener) {
+    public void start(Context context, MeasureType measureWhat, HealthMeasureListener healthMeausureListener) {
         Log.d(TAG, "manager start");
         this.context = context;
         this.isMeasuring = false;
         this.healthMeasureListener = healthMeausureListener;
-        this.measuringHeartRate = measureHeartRate;
+        this.measureType = measureWhat;
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         if (powerManager != null) {
             PowerManager.WakeLock newWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "betterHealth::oxygenSensor");
@@ -93,7 +98,7 @@ public class OxygenManager  {
         if (this.mSensorManager == null) {
             SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
             this.mSensorManager = sensorManager;
-            if(this.measuringHeartRate) {
+            if(OxygenManager.this.measureType == MeasureType.Measure_HeartRate) {
                 this.mSensor = sensorManager.getDefaultSensor(65599);
                 //this.mSensor = sensorManager.getDefaultSensor(65598);
             }else {
