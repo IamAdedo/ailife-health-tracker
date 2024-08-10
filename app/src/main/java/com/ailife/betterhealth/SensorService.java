@@ -6,7 +6,6 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
-import android.hardware.SensorEventListener;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -15,20 +14,14 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-
 public class SensorService extends Service {
 
     private static final String TAG = SensorService.class.getSimpleName();
 
     Runnable mRunnable;
     Handler m_Handler;
+    int errorcount;
+    int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
@@ -44,11 +37,21 @@ public class SensorService extends Service {
         mRunnable = new Runnable(){
             @Override
             public void run() {
-                OxygenManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+                errorcount = 0;
+                for (int j=0;j<=10;j++){
+                    buffer[j]=0;
+                }
+                OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if(i>0){
-                            Log.d(TAG, "on sensor error");
+                            errorcount++;
+                            Log.d(TAG, "on sensor error"+errorcount);
+                            if(errorcount>5){
+                                Log.d(TAG, "watch is not worn, give up.");
+                                OpticalSensorManager.getInstance().stop();
+                                Logger.getInstance().Log(getApplicationContext(),"failed");
+                            }
                         }
                     }
 
@@ -56,7 +59,16 @@ public class SensorService extends Service {
                     public void onHealthMeasure(int i) {
                         if(i != 0){
                             Log.d(TAG, " got heartrate:"+i );
-                            OxygenManager.getInstance().stop();
+                            for (int j=10;j>0;j--){
+                                buffer[j]=buffer[j-1];
+                            }
+                            buffer[0]=i;
+                            if(buffer[10]!=0){
+                                int stableval=(buffer[0]+buffer[1]+buffer[2])/3;
+                                Log.d(TAG, "stable value:"+stableval );
+                                OpticalSensorManager.getInstance().stop();
+                                Logger.getInstance().Log(getApplicationContext(),String.valueOf(stableval));
+                            }
                         }
                     }
 
@@ -70,12 +82,19 @@ public class SensorService extends Service {
 
                     }
                 });
-                m_Handler.postDelayed(mRunnable, 30000);// move this inside the run method
+                m_Handler.postDelayed(mRunnable, Settings.getInstance().getInterval()* 60000L);// move this inside the run method
             }
         };
         mRunnable.run(); // missing
         return START_STICKY;
     }
+    @Override
+    public void onDestroy(){
+        OpticalSensorManager.getInstance().stop();
+        Log.d(TAG,"foreground service stopped");
+    }
+
+
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

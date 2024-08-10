@@ -21,10 +21,10 @@ enum MeasureType {
 
 
 
-public class OxygenManager  {
+public class OpticalSensorManager {
     private static final long DELAY_TIME = 30000;
-    private static final String TAG = "OxygenManager";
-    private  static OxygenManager bloodPressureManager;
+    private static final String TAG = "OpticalSensorManager";
+    private  static OpticalSensorManager opticalSensorManager;
     private Context context;
     private HealthMeasureListener healthMeasureListener;
     private Sensor mSensor;
@@ -33,13 +33,13 @@ public class OxygenManager  {
     private int heartValue = 0;
     private boolean isMeasuring = false;
     private MeasureType measureType = MeasureType.Measure_HeartRate;
-    private final Handler mHandler = new Handler(Looper.getMainLooper(), new Handler.Callback() { // from class: com.dw.oxygen.OxygenManager$$ExternalSyntheticLambda0
+    private final Handler mHandler = new Handler(Looper.getMainLooper(), new Handler.Callback() { // from class: com.dw.oxygen.OpticalSensorManager$$ExternalSyntheticLambda0
         @Override // android.os.Handler.Callback
         public final boolean handleMessage(Message message) {
             return true;
         }
     });
-    private final SensorEventListener mDataListener = new SensorEventListener() { // from class: com.dw.oxygen.OxygenManager.1
+    private final SensorEventListener mDataListener = new SensorEventListener() { // from class: com.dw.oxygen.OpticalSensorManager.1
         @Override // android.hardware.SensorEventListener
         public void onAccuracyChanged(Sensor sensor, int i) {
         }
@@ -53,31 +53,28 @@ public class OxygenManager  {
             for (int i = 0; i < sensorEvent.values.length; i++) {
                 sb.append("values[" + i + "] = " + sensorEvent.values[i] + "    ");
             }
-            Log.d(OxygenManager.TAG, sb.toString());
+            Log.d(OpticalSensorManager.TAG, sb.toString());
             int i2 = (int) sensorEvent.values[0];
             float f;
-            if(OxygenManager.this.measureType == MeasureType.Measure_HeartRate){
+            if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate){
                 f = sensorEvent.values[1];
             }else{
                 f = sensorEvent.values[2];
             }
             
             if (i2 == 0) {
-                OxygenManager.this.mHandler.removeMessages(0);
-                OxygenManager.this.healthMeasureListener.onError(1);
-                OxygenManager.this.isMeasuring = false;
+                OpticalSensorManager.this.healthMeasureListener.onError(1);
+                OpticalSensorManager.this.isMeasuring = false;
                 return;
             }
-            OxygenManager.this.healthMeasureListener.onError(0);
-            if (!OxygenManager.this.isMeasuring) {
-                OxygenManager.this.healthMeasureListener.onstart();
-                OxygenManager.this.isMeasuring = true;
-                OxygenManager.this.mHandler.removeMessages(0);
-                OxygenManager.this.mHandler.sendEmptyMessageDelayed(0, OxygenManager.DELAY_TIME);
+            OpticalSensorManager.this.healthMeasureListener.onError(0);
+            if (!OpticalSensorManager.this.isMeasuring) {
+                OpticalSensorManager.this.healthMeasureListener.onstart();
+                OpticalSensorManager.this.isMeasuring = true;
             }
             if (f > 0.0f) {
-                OxygenManager.this.heartValue = (int) f;
-                OxygenManager.this.healthMeasureListener.onHealthMeasure(OxygenManager.this.heartValue);
+                OpticalSensorManager.this.heartValue = (int) f;
+                OpticalSensorManager.this.healthMeasureListener.onHealthMeasure(OpticalSensorManager.this.heartValue);
             }
         }
     };
@@ -98,7 +95,7 @@ public class OxygenManager  {
         if (this.mSensorManager == null) {
             SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
             this.mSensorManager = sensorManager;
-            if(OxygenManager.this.measureType == MeasureType.Measure_HeartRate) {
+            if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate) {
                 this.mSensor = sensorManager.getDefaultSensor(65599);
                 //this.mSensor = sensorManager.getDefaultSensor(65598);
             }else {
@@ -108,14 +105,10 @@ public class OxygenManager  {
             Log.d(TAG, "mSensor = " + this.mSensor + " port = 65596");
             this.mSensorManager.registerListener(this.mDataListener, this.mSensor, 3);
         }
-        this.mHandler.removeMessages(1);
-        this.mHandler.sendEmptyMessageDelayed(1, 2000L);
     }
 
 
     public void stop() {
-        this.mHandler.removeMessages(1);
-        this.mHandler.removeMessages(0);
         Log.d(TAG, "manager stop");
         PowerManager.WakeLock wakeLock = this.wakeLock;
         if (wakeLock != null && wakeLock.isHeld()) {
@@ -132,15 +125,15 @@ public class OxygenManager  {
             healthMeasureListener.onstop();
         }
     }
-    public static OxygenManager getInstance() {
-        if (bloodPressureManager == null) {
-            synchronized (OxygenManager.class) {
-                if (bloodPressureManager == null) {
-                    bloodPressureManager = new OxygenManager();
+    public static OpticalSensorManager getInstance() {
+        if (opticalSensorManager == null) {
+            synchronized (OpticalSensorManager.class) {
+                if (opticalSensorManager == null) {
+                    opticalSensorManager = new OpticalSensorManager();
                 }
             }
         }
-        return bloodPressureManager;
+        return opticalSensorManager;
     }
 
 

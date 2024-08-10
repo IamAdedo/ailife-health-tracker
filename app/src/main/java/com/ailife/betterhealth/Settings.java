@@ -1,0 +1,44 @@
+package com.ailife.betterhealth;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public class Settings {
+    int intervalStorage=2;
+    boolean backgroundEnabledStorage=true;
+    private static Settings settings;
+
+    public void setInterval(int interval){
+        intervalStorage=interval;
+    }
+    public int getInterval(){
+        return intervalStorage;
+    }
+    public void setBackgroundEnable(boolean enabled){
+        backgroundEnabledStorage=enabled;
+    }
+    public boolean getBackgroundEnable(){
+        return backgroundEnabledStorage;
+    }
+    public void saveSettings(Context context){
+        SharedPreferences pref = context.getSharedPreferences("Settings", Context.MODE_PRIVATE);
+        pref.edit()
+                .putBoolean("backgroundEnabled", backgroundEnabledStorage)
+                .putInt("interval", intervalStorage)
+                .apply();
+    }
+    public void restoreSettings(Context context){
+        backgroundEnabledStorage = context.getSharedPreferences("Settings", Context.MODE_PRIVATE).getBoolean("backgroundEnabled", false);
+        intervalStorage = context.getSharedPreferences("Settings", Context.MODE_PRIVATE).getInt("interval", 15);
+    }
+    public static Settings getInstance() {
+        if (settings == null) {
+            synchronized (Settings.class) {
+                if (settings == null) {
+                    settings = new Settings();
+                }
+            }
+        }
+        return settings;
+    }
+}

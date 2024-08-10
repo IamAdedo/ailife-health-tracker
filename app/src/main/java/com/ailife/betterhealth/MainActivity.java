@@ -3,13 +3,8 @@ package com.ailife.betterhealth;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkManager;
 
-import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -19,7 +14,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -32,7 +26,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.io.File;
 
 public class MainActivity extends AppCompatActivity {
@@ -62,6 +55,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(getApplicationContext(), "pedometer unavailable", Toast.LENGTH_LONG).show();
         }
         RequestPermission();
+        Logger.getInstance().createFile(this);
         StartBackgroundLogger(5216,1);
         File file = new File(getExternalFilesDir(null).getAbsolutePath()+"/log.txt");
         if (!file.exists()) {
@@ -89,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
 
             public void onClick(View view) {
                 Toast.makeText(getApplicationContext(), "test blood oxygen", Toast.LENGTH_SHORT).show();
-                OxygenManager.getInstance().start(getApplicationContext(),MeasureType.Measure_BloodOxygen, new HealthMeasureListener() {
+                OpticalSensorManager.getInstance().start(getApplicationContext(),MeasureType.Measure_BloodOxygen, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if (i == 1) {
@@ -121,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 Toast.makeText(getApplicationContext(), "test heart rate", Toast.LENGTH_SHORT).show();
-                OxygenManager.getInstance().start(getApplicationContext(),MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+                OpticalSensorManager.getInstance().start(getApplicationContext(),MeasureType.Measure_HeartRate, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if(i == 1) {
@@ -160,7 +154,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
 
             public void onClick(View view) {
-                OxygenManager.getInstance().stop();
+                OpticalSensorManager.getInstance().stop();
                 ;}
         });
     }
