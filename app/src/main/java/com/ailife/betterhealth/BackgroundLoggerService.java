@@ -1,14 +1,9 @@
 package com.ailife.betterhealth;
 
 
-import android.app.Service;
 import android.app.job.JobParameters;
 import android.app.job.JobService;
-import android.content.Intent;
-import android.os.IBinder;
 import android.util.Log;
-
-import androidx.annotation.Nullable;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -23,7 +18,7 @@ public class BackgroundLoggerService extends JobService {
     @Override
     public boolean onStartJob(JobParameters params) {
         Log.d(TAG, "background service started");
-        OxygenManager.getInstance().start(this, MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+        OpticalSensorManager.getInstance().start(this, MeasureType.Measure_HeartRate, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
                 if(i>0){
@@ -35,7 +30,7 @@ public class BackgroundLoggerService extends JobService {
             public void onHealthMeasure(int i) {
                 if(i != 0){
                     Log.d(TAG, " got heartrate:"+i );
-                    OxygenManager.getInstance().stop();
+                    OpticalSensorManager.getInstance().stop();
                     File file = new File(getFilesDir().getAbsolutePath());
                     try {
                         FileOutputStream fileOutputStream = new FileOutputStream(file);
@@ -70,7 +65,7 @@ public class BackgroundLoggerService extends JobService {
 
     @Override
     public boolean onStopJob(JobParameters params) {
-        OxygenManager.getInstance().stop();
+        OpticalSensorManager.getInstance().stop();
         Log.d(TAG, "background service stopped");
         return true;
     }
