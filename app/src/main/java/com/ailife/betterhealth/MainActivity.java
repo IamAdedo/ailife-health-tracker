@@ -154,7 +154,6 @@ public class MainActivity extends AppCompatActivity {
 
             public void onClick(View view) {
                 btpedometer.setText(PEDOMETERALG.getSteps()+"step");
-                getApplicationContext().startService(new Intent(getApplicationContext(), BackgroundLoggerService.class));
                 ;}
         });
         btstop.setOnClickListener(new View.OnClickListener() {
@@ -179,18 +178,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     public void StartBackgroundLogger(int id, int interval){
-        final JobScheduler jobScheduler = (JobScheduler) getSystemService(
-                Context.JOB_SCHEDULER_SERVICE);
-        final ComponentName name = new ComponentName(this, BackgroundLoggerService.class);
-        final JobInfo jobInfo = new JobInfo.Builder(id, name)
-                .setPeriodic(TimeUnit.MINUTES.toMillis(interval),30000)
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setPersisted(true)
-                .build();
-        final int result = jobScheduler.schedule(jobInfo);
-        if (result == JobScheduler.RESULT_SUCCESS) {
-            Log.d(TAG, "Scheduled job successfully!");
-        }
+        Intent i = new Intent(this, SensorService.class);
+        this.startService(i);
     }
     public void StopBackgroundLogger(){
         final JobScheduler jobScheduler = (JobScheduler) getSystemService(

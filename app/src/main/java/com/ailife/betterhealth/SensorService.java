@@ -1,0 +1,109 @@
+package com.ailife.betterhealth;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.hardware.SensorEventListener;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.util.Log;
+
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+public class SensorService extends Service {
+
+    private static final String TAG = SensorService.class.getSimpleName();
+
+    Runnable mRunnable;
+    Handler m_Handler;
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        Log.d(TAG,"foreground service started");
+        createNotificationChannel();
+        startForeground(1, getNotification());
+        m_Handler = new Handler();
+        mRunnable = new Runnable(){
+            @Override
+            public void run() {
+                OxygenManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+                    @Override
+                    public void onError(int i) {
+                        if(i>0){
+                            Log.d(TAG, "on sensor error");
+                        }
+                    }
+
+                    @Override
+                    public void onHealthMeasure(int i) {
+                        if(i != 0){
+                            Log.d(TAG, " got heartrate:"+i );
+                            OxygenManager.getInstance().stop();
+                        }
+                    }
+
+                    @Override
+                    public void onstart() {
+
+                    }
+
+                    @Override
+                    public void onstop() {
+
+                    }
+                });
+                m_Handler.postDelayed(mRunnable, 30000);// move this inside the run method
+            }
+        };
+        mRunnable.run(); // missing
+        return START_STICKY;
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel serviceChannel = new NotificationChannel(
+                    "1",
+                    "foreground service notification",
+                    NotificationManager.IMPORTANCE_MIN
+            );
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(serviceChannel);
+        }
+    }
+    private Notification getNotification() {
+        Intent notificationIntent = new Intent(this, MainActivity.class);
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0,
+                notificationIntent,
+                PendingIntent.FLAG_IMMUTABLE);
+                NotificationCompat.Builder builder = new NotificationCompat.Builder(this, "1")
+                .setContentTitle("useless notification")
+                .setContentText("logging your health data")
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentIntent(pendingIntent)
+                .setOngoing(true);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
+        return builder.build();
+    }
+}
