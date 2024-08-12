@@ -16,25 +16,24 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.Manifest;
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
 import java.util.List;
-import java.io.File;
 
 public class MainActivity extends AppCompatActivity {
 
     Button btoxygen;
     Button bthr;
+    Button btpressure;
     Button btpedometer;
     Button btstop;
+    Button btok;
     TextView textview;
+    EditText editText;
     private static final String TAG = MainActivity.class.getSimpleName();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,9 +42,12 @@ public class MainActivity extends AppCompatActivity {
         SensorManager sensorManager = (SensorManager) this.getSystemService(Context.SENSOR_SERVICE);
         btoxygen = (Button) findViewById(R.id.oxygenbutton);
         bthr = (Button) findViewById(R.id.hrbutton);
+        btpressure = (Button) findViewById(R.id.pressurebutton);
         btpedometer = (Button) findViewById(R.id.pedometerbutton);
         btstop = (Button) findViewById(R.id.stopbutton);
+        btok = (Button) findViewById(R.id.okbutton);
         textview = (TextView) findViewById(R.id.textView);
+        editText = (EditText) findViewById(R.id.editText);
         Sensor stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
         Sensor hrSensor = sensorManager.getDefaultSensor(65599);
@@ -56,26 +58,7 @@ public class MainActivity extends AppCompatActivity {
         }
         RequestPermission();
         Logger.getInstance().createFile(this);
-        StartBackgroundLogger(5216,1);
-        File file = new File(getExternalFilesDir(null).getAbsolutePath()+"/log.txt");
-        if (!file.exists()) {
-            try {
-                file.createNewFile();
-            } catch (IOException ioe) {
-                ioe.printStackTrace();
-            }
-        }
-        try {
-            FileOutputStream fileOutputStream = new FileOutputStream(file);
-            OutputStreamWriter writer = new OutputStreamWriter(fileOutputStream);
-            writer.append("start app");
-            writer.close();
-            fileOutputStream.close();
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        restoreUI();
 
 
         btoxygen.setOnClickListener(new View.OnClickListener() {
@@ -94,7 +77,7 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onHealthMeasure(int i) {
+                    public void onHealthMeasure(int i, int j) {
                         btoxygen.setText(i+"");
 
                     }
@@ -126,7 +109,7 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onHealthMeasure(int i) {
+                    public void onHealthMeasure(int i, int j) {
                         bthr.setText(i+"");
 
                     }
@@ -139,6 +122,38 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onstop() {
                         bthr.setText("heart rate");
+                    }
+                })
+                ;}
+        });
+        btpressure.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Toast.makeText(getApplicationContext(), "test blood pressure", Toast.LENGTH_SHORT).show();
+                OpticalSensorManager.getInstance().start(getApplicationContext(),MeasureType.Measure_BloodPressure, new HealthMeasureListener() {
+                    @Override
+                    public void onError(int i) {
+                        if(i == 1) {
+                            btpressure.setText("error");
+                        }else{
+                            btpressure.setText("measuring");
+                        }
+                    }
+
+                    @Override
+                    public void onHealthMeasure(int i, int j) {
+                        btpressure.setText(i+"/"+j);
+
+                    }
+
+                    @Override
+                    public void onstart() {
+
+                    }
+
+                    @Override
+                    public void onstop() {
+                        btpressure.setText("blood pressure");
                     }
                 })
                 ;}
@@ -157,6 +172,25 @@ public class MainActivity extends AppCompatActivity {
                 OpticalSensorManager.getInstance().stop();
                 ;}
         });
+        btok.setOnClickListener(new View.OnClickListener() {
+            @Override
+
+            public void onClick(View view) {
+                String text= editText.getText().toString();
+                if(text.isEmpty()){
+                    text="0";
+                }
+                int interval = Integer.parseInt(text);
+                if(interval<=0){
+                    com.ailife.betterhealth.Settings.getInstance().setBackgroundEnable(false);
+                }else{
+                    com.ailife.betterhealth.Settings.getInstance().setBackgroundEnable(true);
+                    com.ailife.betterhealth.Settings.getInstance().setInterval(interval);
+                }
+                com.ailife.betterhealth.Settings.getInstance().saveSettings(getApplicationContext());
+
+                ;}
+        });
     }
     public void RequestPermission(){
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
@@ -171,13 +205,26 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         }
     }
-    public void StartBackgroundLogger(int id, int interval){
-        Intent i = new Intent(this, SensorService.class);
-        this.startService(i);
+    private void restoreUI(){
+        com.ailife.betterhealth.Settings.getInstance().restoreSettings(this);
+        if(com.ailife.betterhealth.Settings.getInstance().getBackgroundEnable()) {
+            editText.setText(com.ailife.betterhealth.Settings.getInstance().getInterval()+"");
+        }else{
+            editText.setText("0");
+        }
     }
-    public void StopBackgroundLogger(){
-        final JobScheduler jobScheduler = (JobScheduler) getSystemService(
-                Context.JOB_SCHEDULER_SERVICE);
-        jobScheduler.cancel(5216);
+
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        stopService(new Intent(this, SensorService.class));
+    }
+    @Override
+    public void onPause() {
+        if(com.ailife.betterhealth.Settings.getInstance().getBackgroundEnable()) {
+            startService(new Intent(this, SensorService.class));
+        }
+        super.onPause();
     }
 }

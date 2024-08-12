@@ -2,6 +2,7 @@ package com.ailife.betterhealth;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.widget.Toast;
 
 public class Settings {
     int intervalStorage=2;
@@ -26,6 +27,7 @@ public class Settings {
                 .putBoolean("backgroundEnabled", backgroundEnabledStorage)
                 .putInt("interval", intervalStorage)
                 .apply();
+        Toast.makeText(context, "Settings saved", Toast.LENGTH_SHORT).show();
     }
     public void restoreSettings(Context context){
         backgroundEnabledStorage = context.getSharedPreferences("Settings", Context.MODE_PRIVATE).getBoolean("backgroundEnabled", false);

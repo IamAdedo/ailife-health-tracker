@@ -56,11 +56,11 @@ public class SensorService extends Service {
                     }
 
                     @Override
-                    public void onHealthMeasure(int i) {
+                    public void onHealthMeasure(int i, int j) {
                         if(i != 0){
                             Log.d(TAG, " got heartrate:"+i );
-                            for (int j=10;j>0;j--){
-                                buffer[j]=buffer[j-1];
+                            for (int x=10;x>0;x--){
+                                buffer[x]=buffer[x-1];
                             }
                             buffer[0]=i;
                             if(buffer[10]!=0){
@@ -82,6 +82,7 @@ public class SensorService extends Service {
 
                     }
                 });
+                m_Handler.removeCallbacksAndMessages(null);
                 m_Handler.postDelayed(mRunnable, Settings.getInstance().getInterval()* 60000L);// move this inside the run method
             }
         };
@@ -90,6 +91,7 @@ public class SensorService extends Service {
     }
     @Override
     public void onDestroy(){
+        m_Handler.removeCallbacksAndMessages(null);
         OpticalSensorManager.getInstance().stop();
         Log.d(TAG,"foreground service stopped");
     }
