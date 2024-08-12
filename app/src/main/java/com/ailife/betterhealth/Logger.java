@@ -27,29 +27,11 @@ public class Logger {
             }
         }
     }
-    public void Log(Context context, String data){
+    private void LogFile(Context context, String data){
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        /*
-        FileOutputStream fOut = null;
-        File file = new File(context.getExternalFilesDir(null).getAbsolutePath()+"/log.txt");
-        try {
-            fOut = new FileOutputStream(file);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-        OutputStreamWriter osw = new OutputStreamWriter(fOut);
-        try {
-            osw.append("\nheart rate:"+data+", time:"+sdf.format(new Date()));
-            osw.flush();
-            osw.close();
-            fOut.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        */
         try{
             FileWriter fileWriter = new FileWriter(context.getExternalFilesDir(null).getAbsolutePath()+"/log.txt", true);
-            fileWriter.write("\nheart rate:"+data+", time:"+sdf.format(new Date()));
+            fileWriter.write("\n"+data+", time:"+sdf.format(new Date()));
             fileWriter.close();
         }catch(IOException e){
             e.printStackTrace();
@@ -57,7 +39,15 @@ public class Logger {
         Log.d(TAG, "logged data");
     }
 
-
+    public void Log(Context context, String steps){
+        LogFile(context, "steps:"+steps);
+    }
+    public void Log(Context context, String steps, String hr){
+        LogFile(context, "steps:"+steps+", heartrate:"+hr);
+    }
+    public void Log(Context context, String steps, String hr, String oxygen){
+        LogFile(context, "steps:"+steps+", heartrate:"+hr+", blood oxygen:"+oxygen);
+    }
 
     public static Logger getInstance() {
         if (logger == null) {

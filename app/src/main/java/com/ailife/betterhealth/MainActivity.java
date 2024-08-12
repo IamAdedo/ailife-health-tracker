@@ -32,6 +32,7 @@ public class MainActivity extends AppCompatActivity {
     Button btpedometer;
     Button btstop;
     Button btok;
+    Button btmode;
     TextView textview;
     EditText editText;
     private static final String TAG = MainActivity.class.getSimpleName();
@@ -46,20 +47,17 @@ public class MainActivity extends AppCompatActivity {
         btpedometer = (Button) findViewById(R.id.pedometerbutton);
         btstop = (Button) findViewById(R.id.stopbutton);
         btok = (Button) findViewById(R.id.okbutton);
+        btmode = (Button) findViewById(R.id.modebutton);
         textview = (TextView) findViewById(R.id.textView);
         editText = (EditText) findViewById(R.id.editText);
-        Sensor stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
-        Sensor hrSensor = sensorManager.getDefaultSensor(65599);
-        Sensor oxygenSensor = sensorManager.getDefaultSensor(65596);
-        textview.setText("default step sensor:"+ stepSensor+"\n DW sensor list:"+ stepSensor2+"\n heart rate sensor:"+ hrSensor+"\n blood oxygen sensor:"+ oxygenSensor);
+        textview.setText("sensor list:"+ stepSensor2);
         if(!(PEDOMETERALG.enable()>0)){
             Toast.makeText(getApplicationContext(), "pedometer unavailable", Toast.LENGTH_LONG).show();
         }
         RequestPermission();
         Logger.getInstance().createFile(this);
         restoreUI();
-
 
         btoxygen.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -191,6 +189,30 @@ public class MainActivity extends AppCompatActivity {
 
                 ;}
         });
+        btmode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                int mode= com.ailife.betterhealth.Settings.getInstance().getMode();
+                if(mode>=3){
+                    mode=1;
+                }else{
+                    mode++;
+                }
+                switch (mode){
+                    case 1:
+                        btmode.setText("step");
+                        break;
+                    case 2:
+                        btmode.setText("step+hr");
+                        break;
+                    case 3:
+                        btmode.setText("step+hr+oxygen");
+                        break;
+                }
+                com.ailife.betterhealth.Settings.getInstance().setMode(mode);
+                com.ailife.betterhealth.Settings.getInstance().saveSettings(getApplicationContext());
+                ;}
+        });
     }
     public void RequestPermission(){
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
@@ -211,6 +233,17 @@ public class MainActivity extends AppCompatActivity {
             editText.setText(com.ailife.betterhealth.Settings.getInstance().getInterval()+"");
         }else{
             editText.setText("0");
+        }
+        switch (com.ailife.betterhealth.Settings.getInstance().getMode()){
+            case 1:
+                btmode.setText("step");
+                break;
+            case 2:
+                btmode.setText("step+hr");
+                break;
+            case 3:
+                btmode.setText("step+hr+oxygen");
+                break;
         }
     }
 
