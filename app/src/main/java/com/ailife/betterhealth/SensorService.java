@@ -182,6 +182,7 @@ public class SensorService extends Service {
                         oxygen=stableval+"";
                         Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate, oxygen);
                         updateNotification(String.valueOf(steps), heartrate, oxygen);
+
                         finished=true;
                     }
                 }
