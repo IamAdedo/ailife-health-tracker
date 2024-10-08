@@ -2,4 +2,14 @@
     <string name="app_name">better health tracker</string>
     <string name="download_title">Downloading...</string>
     <string name="download_description">downloading ota update</string>
+    <!-- Preference Titles -->
+    <string name="category_background">Background Logging</string>
+    <string name="category_ota">OTA update</string>
+    <string name="background_enable">Enable background logging</string>
+    <string name="log_type">Datas to Log</string>
+    <string name="auto_update">Check update automatically</string>
+    <string name="update_now">Check update now</string>
+
+    <!-- Messages Preferences -->
+
 </resources>
