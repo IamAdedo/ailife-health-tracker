@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory
+        android:title="@string/category_background"/>
+        <SwitchPreferenceCompat
+            android:key="settingBackgroundEnabled"
+            android:title="@string/background_enable"
+            android:defaultValue="false"
+            />
+        <MultiSelectListPreference
+            android:key="settingLogType"
+            android:title="@string/log_type"
+            android:entries="@array/log_type_entries"
+            android:entryValues="@array/log_type_entryValues"
+            android:dependency="settingBackgroundEnabled"/>
+        <MultiSelectListPreference
+            android:key="settingLogInterval"
+            android:title="@string/log_interval"
+            android:entries="@array/log_interval_entries"
+            android:entryValues="@array/log_interval_entryValues"
+            android:dependency="settingBackgroundEnabled"/>
+
+    <PreferenceCategory
+        android:title="@string/category_ota"/>
+        <SwitchPreferenceCompat
+            android:key="settingAutoUpdateEnabled"
+            android:title="@string/auto_update"
+            android:defaultValue="false" />
+        <Preference
+            android:title="@string/update_now"/>
+
+
+</androidx.preference.PreferenceScreen>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="log_type_entries">
+        <item>"Steps"</item>
+        <item>"Heart rate"</item>
+        <item>"Blood oxygen"</item>
+    </string-array>
+    <array name="log_type_entryValues">
+        <item>steps</item>
+        <item>heartrate</item>
+        <item>bloodoxygen</item>
+    </array>
+    <string-array name="log_interval_entries">
+        <item>"1 minute (excessive battery drain)"</item>
+        <item>"3 minute (excessive battery drain)"</item>
+        <item>"5 minute"</item>
+        <item>"10 minute"</item>
+        <item>"15 minute (recommended)"</item>
+        <item>"20 minute"</item>
+        <item>"30 minute"</item>
+        <item>"60 minute"</item>
+    </string-array>
+    <array name="log_interval_entryValues">
+        <item>1</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>30</item>
+        <item>60</item>
+    </array>
+</resources>
