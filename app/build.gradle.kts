@@ -73,3 +73,8 @@ dependencies {
     implementation(libs.androidx.work.runtime)
 
 }
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
