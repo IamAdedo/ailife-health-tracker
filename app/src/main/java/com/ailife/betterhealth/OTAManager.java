@@ -13,7 +13,7 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Environment;
+import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
@@ -24,6 +24,8 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 
+import okhttp3.Call;
+import okhttp3.Callback;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -31,7 +33,7 @@ import okhttp3.Response;
 
 
 public class OTAManager {
-    private String url;
+
 
     private static final String CHECK_UPDATE_PATH = "https://gitlab.com/ailife8881/better-health-tracker/-/raw/master/OTA/updateInfo.html";
     private static final String FILE_NAME = "betterhealth_ota.apk";
@@ -39,45 +41,23 @@ public class OTAManager {
     private static final String MIME_TYPE = "application/vnd.android.package-archive";
     private static final String PROVIDER_PATH = ".provider";
     private static final String APP_INSTALL_PATH = "application/vnd.android.package-archive";
-
-    public String checkUpdate(Context context,boolean force){
+    Context context;
+    String otaurl;
+    public void checkUpdate(Context ct, boolean force){
+        context=ct;
         ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo ni = cm.getActiveNetworkInfo();
         if ((ni != null && ni.getType() == ConnectivityManager.TYPE_WIFI)||force) {
-            String updateInfo = null;
-            int latestVersionCode = 0;
-            int versionCode = 0;
-            String changeLog = "";
+
             try {
-                updateInfo = httpGet(CHECK_UPDATE_PATH);
+                httpGet(CHECK_UPDATE_PATH);
             } catch (IOException e) {
                 e.printStackTrace();
-                return "ERROR";
-            }
-            try {
-                JSONObject json = new JSONObject(updateInfo);
-                latestVersionCode = json.getInt("version");
-                changeLog = json.getString("changelog");
-                url = json.getString("url");
-            } catch (JSONException e) {
-                e.printStackTrace();
-                return "ERROR";
-            }
-            try {
-                PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-                versionCode = pInfo.versionCode;
-            } catch (PackageManager.NameNotFoundException e) {
-                e.printStackTrace();
-                return "ERROR";
-            }
-            if(latestVersionCode>versionCode){
-                return changeLog;
-            }else{
-                return "LATEST";
+
             }
 
         }
-        return "ERROR";
+
     }
 
 
@@ -90,7 +70,7 @@ public class OTAManager {
         if (file.exists()) file.delete();
 
         DownloadManager downloadManager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-        Uri downloadUri = Uri.parse(url);
+        Uri downloadUri = Uri.parse(otaurl);
         DownloadManager.Request request = new DownloadManager.Request(downloadUri);
         request.setMimeType(MIME_TYPE);
         request.setTitle(context.getString(R.string.download_title));
@@ -139,15 +119,66 @@ public class OTAManager {
             context.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
         }
     }
-    OkHttpClient client = new OkHttpClient();
+    static OkHttpClient client = new OkHttpClient();
 
-    String httpGet(String url) throws IOException {
+    void httpGet(String url) throws IOException {
+
         Request request = new Request.Builder()
                 .url(url)
                 .build();
 
-        try (Response response = client.newCall(request).execute()) {
-            return response.body().string();
-        }
+        Call call = client.newCall(request);
+        call.enqueue(new Callback() {
+            public void onResponse(Call call, Response response) throws IOException {
+                String updateInfo = null;
+                int latestVersionCode = 0;
+                int versionCode = 0;
+                String changeLog = "";
+
+                if(response.code()!=200){
+                    Looper.prepare();
+                    Toast.makeText(context, context.getString(R.string.server_error), Toast.LENGTH_SHORT).show();
+                    Looper.loop();
+                }
+                try {
+                    JSONObject json = new JSONObject(response.body().string());
+                    latestVersionCode = json.getInt("version");
+                    changeLog = json.getString("changelog");
+                    otaurl = json.getString("url");
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                    Looper.prepare();
+                    Toast.makeText(context, context.getString(R.string.unknown_error), Toast.LENGTH_SHORT).show();
+                    Looper.loop();
+                }
+                try {
+                    PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+                    versionCode = pInfo.versionCode;
+                } catch (PackageManager.NameNotFoundException e) {
+                    e.printStackTrace();
+                    Looper.prepare();
+                    Toast.makeText(context, context.getString(R.string.unknown_error), Toast.LENGTH_SHORT).show();
+                    Looper.loop();
+                }
+                if(latestVersionCode>versionCode){
+                    Looper.prepare();
+                    Toast.makeText(context, changeLog, Toast.LENGTH_SHORT).show();
+                    Looper.loop();
+                }else{
+                    Looper.prepare();
+                    Toast.makeText(context, context.getString(R.string.running_latest), Toast.LENGTH_SHORT).show();
+                    Looper.loop();
+                }
+
+
+            }
+
+            public void onFailure(Call call, IOException e) {
+                Looper.prepare();
+                Toast.makeText(context, context.getString(R.string.server_error), Toast.LENGTH_SHORT).show();
+                Looper.loop();
+            }
+        });
+
     }
 }

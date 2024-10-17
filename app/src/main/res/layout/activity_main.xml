@@ -4,123 +4,35 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context="com.ailife.betterhealth.MainActivity">
-    <ScrollView
+    <androidx.viewpager2.widget.ViewPager2
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
-        <RelativeLayout
+        android:id="@+id/viewpager"
+        android:layout_above="@id/tab"/>
+
+
+    <com.google.android.material.tabs.TabLayout
+        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_alignParentBottom="true"
+        android:background="@color/teal_200"
+        android:id="@+id/tab">
+
+        <com.google.android.material.tabs.TabItem
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/black">
-            <Button
-                android:id="@id/oxygenbutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:background="@color/darkGrey"
-                android:text="blood oxygen"
-                android:layout_marginStart="108dp"
-                android:layout_marginTop="18dp"
-                android:layout_centerHorizontal="true"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
+            android:layout_height="wrap_content"
+            android:text="@string/sensor"/>
 
-            <Button
-                android:id="@+id/hrbutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/oxygenbutton"
-                android:layout_marginStart="108dp"
-                android:layout_marginTop="18dp"
-                android:layout_centerHorizontal="true"
-                android:background="@color/darkGrey"
-                android:text="heart rate"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
+        <com.google.android.material.tabs.TabItem
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/history"/>
 
-            <Button
-                android:id="@+id/pressurebutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/hrbutton"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="18dp"
-                android:background="@color/darkGrey"
-                android:text="blood pressure"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
-            <Button
-                android:id="@+id/pedometerbutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/pressurebutton"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="18dp"
-                android:background="@color/darkGrey"
-                android:text="pedometer"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
+        <com.google.android.material.tabs.TabItem
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings"/>
 
-            <Button
-                android:id="@+id/stopbutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/pedometerbutton"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="18dp"
-                android:background="@color/darkGrey"
-                android:text="stop"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="413dp"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentEnd="true"
-                android:layout_marginStart="-2dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginEnd="0dp"
-                android:text="text for textview"
-                android:layout_below="@+id/modebutton"
-                android:textColor="@android:color/holo_red_dark"
-                android:textSize="15dp" />
-
-            <EditText
-                android:id="@+id/editText"
-                android:layout_width="300dp"
-                android:layout_height="50dp"
-                android:layout_marginTop="20dp"
-                android:layout_below="@+id/stopbutton"
-                android:textColor="@color/white"
-                android:hint="background measurement interval"
-                android:layout_centerHorizontal="true"
-                android:ems="10"
-                android:inputType="number" />
-            <Button
-                android:id="@+id/okbutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/editText"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="18dp"
-                android:background="@color/darkGrey"
-                android:text="ok"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
-            <Button
-                android:id="@+id/modebutton"
-                android:layout_width="200dp"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/okbutton"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="18dp"
-                android:background="@color/darkGrey"
-                android:text="mode"
-                android:textColor="@android:color/white"
-                android:textStyle="bold" />
-
-        </RelativeLayout>
-    </ScrollView>
+    </com.google.android.material.tabs.TabLayout>
 
 </RelativeLayout>

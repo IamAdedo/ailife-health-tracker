@@ -10,6 +10,9 @@
         <item>heartrate</item>
         <item>bloodoxygen</item>
     </array>
+    <array name="log_type_default">
+        <item>steps</item>
+    </array>
     <string-array name="log_interval_entries">
         <item>"1 minute (excessive battery drain)"</item>
         <item>"3 minute (excessive battery drain)"</item>
@@ -20,7 +23,7 @@
         <item>"30 minute"</item>
         <item>"60 minute"</item>
     </string-array>
-    <array name="log_interval_entryValues">
+    <string-array name="log_interval_entryValues">
         <item>1</item>
         <item>3</item>
         <item>5</item>
@@ -29,5 +32,5 @@
         <item>20</item>
         <item>30</item>
         <item>60</item>
-    </array>
+    </string-array>
 </resources>

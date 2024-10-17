@@ -10,6 +10,15 @@
     <string name="log_interval">Measurement interval</string>
     <string name="auto_update">Check update automatically</string>
     <string name="update_now">Check update now</string>
+    <string name="settings">Settings</string>
+    <string name="history">History</string>
+    <string name="sensor">Sensor</string>
+    <string name="unknown_error">Unknown error occurred</string>
+    <string name="server_error">Update server is down, please retry later</string>
+    <string name="running_latest">You are up to date</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Messages Preferences -->
 

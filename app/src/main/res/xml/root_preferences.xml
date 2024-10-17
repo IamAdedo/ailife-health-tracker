@@ -12,13 +12,15 @@
             android:title="@string/log_type"
             android:entries="@array/log_type_entries"
             android:entryValues="@array/log_type_entryValues"
-            android:dependency="settingBackgroundEnabled"/>
-        <MultiSelectListPreference
+            android:dependency="settingBackgroundEnabled"
+            android:defaultValue="@array/log_type_default"/>
+        <ListPreference
             android:key="settingLogInterval"
             android:title="@string/log_interval"
             android:entries="@array/log_interval_entries"
             android:entryValues="@array/log_interval_entryValues"
-            android:dependency="settingBackgroundEnabled"/>
+            android:dependency="settingBackgroundEnabled"
+            android:defaultValue="15"/>
 
     <PreferenceCategory
         android:title="@string/category_ota"/>
@@ -27,7 +29,8 @@
             android:title="@string/auto_update"
             android:defaultValue="false" />
         <Preference
-            android:title="@string/update_now"/>
+            android:title="@string/update_now"
+            android:key="checkUpdateNow"/>
 
 
 </androidx.preference.PreferenceScreen>
