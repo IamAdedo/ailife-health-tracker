@@ -2,11 +2,14 @@ package com.ailife.betterhealth;
 
 
 
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
@@ -17,6 +20,7 @@ import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
+import androidx.preference.PreferenceManager;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -43,8 +47,12 @@ public class OTAManager {
     private static final String APP_INSTALL_PATH = "application/vnd.android.package-archive";
     Context context;
     String otaurl;
-    public void checkUpdate(Context ct, boolean force){
-        context=ct;
+
+    public OTAManager(Context context) {
+        this.context = context;
+    }
+
+    public void checkUpdate(boolean force){
         ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo ni = cm.getActiveNetworkInfo();
         if ((ni != null && ni.getType() == ConnectivityManager.TYPE_WIFI)||force) {
@@ -61,7 +69,7 @@ public class OTAManager {
     }
 
 
-    public void enqueueDownload(Context context) {
+    public void enqueueDownload() {
         String destination = context.getExternalFilesDir(null).toString() + "/";
         destination += FILE_NAME;
 
@@ -77,7 +85,9 @@ public class OTAManager {
         request.setDescription(context.getString(R.string.download_description));
 
         // set destination
-        request.setDestinationUri(uri);
+        request.setDestinationInExternalFilesDir(context, null,
+                File.separator + FILE_NAME);
+        //todo: "Inserting private file: Android/data/com.ailife.betterhealth/files/ is not allowed" false error
 
         showInstallOption(context, destination, uri);
         // Enqueue a new download and save the reference
@@ -90,6 +100,7 @@ public class OTAManager {
         BroadcastReceiver onComplete = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
+                Log.d("OTA", "on download complete");
                 try {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                         Uri contentUri = FileProvider.getUriForFile(
@@ -100,7 +111,7 @@ public class OTAManager {
                         Intent install = new Intent(Intent.ACTION_VIEW);
                         install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                        install.setData(contentUri);
+                        install.setDataAndType(contentUri, "application/vnd.android.package-archive");
                         context.startActivity(install);
                     } else {
                         Intent install = new Intent(Intent.ACTION_VIEW);
@@ -116,7 +127,9 @@ public class OTAManager {
             }
         };
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+            context.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_NOT_EXPORTED);
+        //}else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        //    context.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
         }
     }
     static OkHttpClient client = new OkHttpClient();
@@ -161,9 +174,13 @@ public class OTAManager {
                     Looper.loop();
                 }
                 if(latestVersionCode>versionCode){
+                    /*
                     Looper.prepare();
                     Toast.makeText(context, changeLog, Toast.LENGTH_SHORT).show();
                     Looper.loop();
+                    */
+                    updateDialog(changeLog);
+
                 }else{
                     Looper.prepare();
                     Toast.makeText(context, context.getString(R.string.running_latest), Toast.LENGTH_SHORT).show();
@@ -180,5 +197,33 @@ public class OTAManager {
             }
         });
 
+    }
+    private void updateDialog(String changelog){
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        Looper.prepare();
+        builder.setTitle(context.getString(R.string.update_dialog_title))
+                .setMessage(changelog)
+                .setCancelable(true)
+                .setPositiveButton(context.getString(R.string.update_dialog_yes), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        enqueueDownload();
+                    }
+                }).setNegativeButton(context.getString(R.string.update_dialog_disable), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        Toast.makeText(context, context.getString(R.string.update_disable), Toast.LENGTH_SHORT).show();
+                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+                        SharedPreferences.Editor prefEditor = sp.edit();
+                        prefEditor.putBoolean("settingAutoUpdateEnabled", false);
+                        prefEditor.apply();
+                    }
+                }).setNeutralButton(context.getString(R.string.update_dialog_later), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+
+                    }
+                }).show();
+        Looper.loop();
     }
 }

@@ -1,11 +1,9 @@
 package com.ailife.betterhealth;
 
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceScreen;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
@@ -19,8 +17,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         switch (key) {
             case "checkUpdateNow":
-                OTAManager otaManager = new OTAManager();
-                otaManager.checkUpdate(getContext(),true);
+                OTAManager otaManager = new OTAManager(getContext());
+                otaManager.checkUpdate(true);
                 return true;
             default:
                 return false;

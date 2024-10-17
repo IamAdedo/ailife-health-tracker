@@ -1,33 +1,14 @@
 package com.ailife.betterhealth;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 import androidx.viewpager2.widget.ViewPager2;
 
-import android.app.job.JobScheduler;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.hardware.Sensor;
-import android.hardware.SensorManager;
-import android.net.Uri;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.provider.Settings;
-import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TableLayout;
-import android.widget.TextView;
-import android.widget.Toast;
-import android.Manifest;
 
 import com.google.android.material.tabs.TabLayout;
-import com.smart.cc.stepcounter.PEDOMETERALG;
-
-import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -40,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
 
         viewpager = findViewById(R.id.viewpager);
         tabLayout = findViewById(R.id.tab);
@@ -64,6 +46,10 @@ public class MainActivity extends AppCompatActivity {
 
             }
         });
+        if(sp.getBoolean("settingAutoUpdateEnabled", false)){
+            OTAManager otaManager = new OTAManager(this);
+            otaManager.checkUpdate(false);
+        }
     }
 
     @Override

@@ -16,6 +16,11 @@
     <string name="unknown_error">Unknown error occurred</string>
     <string name="server_error">Update server is down, please retry later</string>
     <string name="running_latest">You are up to date</string>
+    <string name="update_dialog_title">New version available!</string>
+    <string name="update_dialog_yes">Update now</string>
+    <string name="update_dialog_later">Maybe later</string>
+    <string name="update_dialog_disable">Do not remind</string>
+    <string name="update_disable">Auto check update disabled</string>
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
