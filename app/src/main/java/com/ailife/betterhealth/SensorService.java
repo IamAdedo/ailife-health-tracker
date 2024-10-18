@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -13,6 +14,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.preference.PreferenceManager;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
@@ -69,8 +71,9 @@ public class SensorService extends Service {
                     }
                 }
                 //------------------loop-----------------//
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                 m_Handler.removeCallbacksAndMessages(null);
-                m_Handler.postDelayed(mRunnable, Settings.getInstance().getInterval()* 60000L);// move this inside the run method
+                m_Handler.postDelayed(mRunnable, Integer.parseInt(sp.getString("settingLogInterval", "15"))* 60000L);// move this inside the run method
             }
         };
         mRunnable.run(); // missing

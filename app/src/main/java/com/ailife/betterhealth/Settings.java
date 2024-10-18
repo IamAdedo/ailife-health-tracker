@@ -10,12 +10,7 @@ public class Settings {
     boolean backgroundEnabledStorage=true;
     private static Settings settings;
 
-    public void setInterval(int interval){
-        intervalStorage=interval;
-    }
-    public int getInterval(){
-        return intervalStorage;
-    }
+
     public void setMode(int mode){
         modeStorage=mode;
     }

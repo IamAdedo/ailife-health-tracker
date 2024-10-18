@@ -1,14 +1,23 @@
 package com.ailife.betterhealth;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 import androidx.viewpager2.widget.ViewPager2;
 
+import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.widget.Toast;
 
 import com.google.android.material.tabs.TabLayout;
+import com.smart.cc.stepcounter.PEDOMETERALG;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -50,6 +59,10 @@ public class MainActivity extends AppCompatActivity {
             OTAManager otaManager = new OTAManager(this);
             otaManager.checkUpdate(false);
         }
+        if(!(PEDOMETERALG.enable()>0)){
+            Toast.makeText(this, "pedometer unavailable", Toast.LENGTH_LONG).show();
+        }
+        RequestPermission();
     }
 
     @Override
@@ -59,9 +72,26 @@ public class MainActivity extends AppCompatActivity {
     }
     @Override
     public void onPause() {
-        if(com.ailife.betterhealth.Settings.getInstance().getBackgroundEnable()) {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        if(sp.getBoolean("settingBackgroundEnabled", false)) {
             startService(new Intent(this, SensorService.class));
         }
         super.onPause();
+    }
+
+
+
+    public void RequestPermission(){
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BODY_SENSORS}, 1);
+        }
+        Intent intent = new Intent();
+        String packageName = this.getPackageName();
+        PowerManager pm = (PowerManager) this.getSystemService(Context.POWER_SERVICE);
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            intent.setAction(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            intent.setData(Uri.parse("package:" + packageName));
+            startActivity(intent);
+        }
     }
 }

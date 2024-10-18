@@ -70,12 +70,8 @@ public class SensorFragment extends Fragment {
 
         List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
         textview.setText("sensor list:"+ stepSensor2);
-        if(!(PEDOMETERALG.enable()>0)){
-            Toast.makeText(getContext(), "pedometer unavailable", Toast.LENGTH_LONG).show();
-        }
-        RequestPermission();
+
         Logger.getInstance().createFile(getContext());
-        restoreUI();
 
         btoxygen.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -188,25 +184,6 @@ public class SensorFragment extends Fragment {
                 OpticalSensorManager.getInstance().stop();
                 ;}
         });
-        btok.setOnClickListener(new View.OnClickListener() {
-            @Override
-
-            public void onClick(View view) {
-                String text= editText.getText().toString();
-                if(text.isEmpty()){
-                    text="0";
-                }
-                int interval = Integer.parseInt(text);
-                if(interval<=0){
-                    com.ailife.betterhealth.Settings.getInstance().setBackgroundEnable(false);
-                }else{
-                    com.ailife.betterhealth.Settings.getInstance().setBackgroundEnable(true);
-                    com.ailife.betterhealth.Settings.getInstance().setInterval(interval);
-                }
-                com.ailife.betterhealth.Settings.getInstance().saveSettings(getContext());
-
-                ;}
-        });
         btmode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -234,36 +211,6 @@ public class SensorFragment extends Fragment {
 
         return rootView;
     }
-    public void RequestPermission(){
-        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.BODY_SENSORS}, 1);
-        }
-        Intent intent = new Intent();
-        String packageName = getActivity().getPackageName();
-        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
-        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
-            intent.setAction(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-            intent.setData(Uri.parse("package:" + packageName));
-            startActivity(intent);
-        }
-    }
-    private void restoreUI(){
-        com.ailife.betterhealth.Settings.getInstance().restoreSettings(getContext());
-        if(com.ailife.betterhealth.Settings.getInstance().getBackgroundEnable()) {
-            editText.setText(com.ailife.betterhealth.Settings.getInstance().getInterval()+"");
-        }else{
-            editText.setText("0");
-        }
-        switch (com.ailife.betterhealth.Settings.getInstance().getMode()){
-            case 1:
-                btmode.setText("step");
-                break;
-            case 2:
-                btmode.setText("step+hr");
-                break;
-            case 3:
-                btmode.setText("step+hr+oxygen");
-                break;
-        }
-    }
+
+
 }

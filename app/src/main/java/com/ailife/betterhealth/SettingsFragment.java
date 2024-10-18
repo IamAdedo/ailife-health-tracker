@@ -1,9 +1,12 @@
 package com.ailife.betterhealth;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceManager;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
@@ -25,5 +28,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         }
     }
+
 
 }
