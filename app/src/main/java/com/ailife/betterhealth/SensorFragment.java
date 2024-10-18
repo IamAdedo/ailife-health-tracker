@@ -184,30 +184,6 @@ public class SensorFragment extends Fragment {
                 OpticalSensorManager.getInstance().stop();
                 ;}
         });
-        btmode.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                int mode= com.ailife.betterhealth.Settings.getInstance().getMode();
-                if(mode>=3){
-                    mode=1;
-                }else{
-                    mode++;
-                }
-                switch (mode){
-                    case 1:
-                        btmode.setText("step");
-                        break;
-                    case 2:
-                        btmode.setText("step+hr");
-                        break;
-                    case 3:
-                        btmode.setText("step+hr+oxygen");
-                        break;
-                }
-                com.ailife.betterhealth.Settings.getInstance().setMode(mode);
-                com.ailife.betterhealth.Settings.getInstance().saveSettings(getContext());
-                ;}
-        });
 
         return rootView;
     }

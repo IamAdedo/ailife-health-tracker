@@ -18,6 +18,9 @@ import androidx.preference.PreferenceManager;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class SensorService extends Service {
 
     private static final String TAG = SensorService.class.getSimpleName();
@@ -49,26 +52,37 @@ public class SensorService extends Service {
             public void run() {
                 if(finished) {
                     finished=false;
+                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                    Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                     //------------------step-----------------//
-                    int currentsteps = PEDOMETERALG.getSteps();
-                    if (previoussteps > 65535) {
-                        steps = 0;
-                    } else {
-                        if (previoussteps > currentsteps) {
-                            steps = (65536 - previoussteps) + currentsteps;//overflow
+                    if(modes.contains("steps")) {
+                        int currentsteps = PEDOMETERALG.getSteps();
+                        if (previoussteps > 65535) {
+                            steps = 0;
                         } else {
-                            steps = currentsteps - previoussteps;
+                            if (previoussteps > currentsteps) {
+                                steps = (65536 - previoussteps) + currentsteps;//overflow
+                            } else {
+                                steps = currentsteps - previoussteps;
+                            }
                         }
-                    }
-                    previoussteps = currentsteps;
-                    //------------------heart rate-----------------//
-                    if (Settings.getInstance().getMode() >= 2) {
+                        previoussteps = currentsteps;
+                        if (modes.contains("heartrate")) {
+                            measureHeartRate();
+                        }else if (modes.contains("bloodoxygen")) {
+                            measureBloodOxygen();
+                        } else {
+                            Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps));
+                            updateNotification(String.valueOf(steps));
+                            finished=true;
+                        }
+                    } else if (modes.contains("heartrate")) {
                         measureHeartRate();
-                    } else {
-                        Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps));
-                        updateNotification(String.valueOf(steps));
-                        finished=true;
+                    }else if (modes.contains("bloodoxygen")) {
+                        measureBloodOxygen();
                     }
+                    //------------------heart rate-----------------//
+
                 }
                 //------------------loop-----------------//
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -101,9 +115,11 @@ public class SensorService extends Service {
                         Log.d(TAG, "watch is not worn, give up.");
                         OpticalSensorManager.getInstance().stop();
                         heartrate="not available";
-                        if(Settings.getInstance().getMode() >=3){
+                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                        Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
+                        if (modes.contains("bloodoxygen")) {
                             measureBloodOxygen();
-                        }else{
+                        } else {
                             Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate);
                             updateNotification(String.valueOf(steps), heartrate);
                             finished=true;
@@ -125,9 +141,11 @@ public class SensorService extends Service {
                         Log.d(TAG, "stable value:" + stableval);
                         OpticalSensorManager.getInstance().stop();
                         heartrate=stableval+"";
-                        if(Settings.getInstance().getMode() >=3){
+                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                        Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
+                        if (modes.contains("bloodoxygen")) {
                             measureBloodOxygen();
-                        }else{
+                        } else {
                             Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate);
                             updateNotification(String.valueOf(steps), heartrate);
                             finished=true;
