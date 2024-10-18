@@ -88,43 +88,11 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="0dp"
                     android:text="text for textview"
-                    android:layout_below="@+id/modebutton"
+                    android:layout_below="@+id/stopbutton"
                     android:textColor="@android:color/holo_red_dark"
                     android:textSize="15dp" />
 
-                <EditText
-                    android:id="@+id/editText"
-                    android:layout_width="300dp"
-                    android:layout_height="50dp"
-                    android:layout_marginTop="20dp"
-                    android:layout_below="@+id/stopbutton"
-                    android:textColor="@color/white"
-                    android:hint="background measurement interval"
-                    android:layout_centerHorizontal="true"
-                    android:ems="10"
-                    android:inputType="number" />
-                <Button
-                    android:id="@+id/okbutton"
-                    android:layout_width="200dp"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/editText"
-                    android:layout_centerHorizontal="true"
-                    android:layout_marginTop="18dp"
-                    android:background="@color/darkGrey"
-                    android:text="ok"
-                    android:textColor="@android:color/white"
-                    android:textStyle="bold" />
-                <Button
-                    android:id="@+id/modebutton"
-                    android:layout_width="200dp"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/okbutton"
-                    android:layout_centerHorizontal="true"
-                    android:layout_marginTop="18dp"
-                    android:background="@color/darkGrey"
-                    android:text="mode"
-                    android:textColor="@android:color/white"
-                    android:textStyle="bold" />
+
 
             </RelativeLayout>
         </ScrollView>

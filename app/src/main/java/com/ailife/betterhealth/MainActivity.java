@@ -31,7 +31,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
-
         viewpager = findViewById(R.id.viewpager);
         tabLayout = findViewById(R.id.tab);
         myViewPagerAdapter = new MyViewPagerAdapter(this);

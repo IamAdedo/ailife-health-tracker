@@ -36,11 +36,7 @@ public class SensorFragment extends Fragment {
     Button btpressure;
     Button btpedometer;
     Button btstop;
-    Button btok;
-    Button btmode;
     TextView textview;
-    EditText editText;
-    Fragment fragment;
 
 
 
@@ -63,10 +59,7 @@ public class SensorFragment extends Fragment {
         btpressure = (Button) rootView.findViewById(R.id.pressurebutton);
         btpedometer = (Button) rootView.findViewById(R.id.pedometerbutton);
         btstop = (Button) rootView.findViewById(R.id.stopbutton);
-        btok = (Button) rootView.findViewById(R.id.okbutton);
-        btmode = (Button) rootView.findViewById(R.id.modebutton);
         textview = (TextView) rootView.findViewById(R.id.textView);
-        editText = (EditText) rootView.findViewById(R.id.editText);
 
         List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
         textview.setText("sensor list:"+ stepSensor2);
