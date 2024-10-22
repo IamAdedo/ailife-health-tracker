@@ -32,8 +32,8 @@ public class SensorService extends Service {
     int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
     int steps;
     int previoussteps=65536;
-    String heartrate;
-    String oxygen;
+    int heartrate;
+    int oxygen;
     boolean finished=true;
     @Nullable
     @Override
@@ -52,6 +52,7 @@ public class SensorService extends Service {
             public void run() {
                 if(finished) {
                     finished=false;
+                    steps=oxygen=heartrate=0;
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                     Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                     //------------------step-----------------//
@@ -72,8 +73,8 @@ public class SensorService extends Service {
                         }else if (modes.contains("bloodoxygen")) {
                             measureBloodOxygen();
                         } else {
-                            Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps));
-                            updateNotification(String.valueOf(steps));
+                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                            updateNotification();
                             finished=true;
                         }
                     } else if (modes.contains("heartrate")) {
@@ -114,14 +115,14 @@ public class SensorService extends Service {
                     if (errorcount > 5) {
                         Log.d(TAG, "watch is not worn, give up.");
                         OpticalSensorManager.getInstance().stop();
-                        heartrate="not available";
+                        heartrate=0;
                         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                         Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                         if (modes.contains("bloodoxygen")) {
                             measureBloodOxygen();
                         } else {
-                            Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate);
-                            updateNotification(String.valueOf(steps), heartrate);
+                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                            updateNotification();
                             finished=true;
                         }
                     }
@@ -140,14 +141,14 @@ public class SensorService extends Service {
                         int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
                         Log.d(TAG, "stable value:" + stableval);
                         OpticalSensorManager.getInstance().stop();
-                        heartrate=stableval+"";
+                        heartrate=stableval;
                         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                         Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                         if (modes.contains("bloodoxygen")) {
                             measureBloodOxygen();
                         } else {
-                            Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate);
-                            updateNotification(String.valueOf(steps), heartrate);
+                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                            updateNotification();
                             finished=true;
                         }
                     }
@@ -179,9 +180,9 @@ public class SensorService extends Service {
                     if (errorcount > 5) {
                         Log.d(TAG, "watch is not worn, give up.");
                         OpticalSensorManager.getInstance().stop();
-                        oxygen="not available";
-                        Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate, oxygen);
-                        updateNotification(String.valueOf(steps), heartrate, oxygen);
+                        oxygen=0;
+                        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                        updateNotification();
                         finished=true;
 
                     }
@@ -200,9 +201,9 @@ public class SensorService extends Service {
                         int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
                         Log.d(TAG, "stable value:" + stableval);
                         OpticalSensorManager.getInstance().stop();
-                        oxygen=stableval+"";
-                        Logger.getInstance().Log(getApplicationContext(), String.valueOf(steps), heartrate, oxygen);
-                        updateNotification(String.valueOf(steps), heartrate, oxygen);
+                        oxygen=stableval;
+                        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                        updateNotification();
 
                         finished=true;
                     }
@@ -249,18 +250,19 @@ public class SensorService extends Service {
         }
         return builder.build();
     }
-    private void updateNotification(String steps){
-        builder.setContentText("Steps:"+steps);
-        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        notificationManager.notify(1, builder.build());
-    }
-    private void updateNotification(String steps, String hr){
-        builder.setContentText("Steps:"+steps+"  Heart rate:"+hr);
-        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        notificationManager.notify(1, builder.build());
-    }
-    private void updateNotification(String steps, String hr, String oxygen){
-        builder.setContentText("Steps:"+steps+"  Heart rate:"+hr+"  Blood oxygen:"+oxygen);
+    private void updateNotification(){
+        StringBuilder notification = new StringBuilder();
+        notification.append("step:");
+        notification.append(steps);
+        if(heartrate!=0){
+            notification.append("HR:");
+            notification.append(heartrate);
+        }
+        if(oxygen!=0){
+            notification.append("O2:");
+            notification.append(oxygen);
+        }
+        builder.setContentText(notification);
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
         notificationManager.notify(1, builder.build());
     }

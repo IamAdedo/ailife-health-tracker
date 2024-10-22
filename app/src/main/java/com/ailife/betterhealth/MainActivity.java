@@ -62,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "pedometer unavailable", Toast.LENGTH_LONG).show();
         }
         RequestPermission();
+        Logger.getInstance().createFile(getApplicationContext());
     }
 
     @Override

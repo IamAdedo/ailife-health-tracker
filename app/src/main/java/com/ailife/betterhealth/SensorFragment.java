@@ -64,8 +64,6 @@ public class SensorFragment extends Fragment {
         List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
         textview.setText("sensor list:"+ stepSensor2);
 
-        Logger.getInstance().createFile(getContext());
-
         btoxygen.setOnClickListener(new View.OnClickListener() {
             @Override
 
