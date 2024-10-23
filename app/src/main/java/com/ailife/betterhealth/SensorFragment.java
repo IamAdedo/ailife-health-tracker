@@ -1,33 +1,19 @@
 package com.ailife.betterhealth;
 
-import static androidx.core.content.ContextCompat.getSystemService;
 
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.hardware.Sensor;
-import android.hardware.SensorManager;
-import android.net.Uri;
 import android.os.Bundle;
-import android.Manifest;
-import android.provider.Settings;
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import android.os.PowerManager;
+
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
-import java.util.List;
 
 
 public class SensorFragment extends Fragment {
@@ -36,7 +22,6 @@ public class SensorFragment extends Fragment {
     Button btpressure;
     Button btpedometer;
     Button btstop;
-    TextView textview;
 
 
 
@@ -49,20 +34,16 @@ public class SensorFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.fragment_sensor, container, false);
         // Inflate the layout for this fragment
-        SensorManager sensorManager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
         btoxygen = (Button) rootView.findViewById(R.id.oxygenbutton);
         bthr = (Button) rootView.findViewById(R.id.hrbutton);
         btpressure = (Button) rootView.findViewById(R.id.pressurebutton);
         btpedometer = (Button) rootView.findViewById(R.id.pedometerbutton);
         btstop = (Button) rootView.findViewById(R.id.stopbutton);
-        textview = (TextView) rootView.findViewById(R.id.textView);
 
-        List<Sensor> stepSensor2 = sensorManager.getSensorList(Sensor.TYPE_ALL);
-        textview.setText("sensor list:"+ stepSensor2);
+
 
         btoxygen.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -73,9 +54,9 @@ public class SensorFragment extends Fragment {
                     @Override
                     public void onError(int i) {
                         if (i == 1) {
-                            btoxygen.setText("error");
+                            btoxygen.setText(getText(R.string.button_error));
                         } else {
-                            btoxygen.setText("measuring");
+                            btoxygen.setText(getText(R.string.button_measuring));
                         }
                     }
 
@@ -92,7 +73,7 @@ public class SensorFragment extends Fragment {
 
                     @Override
                     public void onstop() {
-                        btoxygen.setText("blood oxygen");
+                        btoxygen.setText(getText(R.string.button_oxygen));
                     }
                 })
                 ;}
@@ -105,9 +86,9 @@ public class SensorFragment extends Fragment {
                     @Override
                     public void onError(int i) {
                         if(i == 1) {
-                            bthr.setText("error");
+                            bthr.setText(getText(R.string.button_error));
                         }else{
-                            bthr.setText("measuring");
+                            bthr.setText(getText(R.string.button_measuring));
                         }
                     }
 
@@ -124,7 +105,7 @@ public class SensorFragment extends Fragment {
 
                     @Override
                     public void onstop() {
-                        bthr.setText("heart rate");
+                        bthr.setText(getText(R.string.button_hr));
                     }
                 })
                 ;}
@@ -137,9 +118,9 @@ public class SensorFragment extends Fragment {
                     @Override
                     public void onError(int i) {
                         if(i == 1) {
-                            btpressure.setText("error");
+                            btpressure.setText(getText(R.string.button_error));
                         }else{
-                            btpressure.setText("measuring");
+                            btpressure.setText(getText(R.string.button_measuring));
                         }
                     }
 
@@ -156,7 +137,7 @@ public class SensorFragment extends Fragment {
 
                     @Override
                     public void onstop() {
-                        btpressure.setText("blood pressure");
+                        btpressure.setText(getText(R.string.button_blood_pressure));
                     }
                 })
                 ;}
@@ -165,7 +146,7 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                btpedometer.setText(PEDOMETERALG.getSteps()+"step");
+                btpedometer.setText(PEDOMETERALG.getSteps()+" step");
                 ;}
         });
         btstop.setOnClickListener(new View.OnClickListener() {

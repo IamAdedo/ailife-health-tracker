@@ -5,6 +5,7 @@
     <string name="category_background">Background Logging</string>
     <string name="category_ota">OTA update</string>
     <string name="category_about">About</string>
+    <string name="category_debug">Debug</string>
     <string name="background_enable">Enable background logging</string>
     <string name="log_type">Data to Log</string>
     <string name="log_interval">Measurement interval</string>
@@ -13,6 +14,7 @@
     <string name="version">Version</string>
     <string name="about_dev">About developer</string>
     <string name="dev_link">"https://youtube.com/@AILIFEYT"</string>
+    <string name="copy_sensor_info">Copy sensor info</string>
     <string name="settings">Settings</string>
     <string name="history">History</string>
     <string name="sensor">Sensor</string>
@@ -29,8 +31,18 @@
     <string name="notification_step">step:</string>
     <string name="notification_hr"> HR:</string>
     <string name="notification_oxygen"> O2:</string>
+    <string name="clipboard">copied to clipboard</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
+
+
+    <string name="button_step">Pedometer</string>
+    <string name="button_hr">Heart rate</string>
+    <string name="button_oxygen">Blood oxygen</string>
+    <string name="button_blood_pressure">Blood pressure</string>
+    <string name="button_stop">Stop</string>
+    <string name="button_measuring">Measuring...</string>
+    <string name="button_error">Error</string>
 
 </resources>

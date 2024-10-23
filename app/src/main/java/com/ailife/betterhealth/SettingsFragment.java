@@ -6,14 +6,19 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.BaseAdapter;
+import android.widget.Toast;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
+
+import java.util.List;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
@@ -27,6 +32,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
         Preference pref = findPreference("version");
         pref.setSummary(pInfo.versionName);
+
     }
 
     @Override
@@ -45,6 +51,15 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 } catch (ActivityNotFoundException e) {
                     e.printStackTrace();
                 }
+                return true;
+            case "copysensorlist":
+                SensorManager sensorManager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
+                List<Sensor> sensorlist = sensorManager.getSensorList(Sensor.TYPE_ALL);
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                android.content.ClipData clip = android.content.ClipData.newPlainText("label","sensor list:  " + sensorlist);
+                clipboard.setPrimaryClip(clip);
+                Toast.makeText(getContext(), getContext().getString(R.string.clipboard), Toast.LENGTH_SHORT).show();
+
                 return true;
             default:
                 return false;

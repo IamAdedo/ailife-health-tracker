@@ -16,14 +16,14 @@
             android:fillViewport="true">
             <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:background="@color/black">
                 <Button
                     android:id="@id/oxygenbutton"
                     android:layout_width="200dp"
                     android:layout_height="wrap_content"
                     android:background="@color/darkGrey"
-                    android:text="blood oxygen"
+                    android:text="@string/button_oxygen"
                     android:layout_marginStart="108dp"
                     android:layout_marginTop="18dp"
                     android:layout_centerHorizontal="true"
@@ -39,7 +39,7 @@
                     android:layout_marginTop="18dp"
                     android:layout_centerHorizontal="true"
                     android:background="@color/darkGrey"
-                    android:text="heart rate"
+                    android:text="@string/button_hr"
                     android:textColor="@android:color/white"
                     android:textStyle="bold" />
 
@@ -51,7 +51,7 @@
                     android:layout_centerHorizontal="true"
                     android:layout_marginTop="18dp"
                     android:background="@color/darkGrey"
-                    android:text="blood pressure"
+                    android:text="@string/button_blood_pressure"
                     android:textColor="@android:color/white"
                     android:textStyle="bold" />
                 <Button
@@ -62,7 +62,7 @@
                     android:layout_centerHorizontal="true"
                     android:layout_marginTop="18dp"
                     android:background="@color/darkGrey"
-                    android:text="pedometer"
+                    android:text="@string/button_step"
                     android:textColor="@android:color/white"
                     android:textStyle="bold" />
 
@@ -74,23 +74,9 @@
                     android:layout_centerHorizontal="true"
                     android:layout_marginTop="18dp"
                     android:background="@color/darkGrey"
-                    android:text="stop"
+                    android:text="@string/button_stop"
                     android:textColor="@android:color/white"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/textView"
-                    android:layout_width="413dp"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_alignParentEnd="true"
-                    android:layout_marginStart="-2dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginEnd="0dp"
-                    android:text="text for textview"
-                    android:layout_below="@+id/stopbutton"
-                    android:textColor="@android:color/holo_red_dark"
-                    android:textSize="15dp" />
 
 
 

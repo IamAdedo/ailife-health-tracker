@@ -39,6 +39,11 @@
             android:title="@string/about_dev"
             android:key="aboutdev"
             android:summary="AI LIFE"/>
+    <PreferenceCategory
+        android:title="@string/category_debug"/>
+        <Preference
+            android:title="@string/copy_sensor_info"
+            android:key="copysensorlist"/>
 
 
 </androidx.preference.PreferenceScreen>
