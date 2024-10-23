@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -18,8 +19,14 @@ import androidx.preference.PreferenceManager;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TimeZone;
 
 public class SensorService extends Service {
 
@@ -240,8 +247,8 @@ public class SensorService extends Service {
                 notificationIntent,
                 PendingIntent.FLAG_IMMUTABLE);
                 builder = new NotificationCompat.Builder(this, "1")
-                .setContentTitle("useless notification")
-                .setContentText("logging your health data")
+                .setContentTitle(getApplicationContext().getString(R.string.notification_title))
+                .setContentText(getApplicationContext().getString(R.string.notification_waiting_data))
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true);
@@ -252,14 +259,29 @@ public class SensorService extends Service {
     }
     private void updateNotification(){
         StringBuilder notification = new StringBuilder();
-        notification.append("step:");
-        notification.append(steps);
+
+        int totalsteps = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
+
+            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(), (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()), System.currentTimeMillis() / 1000L);
+
+            for (JSONObject jsonobj : arraylist) {
+                try {
+                    totalsteps += jsonobj.getInt("steps");
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        notification.append(getApplicationContext().getString(R.string.notification_step));
+        notification.append(totalsteps);
         if(heartrate!=0){
-            notification.append("HR:");
+            notification.append(getApplicationContext().getString(R.string.notification_hr));
             notification.append(heartrate);
         }
         if(oxygen!=0){
-            notification.append("O2:");
+            notification.append(getApplicationContext().getString(R.string.notification_oxygen));
             notification.append(oxygen);
         }
         builder.setContentText(notification);

@@ -2,7 +2,6 @@
     <string name="app_name">better health tracker</string>
     <string name="download_title">Downloading...</string>
     <string name="download_description">downloading ota update</string>
-    <!-- Preference Titles -->
     <string name="category_background">Background Logging</string>
     <string name="category_ota">OTA update</string>
     <string name="category_about">About</string>
@@ -13,6 +12,7 @@
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>
     <string name="about_dev">About developer</string>
+    <string name="dev_link">"https://youtube.com/@AILIFEYT"</string>
     <string name="settings">Settings</string>
     <string name="history">History</string>
     <string name="sensor">Sensor</string>
@@ -24,10 +24,13 @@
     <string name="update_dialog_later">Maybe later</string>
     <string name="update_dialog_disable">Do not remind</string>
     <string name="update_disable">Auto check update disabled</string>
-
+    <string name="notification_title">Useless notification</string>
+    <string name="notification_waiting_data">logging your health data</string>
+    <string name="notification_step">step:</string>
+    <string name="notification_hr"> HR:</string>
+    <string name="notification_oxygen"> O2:</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
-    <!-- Messages Preferences -->
 
 </resources>

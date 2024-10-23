@@ -11,16 +11,12 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 
 import java.lang.String;
@@ -151,4 +147,48 @@ public class Logger {
             }
         }
     }
+
+    public ArrayList<JSONObject> readLog(Context context, long start, long end){
+        ArrayList<JSONObject> arraylist = new ArrayList<JSONObject>();
+
+        File fileJson = new File(context.getExternalFilesDir(null).getAbsolutePath()+"/log.json");
+        String strFileJson = null;
+        try {
+            strFileJson = getStringFromFile(fileJson.toString());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        if(strFileJson.isEmpty()){
+            strFileJson=new JSONArray().toString();
+        }
+        JSONArray jsonarr = null;
+        try {
+            jsonarr = new JSONArray(strFileJson);
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        if(jsonarr == null){
+            return new ArrayList<JSONObject>();
+        }
+        for (int i=jsonarr.length()-1;i>=0;i--){
+            JSONObject workingobj = null;
+            try {
+                workingobj = jsonarr.getJSONObject(i);
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+            if(workingobj.optLong("unix")>end){
+                continue;
+            }
+            if(workingobj.optLong("unix")<start){
+                break;
+            }
+            arraylist.add(workingobj);
+        }
+
+        return arraylist;
+
+    }
+
+
 }

@@ -16,6 +16,8 @@ public class MyViewPagerAdapter extends FragmentStateAdapter {
         switch (position){
             case 0:
                 return new SensorFragment();
+            case 1:
+                return new HistoryFragment();
             case 2:
                 return new SettingsFragment();
             default:

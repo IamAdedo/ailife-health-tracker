@@ -40,7 +40,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             case "aboutdev":
                 try {
-                    Intent myIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://youtube.com/@AILIFEYT"));
+                    Intent myIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getContext().getString(R.string.dev_link)));
                     startActivity(myIntent);
                 } catch (ActivityNotFoundException e) {
                     e.printStackTrace();
