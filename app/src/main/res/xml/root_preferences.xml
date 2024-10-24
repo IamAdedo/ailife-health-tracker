@@ -44,6 +44,9 @@
         <Preference
             android:title="@string/copy_sensor_info"
             android:key="copysensorlist"/>
+        <Preference
+            android:title="@string/open_log_file"
+            android:key="openlogfile"/>
 
 
 </androidx.preference.PreferenceScreen>

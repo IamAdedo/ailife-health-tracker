@@ -61,6 +61,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 Toast.makeText(getContext(), getContext().getString(R.string.clipboard), Toast.LENGTH_SHORT).show();
 
                 return true;
+            case "openlogfile":
+                Logger.getInstance().OpenFile(getContext());
+
+                return true;
             default:
                 return false;
 

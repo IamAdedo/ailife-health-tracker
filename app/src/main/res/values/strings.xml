@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">better health tracker</string>
+    <string name="app_name" translatable="false">better health tracker</string>
     <string name="download_title">Downloading...</string>
     <string name="download_description">downloading ota update</string>
     <string name="category_background">Background Logging</string>
@@ -13,8 +13,9 @@
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>
     <string name="about_dev">About developer</string>
-    <string name="dev_link">"https://youtube.com/@AILIFEYT"</string>
+    <string name="dev_link" translatable="false">"https://youtube.com/@AILIFEYT"</string>
     <string name="copy_sensor_info">Copy sensor info</string>
+    <string name="open_log_file">Open log file</string>
     <string name="settings">Settings</string>
     <string name="history">History</string>
     <string name="sensor">Sensor</string>
@@ -28,9 +29,9 @@
     <string name="update_disable">Auto check update disabled</string>
     <string name="notification_title">Useless notification</string>
     <string name="notification_waiting_data">logging your health data</string>
-    <string name="notification_step">step:</string>
-    <string name="notification_hr"> HR:</string>
-    <string name="notification_oxygen"> O2:</string>
+    <string name="notification_step" translatable="false">step:</string>
+    <string name="notification_hr" translatable="false"> HR:</string>
+    <string name="notification_oxygen" translatable="false"> O2:</string>
     <string name="clipboard">copied to clipboard</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
@@ -44,5 +45,15 @@
     <string name="button_stop">Stop</string>
     <string name="button_measuring">Measuring...</string>
     <string name="button_error">Error</string>
+
+
+
+    <string name="main_title">Pass 24hours data</string>
+    <string name="heartrate_title">Heart rate</string>
+    <string name="bloodoxygen_title">Blood oxygen</string>
+    <string name="step_title">Steps</string>
+    <string name="total_step">Total steps:</string>
+    <string name="average_heartrate">Average heart rate:</string>
+    <string name="average_bloodoxygen">Average blood oxygen:</string>
 
 </resources>

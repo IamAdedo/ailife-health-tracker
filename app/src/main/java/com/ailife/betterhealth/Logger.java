@@ -1,7 +1,11 @@
 package com.ailife.betterhealth;
 
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.util.Log;
+
+import androidx.core.content.FileProvider;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -17,6 +21,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 
 import java.lang.String;
@@ -186,8 +191,20 @@ public class Logger {
             arraylist.add(workingobj);
         }
 
+        Collections.reverse(arraylist);
         return arraylist;
 
+    }
+
+
+    public void OpenFile(Context context){
+        File file = new File(context.getExternalFilesDir(null).getAbsolutePath() + "/log.json");
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        Uri uri = FileProvider.getUriForFile(context, context.getApplicationContext().getPackageName() + ".provider", file);
+        intent.setDataAndType(uri, "text/plain");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        context.startActivity(intent);
+        Log.d(TAG, "file opened");
     }
 
 
