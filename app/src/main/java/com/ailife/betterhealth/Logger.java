@@ -172,7 +172,7 @@ public class Logger {
         } catch (JSONException e) {
             e.printStackTrace();
         }
-        if(jsonarr == null){
+        if(jsonarr == null||jsonarr.length()==0){
             return new ArrayList<JSONObject>();
         }
         for (int i=jsonarr.length()-1;i>=0;i--){
@@ -180,7 +180,7 @@ public class Logger {
             try {
                 workingobj = jsonarr.getJSONObject(i);
             } catch (JSONException e) {
-                throw new RuntimeException(e);
+                e.printStackTrace();
             }
             if(workingobj.optLong("unix")>end){
                 continue;

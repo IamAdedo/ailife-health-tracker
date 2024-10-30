@@ -29,6 +29,24 @@ public class HistoryFragment extends Fragment {
     TextView heartrateavg;
     TextView oxygenavg;
     TextView summary;
+
+    List<Entry> heartentries = new ArrayList<Entry>();
+    List<Entry> stepentries = new ArrayList<Entry>();
+    List<Entry> oxygenentries = new ArrayList<Entry>();
+    LineChart hrchart;
+    LineChart stepchart;
+    LineChart oxygenchart;
+
+    ArrayList<JSONObject> arraylist ;
+    int totalsteps = 0;
+    long i=0;
+    long starttime = 0;
+    long endtime = 0;
+    long duration = 0;
+    long hreccumulator = 0;
+    long oxygencumulator = 0;
+    int validhr=0;
+    int validoxygen=0;
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.fragment_history, container, false);
@@ -37,33 +55,33 @@ public class HistoryFragment extends Fragment {
         heartrateavg = (TextView) rootView.findViewById(R.id.hrsummerize);
         oxygenavg = (TextView) rootView.findViewById(R.id.oxygensummerize);
         summary = (TextView) rootView.findViewById(R.id.summerize);
-        LineChart hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
-        LineChart stepchart = (LineChart) rootView.findViewById(R.id.stepchart);
-        LineChart oxygenchart = (LineChart) rootView.findViewById(R.id.oxygenchart);
+        hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
+        stepchart = (LineChart) rootView.findViewById(R.id.stepchart);
+        oxygenchart = (LineChart) rootView.findViewById(R.id.oxygenchart);
+        arraylist = Logger.getInstance().readLog(getContext(), (System.currentTimeMillis() / 1000L)-86400,System.currentTimeMillis() / 1000L);
 
+        if(readData()) {
+            calculatemisc();
+            drawChart();
+        }
 
-        List<Entry> heartentries = new ArrayList<Entry>();
-        List<Entry> stepentries = new ArrayList<Entry>();
-        List<Entry> oxygenentries = new ArrayList<Entry>();
+        return rootView;
+    }
 
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getContext(), (System.currentTimeMillis() / 1000L)-86400,System.currentTimeMillis() / 1000L);
-        int totalsteps = 0;
-        long i=0;
-        long starttime = 0;
-        long endtime = 0;
+    private boolean readData(){
+        if(arraylist.isEmpty()){
+            return false;
+        }
         try {
             starttime = arraylist.get(0).getLong("unix");
             endtime = arraylist.get(arraylist.size()-1).getLong("unix");
         } catch (JSONException e) {
             e.printStackTrace();
+            return false;
         }
-        long duration = endtime-starttime;
-        long hreccumulator = 0;
-        long oxygencumulator = 0;
-        int validhr=0;
-        int validoxygen=0;
+        duration = endtime-starttime;
         for (JSONObject jsonobj:
-             arraylist) {
+                arraylist) {
             try {
                 i = ((jsonobj.getLong("unix")-starttime));
                 totalsteps+=jsonobj.getInt("steps");
@@ -80,17 +98,26 @@ public class HistoryFragment extends Fragment {
                 stepentries.add(new Entry(i, totalsteps));
             } catch (JSONException e) {
                 e.printStackTrace();
+                return false;
             }
         }
+        return true;
+    }
 
-        hreccumulator = hreccumulator/validhr;
-        oxygencumulator = oxygencumulator/validoxygen;
+    private void calculatemisc(){
+        if(validhr>0&&validoxygen>0) {
+            hreccumulator = hreccumulator / validhr;
+            oxygencumulator = oxygencumulator / validoxygen;
 
-        totalstep.setText(getString(R.string.total_step)+" "+totalsteps);
-        heartrateavg.setText(getString(R.string.average_heartrate)+" "+hreccumulator);
-        oxygenavg.setText(getString(R.string.average_bloodoxygen)+" "+oxygencumulator);
-        summary.setText("data entries: "+arraylist.size()+", valid heart rates: "+validhr+", valid blood oxygen: "+validoxygen);
+            totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
+            heartrateavg.setText(getString(R.string.average_heartrate) + " " + hreccumulator);
+            oxygenavg.setText(getString(R.string.average_bloodoxygen) + " " + oxygencumulator);
+            summary.setText("data entries: " + arraylist.size() + ", valid heart rates: " + validhr + ", valid blood oxygen: " + validoxygen);
+        }
 
+    }
+
+    private void drawChart(){
         LineDataSet hrdataSet = new LineDataSet(heartentries, ""); // add heartentries to dataset
         hrchart.getDescription().setEnabled(false);
         hrchart.setDragEnabled(false);
@@ -192,9 +219,9 @@ public class HistoryFragment extends Fragment {
         XAxis xaxis3 = stepchart.getXAxis();
         xaxis3.setEnabled(false);
         stepchart.invalidate();
-
-
-
-        return rootView;
     }
+
+
+
+
 }
