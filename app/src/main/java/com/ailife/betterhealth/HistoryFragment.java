@@ -105,10 +105,10 @@ public class HistoryFragment extends Fragment {
                     int t2 = Integer.parseInt(sp.getString("settingLogInterval", "15"))* 60;
                     JSONObject prevobj = arraylist.get(i - 1);
                     if (jsonobj.getLong("unix") - prevobj.getLong("unix") > 2*t2) {
-                        heartentries.add(heartentries.size() - 2, new Entry(prevobj.getLong("unix")+1-starttime, 0));
-                        //oxygenentries.add(oxygenentries.size() - 2, new Entry(prevobj.getLong("unix")+1-starttime, 0));
-                        //heartentries.add(heartentries.size() - 2, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
-                        //oxygenentries.add(oxygenentries.size() - 2, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
+                        heartentries.add(heartentries.size() - 1, new Entry(prevobj.getLong("unix")+1-starttime, 0));
+                        oxygenentries.add(oxygenentries.size() - 1, new Entry(prevobj.getLong("unix")+1-starttime, 0));
+                        heartentries.add(heartentries.size() - 1, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
+                        oxygenentries.add(oxygenentries.size() - 1, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
                     }
 
                 }
