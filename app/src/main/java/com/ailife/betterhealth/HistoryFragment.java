@@ -1,19 +1,23 @@
 package com.ailife.betterhealth;
 
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import com.github.mikephil.charting.charts.LineChart;
@@ -80,10 +84,10 @@ public class HistoryFragment extends Fragment {
             return false;
         }
         duration = endtime-starttime;
-        for (JSONObject jsonobj:
-                arraylist) {
+        for (int i=0;i<arraylist.size();i++ ) {
+            JSONObject jsonobj = arraylist.get(i);
             try {
-                i = ((jsonobj.getLong("unix")-starttime));
+                long t = ((jsonobj.getLong("unix")-starttime));
                 totalsteps+=jsonobj.getInt("steps");
                 if(jsonobj.getInt("heartrate")!=0) {
                     hreccumulator += jsonobj.getInt("heartrate");
@@ -93,11 +97,25 @@ public class HistoryFragment extends Fragment {
                     oxygencumulator += jsonobj.getInt("bloodoxygen");
                     validoxygen++;
                 }
-                heartentries.add(new Entry(i, jsonobj.getInt("heartrate")));
-                oxygenentries.add(new Entry(i, jsonobj.getInt("bloodoxygen")));
-                stepentries.add(new Entry(i, totalsteps));
+                heartentries.add(new Entry(t, jsonobj.getInt("heartrate")));
+                oxygenentries.add(new Entry(t, jsonobj.getInt("bloodoxygen")));
+                stepentries.add(new Entry(t, totalsteps));
+                if(i>0) {
+                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+                    int t2 = Integer.parseInt(sp.getString("settingLogInterval", "15"))* 60;
+                    JSONObject prevobj = arraylist.get(i - 1);
+                    if (jsonobj.getLong("unix") - prevobj.getLong("unix") > 2*t2) {
+                        heartentries.add(heartentries.size() - 2, new Entry(prevobj.getLong("unix")+1-starttime, 0));
+                        //oxygenentries.add(oxygenentries.size() - 2, new Entry(prevobj.getLong("unix")+1-starttime, 0));
+                        //heartentries.add(heartentries.size() - 2, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
+                        //oxygenentries.add(oxygenentries.size() - 2, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
+                    }
+
+                }
+
             } catch (JSONException e) {
                 e.printStackTrace();
+                Toast.makeText(getContext(), "exception", Toast.LENGTH_SHORT).show();
                 return false;
             }
         }

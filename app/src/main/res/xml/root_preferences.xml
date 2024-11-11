@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory
         android:title="@string/category_background"/>
         <SwitchPreferenceCompat
             android:key="settingBackgroundEnabled"
             android:title="@string/background_enable"
-            android:defaultValue="false"/>
+            android:defaultValue="false"
+            app:useSimpleSummaryProvider="true"/>
         <MultiSelectListPreference
             android:key="settingLogType"
             android:title="@string/log_type"
             android:entries="@array/log_type_entries"
             android:entryValues="@array/log_type_entryValues"
             android:dependency="settingBackgroundEnabled"
-            android:defaultValue="@array/log_type_default"/>
+            android:defaultValue="@array/log_type_default"
+            app:useSimpleSummaryProvider="true"/>
         <ListPreference
             android:key="settingLogInterval"
             android:title="@string/log_interval"
             android:entries="@array/log_interval_entries"
             android:entryValues="@array/log_interval_entryValues"
             android:dependency="settingBackgroundEnabled"
-            android:defaultValue="15"/>
+            android:defaultValue="15"
+            app:useSimpleSummaryProvider="true"/>
 
     <PreferenceCategory
         android:title="@string/category_ota"/>
@@ -49,4 +53,4 @@
             android:key="openlogfile"/>
 
 
-</androidx.preference.PreferenceScreen>
+</PreferenceScreen>
