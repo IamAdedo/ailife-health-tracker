@@ -3,13 +3,19 @@
     <!-- generic -->
     <string name="app_name" translatable="false">better health tracker</string>
     <string name="clipboard">copied to clipboard</string>
+    <string name="pedometer_error">pedometer unavailable</string>
+
 
     <!-- preferences page -->
     <string name="category_background">Background Logging</string>
     <string name="category_ota">OTA update</string>
     <string name="category_about">About</string>
     <string name="category_debug">Debug</string>
+    <string name="category_generic">Generic</string>
+    <string name="sensor_compatibility">Sensor compatibility mode</string>
+    <string name="sensor_compatibility_dec">use Sensor.TYPE_HEART_RATE and Sensor.TYPE_STEP_COUNTER for measurement, to support none DW smartwatches like wearOS ones</string>
     <string name="background_enable">Enable background logging</string>
+    <string name="background_enable_dec">log your health data in background, a notification will be shown with your stats</string>
     <string name="log_type">Data to Log</string>
     <string name="log_interval">Measurement interval</string>
     <string name="auto_update">Check update automatically</string>
@@ -53,6 +59,10 @@
     <string name="button_stop">Stop</string>
     <string name="button_measuring">Measuring...</string>
     <string name="button_error">Error</string>
+    <string name="compatibility_not_supported">not supported in compatibility mode</string>
+    <string name="test_hear_rate">test heart rate</string>
+    <string name="test_blood_oxygen">test blood oxygen</string>
+    <string name="test_blood_pressure">test blood pressure</string>
 
 
     <!-- history page -->

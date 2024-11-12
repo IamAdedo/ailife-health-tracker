@@ -2,12 +2,19 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory
+        android:title="@string/category_generic"/>
+        <SwitchPreferenceCompat
+            android:key="settingCompatibility"
+            android:title="@string/sensor_compatibility"
+            android:defaultValue="false"
+            android:summary="@string/sensor_compatibility_dec"/>
+    <PreferenceCategory
         android:title="@string/category_background"/>
         <SwitchPreferenceCompat
             android:key="settingBackgroundEnabled"
             android:title="@string/background_enable"
             android:defaultValue="false"
-            app:useSimpleSummaryProvider="true"/>
+            android:summary="@string/background_enable_dec"/>
         <MultiSelectListPreference
             android:key="settingLogType"
             android:title="@string/log_type"

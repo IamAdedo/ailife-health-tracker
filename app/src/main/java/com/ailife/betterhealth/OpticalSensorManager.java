@@ -16,7 +16,8 @@ import android.os.Looper;
 enum MeasureType {
     Measure_HeartRate,
     Measure_BloodOxygen,
-    Measure_BloodPressure
+    Measure_BloodPressure,
+    Measure_HeartRate_Compatibility
 }
 
 
@@ -55,19 +56,28 @@ public class OpticalSensorManager {
                 sb.append("values[" + i + "] = " + sensorEvent.values[i] + "    ");
             }
             Log.d(OpticalSensorManager.TAG, sb.toString());
-            int i2 = (int) sensorEvent.values[0];
-            float f;
+
+            int i2 ;
+            if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility){
+                i2 = sensorEvent.accuracy;
+            }else{
+                i2 = (int) sensorEvent.values[0];
+            }
+            float f = 0;
             if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate) {
                 f = sensorEvent.values[1];
                 OpticalSensorManager.this.secondValue = 0;
             }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen){
                 f = sensorEvent.values[2];
                 OpticalSensorManager.this.secondValue = 0;
-            }else{
+            }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodPressure){
                 f = sensorEvent.values[3];
                 OpticalSensorManager.this.secondValue = (int)sensorEvent.values[4];
+            } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility) {
+                f = sensorEvent.values[0];
+                OpticalSensorManager.this.secondValue = 0;
             }
-            
+
             if (i2 == 0) {
                 OpticalSensorManager.this.healthMeasureListener.onError(1);
                 OpticalSensorManager.this.isMeasuring = false;
@@ -105,8 +115,10 @@ public class OpticalSensorManager {
                 this.mSensor = sensorManager.getDefaultSensor(65599);
             }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen){
                 this.mSensor = sensorManager.getDefaultSensor(65596);
-            }else {
+            }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodPressure){
                 this.mSensor = sensorManager.getDefaultSensor(65598);
+            } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility) {
+                this.mSensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
             }
             Log.d(TAG, "mSensor = " + this.mSensor );
             this.mSensorManager.registerListener(this.mDataListener, this.mSensor, 3);

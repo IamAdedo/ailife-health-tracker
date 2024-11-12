@@ -1,9 +1,11 @@
 package com.ailife.betterhealth;
 
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
 
 import android.view.LayoutInflater;
@@ -43,13 +45,17 @@ public class SensorFragment extends Fragment {
         btpedometer = (Button) rootView.findViewById(R.id.pedometerbutton);
         btstop = (Button) rootView.findViewById(R.id.stopbutton);
 
-
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
 
         btoxygen.setOnClickListener(new View.OnClickListener() {
             @Override
 
             public void onClick(View view) {
-                Toast.makeText(getContext(), "test blood oxygen", Toast.LENGTH_SHORT).show();
+                if(sp.getBoolean("settingCompatibility",false)){
+                    Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Toast.makeText(getContext(), getText(R.string.test_blood_oxygen), Toast.LENGTH_SHORT).show();
                 OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_BloodOxygen, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
@@ -81,8 +87,8 @@ public class SensorFragment extends Fragment {
         bthr.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Toast.makeText(getContext(), "test heart rate", Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+                Toast.makeText(getContext(), getText(R.string.test_hear_rate), Toast.LENGTH_SHORT).show();
+                OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingCompatibility",false) ? MeasureType.Measure_HeartRate_Compatibility : MeasureType.Measure_HeartRate, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if(i == 1) {
@@ -113,7 +119,11 @@ public class SensorFragment extends Fragment {
         btpressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Toast.makeText(getContext(), "test blood pressure", Toast.LENGTH_SHORT).show();
+                if(sp.getBoolean("settingCompatibility",false)){
+                    Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Toast.makeText(getContext(), getText(R.string.test_blood_pressure), Toast.LENGTH_SHORT).show();
                 OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_BloodPressure, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
@@ -146,7 +156,7 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                btpedometer.setText(PEDOMETERALG.getSteps()+" step");
+                btpedometer.setText(PEDOMETERALG.getSteps(getContext())+" step");
                 ;}
         });
         btstop.setOnClickListener(new View.OnClickListener() {

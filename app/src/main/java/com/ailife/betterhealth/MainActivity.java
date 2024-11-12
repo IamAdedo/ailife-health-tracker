@@ -58,9 +58,10 @@ public class MainActivity extends AppCompatActivity {
             OTAManager otaManager = new OTAManager(this);
             otaManager.checkUpdate(false);
         }
-        if(!(PEDOMETERALG.enable()>0)){
-            Toast.makeText(this, "pedometer unavailable", Toast.LENGTH_LONG).show();
+        if (!(PEDOMETERALG.enable(this) > 0)) {
+            Toast.makeText(this, this.getResources().getString(R.string.pedometer_error), Toast.LENGTH_LONG).show();
         }
+
         RequestPermission();
         Logger.getInstance().createFile(getApplicationContext());
     }
