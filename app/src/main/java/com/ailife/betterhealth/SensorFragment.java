@@ -51,7 +51,7 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                if(sp.getBoolean("settingCompatibility",true)){
+                if(sp.getBoolean("settingDwHeart",true)){
                     Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -88,7 +88,7 @@ public class SensorFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 Toast.makeText(getContext(), getText(R.string.test_hear_rate), Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingCompatibility",true) ? MeasureType.Measure_HeartRate_Compatibility : MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+                OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingDwHeart",true) ? MeasureType.Measure_HeartRate_Compatibility : MeasureType.Measure_HeartRate, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if(i == 1) {
@@ -119,7 +119,7 @@ public class SensorFragment extends Fragment {
         btpressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(sp.getBoolean("settingCompatibility",true)){
+                if(sp.getBoolean("settingDwHeart",true)){
                     Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
                     return;
                 }

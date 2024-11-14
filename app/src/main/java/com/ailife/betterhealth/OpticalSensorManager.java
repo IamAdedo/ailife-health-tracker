@@ -1,4 +1,4 @@
-default compatibility truepackage com.ailife.betterhealth;
+package com.ailife.betterhealth;
 
 import android.content.Context;
 import android.hardware.Sensor;
@@ -55,11 +55,12 @@ public class OpticalSensorManager {
             for (int i = 0; i < sensorEvent.values.length; i++) {
                 sb.append("values[" + i + "] = " + sensorEvent.values[i] + "    ");
             }
+            sb.append("accuracy:  " + sensorEvent.accuracy);
             Log.d(OpticalSensorManager.TAG, sb.toString());
 
             int i2 ;
             if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility){
-                i2 = sensorEvent.accuracy;
+                i2 = 1;
             }else{
                 i2 = (int) sensorEvent.values[0];
             }

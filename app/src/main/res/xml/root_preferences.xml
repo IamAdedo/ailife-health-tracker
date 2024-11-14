@@ -2,12 +2,17 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory
-        android:title="@string/category_generic"/>
+        android:title="@string/category_hardware"/>
         <SwitchPreferenceCompat
-            android:key="settingCompatibility"
-            android:title="@string/sensor_compatibility"
+            android:key="settingDwStep"
+            android:title="@string/dw_step"
             android:defaultValue="true"
-            android:summary="@string/sensor_compatibility_dec"/>
+            android:summary="@string/dw_step_dec"/>
+        <SwitchPreferenceCompat
+            android:key="settingDwHeart"
+            android:title="@string/dw_heartrate"
+            android:defaultValue="true"
+            android:summary="@string/dw_heartrate_dec"/>
     <PreferenceCategory
         android:title="@string/category_background"/>
         <SwitchPreferenceCompat

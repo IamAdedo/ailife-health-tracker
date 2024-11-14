@@ -26,7 +26,7 @@ public class PEDOMETERALG {
 
     public static int enable(Context context) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if(!sp.getBoolean("settingCompatibility",true)) {
+        if(!sp.getBoolean("settingDwStep",true)) {
             System.loadLibrary("pedometer");
             return gsensorOpen();
         }else{
@@ -54,7 +54,7 @@ public class PEDOMETERALG {
 
     public static int getSteps(Context context) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if(!sp.getBoolean("settingCompatibility",true)) {
+        if(!sp.getBoolean("settingDwStep",true)) {
             return getGsensorSteps();
         }else{
             return steps;
