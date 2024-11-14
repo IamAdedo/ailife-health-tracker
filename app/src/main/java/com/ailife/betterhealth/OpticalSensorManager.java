@@ -1,4 +1,4 @@
-package com.ailife.betterhealth;
+default compatibility truepackage com.ailife.betterhealth;
 
 import android.content.Context;
 import android.hardware.Sensor;

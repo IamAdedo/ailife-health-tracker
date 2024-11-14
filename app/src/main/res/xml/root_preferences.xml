@@ -6,7 +6,7 @@
         <SwitchPreferenceCompat
             android:key="settingCompatibility"
             android:title="@string/sensor_compatibility"
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:summary="@string/sensor_compatibility_dec"/>
     <PreferenceCategory
         android:title="@string/category_background"/>
