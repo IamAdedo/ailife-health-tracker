@@ -76,8 +76,12 @@ public class SensorService extends Service {
                         }
                         previoussteps = currentsteps;
                         if (modes.contains("heartrate")) {
-                            measureHeartRate();
-                        }else if (modes.contains("bloodoxygen")) {
+                            if(sp.getBoolean("settingDwHeart",true)) {
+                                measureHeartRate();
+                            }else{
+                                measureHeartRateCompatibility();
+                            }
+                        }else if (modes.contains("bloodoxygen")&&sp.getBoolean("settingDwHeart",true)) {
                             measureBloodOxygen();
                         } else {
                             Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
@@ -85,8 +89,12 @@ public class SensorService extends Service {
                             finished=true;
                         }
                     } else if (modes.contains("heartrate")) {
-                        measureHeartRate();
-                    }else if (modes.contains("bloodoxygen")) {
+                        if(sp.getBoolean("settingDwHeart",true)) {
+                            measureHeartRate();
+                        }else{
+                            measureHeartRateCompatibility();
+                        }
+                    }else if (modes.contains("bloodoxygen")&&sp.getBoolean("settingDwHeart",true)) {
                         measureBloodOxygen();
                     }
                     //------------------heart rate-----------------//
@@ -173,6 +181,68 @@ public class SensorService extends Service {
             }
         });
     }
+
+    private void measureHeartRateCompatibility(){
+        errorcount = 0;
+        for (int j = 0; j <= 10; j++) {
+            buffer[j] = 0;
+        }
+        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+            @Override
+            public void onError(int i) {
+
+            }
+
+            @Override
+            public void onHealthMeasure(int i, int j) {
+                if (i != 0) {
+                    Log.d(TAG, " got heartrate:" + i);
+                    for (int x = 10; x > 0; x--) {
+                        buffer[x] = buffer[x - 1];
+                    }
+                    buffer[0] = i;
+                    if (buffer[10] != 0) {
+                        int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
+                        Log.d(TAG, "stable value:" + stableval);
+                        OpticalSensorManager.getInstance().stop();
+                        heartrate=stableval;
+                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                        Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
+                        if (modes.contains("bloodoxygen")) {
+                            measureBloodOxygen();
+                        } else {
+                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                            updateNotification();
+                            finished=true;
+                        }
+                    }
+                }else{
+                    errorcount++;
+                    Log.d(TAG, "on compatibility sensor error" + errorcount);
+                    if (errorcount > 20) {
+                        Log.d(TAG, "watch is not worn, give up.");
+                        OpticalSensorManager.getInstance().stop();
+                        heartrate=0;
+
+                        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+                        updateNotification();
+                        finished=true;
+                    }
+                }
+            }
+
+            @Override
+            public void onstart() {
+
+            }
+
+            @Override
+            public void onstop() {
+
+            }
+        });
+    }
+
     private void measureBloodOxygen(){
         errorcount = 0;
         for (int j = 0; j <= 10; j++) {
