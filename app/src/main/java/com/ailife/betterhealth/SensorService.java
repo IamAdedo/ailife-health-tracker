@@ -84,9 +84,7 @@ public class SensorService extends Service {
                         }else if (modes.contains("bloodoxygen")&&sp.getBoolean("settingDwHeart",true)) {
                             measureBloodOxygen();
                         } else {
-                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                            updateNotification();
-                            finished=true;
+                            setFinished();
                         }
                     } else if (modes.contains("heartrate")) {
                         if(sp.getBoolean("settingDwHeart",true)) {
@@ -96,6 +94,8 @@ public class SensorService extends Service {
                         }
                     }else if (modes.contains("bloodoxygen")&&sp.getBoolean("settingDwHeart",true)) {
                         measureBloodOxygen();
+                    }else{
+                        setFinished();
                     }
                     //------------------heart rate-----------------//
 
@@ -129,17 +129,8 @@ public class SensorService extends Service {
                     Log.d(TAG, "on sensor error" + errorcount);
                     if (errorcount > 5) {
                         Log.d(TAG, "watch is not worn, give up.");
-                        OpticalSensorManager.getInstance().stop();
                         heartrate=0;
-                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                        Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
-                        if (modes.contains("bloodoxygen")) {
-                            measureBloodOxygen();
-                        } else {
-                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                            updateNotification();
-                            finished=true;
-                        }
+                        OpticalSensorManager.getInstance().stop();
                     }
                 }
             }
@@ -155,17 +146,8 @@ public class SensorService extends Service {
                     if (buffer[10] != 0) {
                         int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
                         Log.d(TAG, "stable value:" + stableval);
-                        OpticalSensorManager.getInstance().stop();
                         heartrate=stableval;
-                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                        Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
-                        if (modes.contains("bloodoxygen")) {
-                            measureBloodOxygen();
-                        } else {
-                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                            updateNotification();
-                            finished=true;
-                        }
+                        OpticalSensorManager.getInstance().stop();
                     }
                 }
             }
@@ -177,7 +159,13 @@ public class SensorService extends Service {
 
             @Override
             public void onstop() {
-
+                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
+                if (modes.contains("bloodoxygen")) {
+                    measureBloodOxygen();
+                } else {
+                    setFinished();
+                }
             }
         });
     }
@@ -204,29 +192,16 @@ public class SensorService extends Service {
                     if (buffer[10] != 0) {
                         int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
                         Log.d(TAG, "stable value:" + stableval);
-                        OpticalSensorManager.getInstance().stop();
                         heartrate=stableval;
-                        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                        Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
-                        if (modes.contains("bloodoxygen")) {
-                            measureBloodOxygen();
-                        } else {
-                            Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                            updateNotification();
-                            finished=true;
-                        }
+                        OpticalSensorManager.getInstance().stop();
                     }
                 }else{
                     errorcount++;
                     Log.d(TAG, "on compatibility sensor error" + errorcount);
                     if (errorcount > 20) {
                         Log.d(TAG, "watch is not worn, give up.");
-                        OpticalSensorManager.getInstance().stop();
                         heartrate=0;
-
-                        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                        updateNotification();
-                        finished=true;
+                        OpticalSensorManager.getInstance().stop();
                     }
                 }
             }
@@ -238,7 +213,7 @@ public class SensorService extends Service {
 
             @Override
             public void onstop() {
-
+                setFinished();
             }
         });
     }
@@ -256,12 +231,8 @@ public class SensorService extends Service {
                     Log.d(TAG, "on sensor error" + errorcount);
                     if (errorcount > 5) {
                         Log.d(TAG, "watch is not worn, give up.");
-                        OpticalSensorManager.getInstance().stop();
                         oxygen=0;
-                        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                        updateNotification();
-                        finished=true;
-
+                        OpticalSensorManager.getInstance().stop();
                     }
                 }
             }
@@ -277,12 +248,8 @@ public class SensorService extends Service {
                     if (buffer[10] != 0) {
                         int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
                         Log.d(TAG, "stable value:" + stableval);
-                        OpticalSensorManager.getInstance().stop();
                         oxygen=stableval;
-                        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
-                        updateNotification();
-
-                        finished=true;
+                        OpticalSensorManager.getInstance().stop();
                     }
                 }
             }
@@ -294,9 +261,15 @@ public class SensorService extends Service {
 
             @Override
             public void onstop() {
-
+                setFinished();
             }
         });
+    }
+
+    private void setFinished(){
+        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+        updateNotification();
+        finished=true;
     }
 
     private void createNotificationChannel() {
