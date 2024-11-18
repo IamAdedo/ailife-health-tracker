@@ -27,7 +27,7 @@ public class PEDOMETERALG {
     public static int enable(Context context) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         if(sp.getBoolean("settingDwStep",true)) {
-            System.loadLibrary("pedometer");
+
             return gsensorOpen();
         }else{
             SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
@@ -44,7 +44,6 @@ public class PEDOMETERALG {
 
                 @Override
                 public void onAccuracyChanged(Sensor sensor, int i) {
-
                 }
             }, stepcounter, 3);
             Log.d(TAG, "onCompatibilitySensorChanged: registered");
@@ -70,6 +69,6 @@ public class PEDOMETERALG {
     }
 
     static {
-
+        System.loadLibrary("pedometer");
     }
 }
