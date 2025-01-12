@@ -51,6 +51,7 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
+                OpticalSensorManager.getInstance().stop();
                 if(!sp.getBoolean("settingDwHeart",true)){
                     Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
                     return;
@@ -79,7 +80,7 @@ public class SensorFragment extends Fragment {
 
                     @Override
                     public void onstop() {
-                        btoxygen.setText(getText(R.string.button_oxygen));
+                        //btoxygen.setText(getText(R.string.button_oxygen));
                     }
                 })
                 ;}
@@ -87,6 +88,7 @@ public class SensorFragment extends Fragment {
         bthr.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                OpticalSensorManager.getInstance().stop();
                 Toast.makeText(getContext(), getText(R.string.test_hear_rate), Toast.LENGTH_SHORT).show();
                 OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingDwHeart",true) ? MeasureType.Measure_HeartRate : MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
                     @Override
@@ -111,7 +113,7 @@ public class SensorFragment extends Fragment {
 
                     @Override
                     public void onstop() {
-                        bthr.setText(getText(R.string.button_hr));
+                        //bthr.setText(getText(R.string.button_hr));
                     }
                 })
                 ;}
@@ -119,6 +121,7 @@ public class SensorFragment extends Fragment {
         btpressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                OpticalSensorManager.getInstance().stop();
                 if(!sp.getBoolean("settingDwHeart",true)){
                     Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
                     return;
@@ -147,7 +150,7 @@ public class SensorFragment extends Fragment {
 
                     @Override
                     public void onstop() {
-                        btpressure.setText(getText(R.string.button_blood_pressure));
+                        //btpressure.setText(getText(R.string.button_blood_pressure));
                     }
                 })
                 ;}

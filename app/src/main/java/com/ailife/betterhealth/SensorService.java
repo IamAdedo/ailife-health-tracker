@@ -175,7 +175,7 @@ public class SensorService extends Service {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
-        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
 
