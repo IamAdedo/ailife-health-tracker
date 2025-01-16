@@ -33,4 +33,26 @@
         <item>30</item>
         <item>60</item>
     </string-array>
+    <string-array name="step_type_entries">
+        <item>"smartCC pedometer"</item>
+        <item>"hsystemassist"</item>
+        <item>"sensor type 19"</item>
+        <item>"emulated in app"</item>
+    </string-array>
+    <string-array name="step_type_entryValues">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string-array name="heart_type_entries">
+        <item>"sensor type 65599"</item>
+        <item>"sensor type 21 (new HSC)"</item>
+        <item>"sensor type 21 (other)"</item>
+    </string-array>
+    <string-array name="heart_type_entryValues">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
 </resources>

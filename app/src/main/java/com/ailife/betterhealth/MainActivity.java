@@ -58,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
             OTAManager otaManager = new OTAManager(this);
             otaManager.checkUpdate(false);
         }
-        if (!(PEDOMETERALG.enable(this) > 0)) {
+        if (!(PEDOMETERALG.enable() > 0)) {
             Toast.makeText(this, this.getResources().getString(R.string.pedometer_error), Toast.LENGTH_LONG).show();
         }
 

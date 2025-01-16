@@ -22,42 +22,14 @@ public class PEDOMETERALG {
 
     private static native int gsensorClose();
 
-    private static native int gsensorOpen();
+    public static native int gsensorOpen();
 
-    public static int enable(Context context) {
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if(sp.getBoolean("settingDwStep",true)) {
-
-            return gsensorOpen();
-        }else{
-            SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-            Sensor stepcounter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-            if(stepcounter == null){
-                return 0;
-            }
-            sensorManager.registerListener(new SensorEventListener() {
-                @Override
-                public void onSensorChanged(SensorEvent sensorEvent) {
-                    steps = (int) sensorEvent.values[0];
-                    Log.d(TAG, "onCompatibilitySensorChanged: " + steps);
-                }
-
-                @Override
-                public void onAccuracyChanged(Sensor sensor, int i) {
-                }
-            }, stepcounter, 3);
-            Log.d(TAG, "onCompatibilitySensorChanged: registered");
-            return 1;
-        }
+    public static int enable() {
+        return gsensorOpen();
     }
 
-    public static int getSteps(Context context) {
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if(sp.getBoolean("settingDwStep",true)) {
-            return getGsensorSteps();
-        }else{
-            return steps;
-        }
+    public static int getSteps() {
+        return getGsensorSteps();
     }
 
     public static int clear() {

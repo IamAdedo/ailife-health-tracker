@@ -54,10 +54,10 @@ public class SensorFragment extends Fragment {
                 OpticalSensorManager.getInstance().stop();
                 if(!sp.getBoolean("settingDwHeart",true)){
                     Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
-                    return;
+                    //return;
                 }
                 Toast.makeText(getContext(), getText(R.string.test_blood_oxygen), Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_BloodOxygen, new HealthMeasureListener() {
+                OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if (i == 1) {
@@ -90,7 +90,7 @@ public class SensorFragment extends Fragment {
             public void onClick(View view) {
                 OpticalSensorManager.getInstance().stop();
                 Toast.makeText(getContext(), getText(R.string.test_hear_rate), Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingDwHeart",true) ? MeasureType.Measure_HeartRate : MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
+                OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingDwHeart",true) ? MeasureType.Measure_HeartRate : MeasureType.Measure_HeartRate_HSC_NORMAL, new HealthMeasureListener() {
                     @Override
                     public void onError(int i) {
                         if(i == 1) {
@@ -159,7 +159,7 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                btpedometer.setText(PEDOMETERALG.getSteps(getContext())+" step");
+                btpedometer.setText(PEDOMETERALG.getSteps()+" step");
                 ;}
         });
         btstop.setOnClickListener(new View.OnClickListener() {

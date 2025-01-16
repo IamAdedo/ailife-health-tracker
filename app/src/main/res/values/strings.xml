@@ -17,10 +17,8 @@
     <string name="background_enable_dec">log your health data in background, a notification will be shown with your stats</string>
     <string name="log_type">Data to Log</string>
     <string name="log_interval">Measurement interval</string>
-    <string name="dw_step">DW step counter</string>
-    <string name="dw_step_dec">work on S12A,S18 etc, uses native library</string>
-    <string name="dw_heartrate">DW heart rate</string>
-    <string name="dw_heartrate_dec">uses sensor type 65599 instead of 21</string>
+    <string name="step_sensor_source">step sensor source</string>
+    <string name="heart_sensor_source">heart sensor source</string>
     <string name="auto_update">Check update automatically</string>
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>

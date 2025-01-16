@@ -17,6 +17,8 @@ enum MeasureType {
     Measure_HeartRate,
     Measure_BloodOxygen,
     Measure_BloodPressure,
+    Measure_HeartRate_HSC_NORMAL,
+    Measure_BloodOxygen_HSC_NORMAL,
     Measure_HeartRate_Compatibility
 }
 
@@ -58,28 +60,55 @@ public class OpticalSensorManager {
             sb.append("accuracy:  " + sensorEvent.accuracy);
             Log.d(OpticalSensorManager.TAG, sb.toString());
 
-            int i2 ;
+            int worn = 0;
             if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility){
-                i2 = 1;
+                worn = 1;
+            }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_HSC_NORMAL){
+                /*
+                if (sensorEvent.values[7] == 1.0f || sensorEvent.values[7] == 3.0f) {
+                    worn = 0;
+                }else if (sensorEvent.values[7] == 2.0f) {
+                    worn = 1;
+                }
+
+                 */
+                worn=1;
+            }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen_HSC_NORMAL){
+                /*
+                if (sensorEvent.values[7] == 1.0f || sensorEvent.values[7] == 3.0f) {
+                    worn = 0;
+                }else if (sensorEvent.values[7] == 2.0f) {
+                    worn = 1;
+                }
+
+                 */
+                worn=1;
             }else{
-                i2 = (int) sensorEvent.values[0];
+                worn = (int) sensorEvent.values[0];
             }
-            float f = 0;
+            float firstValue = 0;
             if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate) {
-                f = sensorEvent.values[1];
+                firstValue = sensorEvent.values[1];
                 OpticalSensorManager.this.secondValue = 0;
             }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen){
-                f = sensorEvent.values[2];
+                firstValue = sensorEvent.values[2];
                 OpticalSensorManager.this.secondValue = 0;
             }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodPressure){
-                f = sensorEvent.values[3];
+                firstValue = sensorEvent.values[3];
                 OpticalSensorManager.this.secondValue = (int)sensorEvent.values[4];
+            } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_HSC_NORMAL) {
+                firstValue = sensorEvent.values[0];
+                OpticalSensorManager.this.secondValue = 0;
+            } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen_HSC_NORMAL) {
+                //firstValue = sensorEvent.values[1];
+                firstValue = sensorEvent.values[0];
+                OpticalSensorManager.this.secondValue = 0;
             } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility) {
-                f = sensorEvent.values[0];
+                firstValue = sensorEvent.values[0];
                 OpticalSensorManager.this.secondValue = 0;
             }
 
-            if (i2 == 0) {
+            if (worn == 0) {
                 OpticalSensorManager.this.healthMeasureListener.onError(1);
                 OpticalSensorManager.this.isMeasuring = false;
                 return;
@@ -89,8 +118,8 @@ public class OpticalSensorManager {
                 OpticalSensorManager.this.healthMeasureListener.onstart();
                 OpticalSensorManager.this.isMeasuring = true;
             }
-            if (f > 0.0f) {
-                OpticalSensorManager.this.firstValue = (int) f;
+            if (firstValue > 0.0f) {
+                OpticalSensorManager.this.firstValue = (int) firstValue;
                 OpticalSensorManager.this.healthMeasureListener.onHealthMeasure(OpticalSensorManager.this.firstValue,OpticalSensorManager.this.secondValue);
             }
         }
@@ -119,6 +148,12 @@ public class OpticalSensorManager {
                 this.mSensor = sensorManager.getDefaultSensor(65596);
             }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_BloodPressure){
                 this.mSensor = sensorManager.getDefaultSensor(65598);
+            } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_HSC_NORMAL) {
+                HSCMode("1");
+                this.mSensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
+            } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen_HSC_NORMAL) {
+                HSCMode("2");
+                this.mSensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
             } else if (OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility) {
                 this.mSensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
             }
@@ -130,6 +165,9 @@ public class OpticalSensorManager {
 
     public void stop() {
         Log.d(TAG, "manager stop");
+        if (OpticalSensorManager.this.measureType == MeasureType.Measure_BloodOxygen_HSC_NORMAL) {
+            HSCMode("1");
+        }
         PowerManager.WakeLock wakeLock = this.wakeLock;
         if (wakeLock != null && wakeLock.isHeld()) {
             this.wakeLock.release();
@@ -154,6 +192,11 @@ public class OpticalSensorManager {
             }
         }
         return opticalSensorManager;
+    }
+
+    private void HSCMode(String mode){
+        SystemProperties.setWroot("persist.sys.heartrate_test_mode", mode);
+
     }
 
 

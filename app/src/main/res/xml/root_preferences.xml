@@ -3,16 +3,20 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory
         android:title="@string/category_hardware"/>
-        <SwitchPreferenceCompat
-            android:key="settingDwStep"
-            android:title="@string/dw_step"
-            android:defaultValue="true"
-            android:summary="@string/dw_step_dec"/>
-        <SwitchPreferenceCompat
-            android:key="settingDwHeart"
-            android:title="@string/dw_heartrate"
-            android:defaultValue="true"
-            android:summary="@string/dw_heartrate_dec"/>
+        <ListPreference
+            android:key="settingStepSensor"
+            android:title="@string/step_sensor_source"
+            android:entries="@array/step_type_entries"
+            android:entryValues="@array/step_type_entryValues"
+            android:defaultValue="1"
+            app:useSimpleSummaryProvider="true"/>
+        <ListPreference
+            android:key="settingHeartSensor"
+            android:title="@string/heart_sensor_source"
+            android:entries="@array/heart_type_entries"
+            android:entryValues="@array/heart_type_entryValues"
+            android:defaultValue="1"
+            app:useSimpleSummaryProvider="true"/>
     <PreferenceCategory
         android:title="@string/category_background"/>
         <SwitchPreferenceCompat

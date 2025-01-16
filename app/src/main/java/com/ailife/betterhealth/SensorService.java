@@ -64,7 +64,7 @@ public class SensorService extends Service {
                     Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                     //------------------step-----------------//
                     if(modes.contains("steps")) {
-                        int currentsteps = PEDOMETERALG.getSteps(getApplicationContext());
+                        int currentsteps = PEDOMETERALG.getSteps();
                         if (previoussteps > 65535) {
                             steps = 0;
                         } else {
