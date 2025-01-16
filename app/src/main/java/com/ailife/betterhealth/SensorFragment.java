@@ -51,106 +51,107 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                OpticalSensorManager.getInstance().stop();
-                if(!sp.getBoolean("settingDwHeart",true)){
-                    Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
-                    //return;
-                }
-                Toast.makeText(getContext(), getText(R.string.test_blood_oxygen), Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {
+                HWlayer.bloodoxygen(getContext(), new heartCallBack() {
                     @Override
-                    public void onError(int i) {
-                        if (i == 1) {
-                            btoxygen.setText(getText(R.string.button_error));
-                        } else {
-                            btoxygen.setText(getText(R.string.button_measuring));
-                        }
+                    public void onError() {
+                        btoxygen.setText(getText(R.string.button_error));
                     }
 
                     @Override
-                    public void onHealthMeasure(int i, int j) {
-                        btoxygen.setText(i+"");
-
+                    public void onWait() {
+                        btoxygen.setText(getText(R.string.button_measuring));
                     }
 
                     @Override
-                    public void onstart() {
-
+                    public void onInstaVal(int i, int j) {
+                        btoxygen.setText(getText(R.string.button_measuring_value)+""+i);
                     }
 
                     @Override
-                    public void onstop() {
+                    public void onStableVal(int i, int j) {
+                        btoxygen.setText(getText(R.string.button_oxygen)+": "+i);
+                    }
+
+                    @Override
+                    public void onStop() {
                         //btoxygen.setText(getText(R.string.button_oxygen));
                     }
+
+                    @Override
+                    public void onGiveUp() {
+                        btoxygen.setText(getText(R.string.button_not_warm));
+                    }
                 })
-                ;}
+            ;}
         });
         bthr.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                OpticalSensorManager.getInstance().stop();
-                Toast.makeText(getContext(), getText(R.string.test_hear_rate), Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(), sp.getBoolean("settingDwHeart",true) ? MeasureType.Measure_HeartRate : MeasureType.Measure_HeartRate_HSC_NORMAL, new HealthMeasureListener() {
+                HWlayer.heartrate(getContext(), new heartCallBack() {
                     @Override
-                    public void onError(int i) {
-                        if(i == 1) {
-                            bthr.setText(getText(R.string.button_error));
-                        }else{
-                            bthr.setText(getText(R.string.button_measuring));
-                        }
+                    public void onError() {
+                        bthr.setText(getText(R.string.button_error));
                     }
 
                     @Override
-                    public void onHealthMeasure(int i, int j) {
-                        bthr.setText(i+"");
-
+                    public void onWait() {
+                        bthr.setText(getText(R.string.button_measuring));
                     }
 
                     @Override
-                    public void onstart() {
-
+                    public void onInstaVal(int i, int j) {
+                        bthr.setText(getText(R.string.button_measuring_value)+""+i);
                     }
 
                     @Override
-                    public void onstop() {
+                    public void onStableVal(int i, int j) {
+                        bthr.setText(getText(R.string.button_hr)+": "+i);
+                    }
+
+                    @Override
+                    public void onStop() {
                         //bthr.setText(getText(R.string.button_hr));
                     }
+
+                    @Override
+                    public void onGiveUp() {
+                        bthr.setText(getText(R.string.button_not_warm));
+                    }
                 })
-                ;}
+            ;}
         });
         btpressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                OpticalSensorManager.getInstance().stop();
-                if(!sp.getBoolean("settingDwHeart",true)){
-                    Toast.makeText(getContext(), getText(R.string.compatibility_not_supported), Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                Toast.makeText(getContext(), getText(R.string.test_blood_pressure), Toast.LENGTH_SHORT).show();
-                OpticalSensorManager.getInstance().start(getContext(),MeasureType.Measure_BloodPressure, new HealthMeasureListener() {
+                HWlayer.bloodpressure(getContext(), new heartCallBack() {
                     @Override
-                    public void onError(int i) {
-                        if(i == 1) {
-                            btpressure.setText(getText(R.string.button_error));
-                        }else{
-                            btpressure.setText(getText(R.string.button_measuring));
-                        }
+                    public void onError() {
+                        btpressure.setText(getText(R.string.button_error));
                     }
 
                     @Override
-                    public void onHealthMeasure(int i, int j) {
-                        btpressure.setText(i+"/"+j);
-
+                    public void onWait() {
+                        btpressure.setText(getText(R.string.button_measuring));
                     }
 
                     @Override
-                    public void onstart() {
-
+                    public void onInstaVal(int i, int j) {
+                        btpressure.setText(getText(R.string.button_measuring_value)+""+i+"/"+j);
                     }
 
                     @Override
-                    public void onstop() {
+                    public void onStableVal(int i, int j) {
+                        btpressure.setText(getText(R.string.button_blood_pressure)+": "+i+"/"+j);
+                    }
+
+                    @Override
+                    public void onStop() {
                         //btpressure.setText(getText(R.string.button_blood_pressure));
+                    }
+
+                    @Override
+                    public void onGiveUp() {
+                        btpressure.setText(getText(R.string.button_not_warm));
                     }
                 })
                 ;}
@@ -159,14 +160,14 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                btpedometer.setText(PEDOMETERALG.getSteps()+" step");
+                btpedometer.setText(HWlayer.steps()+" step");
                 ;}
         });
         btstop.setOnClickListener(new View.OnClickListener() {
             @Override
 
             public void onClick(View view) {
-                OpticalSensorManager.getInstance().stop();
+                HWlayer.stop();
                 ;}
         });
 

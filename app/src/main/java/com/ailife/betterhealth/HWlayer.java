@@ -2,8 +2,6 @@ package com.ailife.betterhealth;
 
 import static android.content.ContentValues.TAG;
 
-import static com.smart.cc.stepcounter.PEDOMETERALG.gsensorOpen;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.hardware.Sensor;
@@ -17,14 +15,19 @@ import androidx.preference.PreferenceManager;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Arrays;
+import java.util.List;
 
 public class HWlayer {
     static SharedPreferences sp = null;
     static SensorManager sensorManager = null;
     static Sensor stepcounter = null;
     static int steps;
+
+    static int errorcount;
+    static int val1;
+    static int val2;
+    static int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
 
 
     public static void init(Context context) {
@@ -57,23 +60,29 @@ public class HWlayer {
 
     public static boolean heartrate(Context context, heartCallBack callBack) {
         if(!checkHeart(context)){
+            Log.e(TAG, "heartrate check failed");
             return false;
         }
+
         errorcount = 0;
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
-        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+        OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_HeartRate : sp.getString("settingHeartSensor", "1").equals("2") ? MeasureType.Measure_HeartRate_HSC_NORMAL : MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
                 if (i > 0) {
+                    callBack.onError();
                     errorcount++;
                     Log.d(TAG, "on sensor error" + errorcount);
                     if (errorcount > 5) {
                         Log.d(TAG, "watch is not worn, give up.");
-                        heartrate=0;
+                        val1 = 0;
                         OpticalSensorManager.getInstance().stop();
+                        callBack.onGiveUp();
                     }
+                }else{
+                    callBack.onWait();
                 }
             }
 
@@ -85,10 +94,155 @@ public class HWlayer {
                         buffer[x] = buffer[x - 1];
                     }
                     buffer[0] = i;
-                    if (buffer[10] != 0) {
+                    List l = Arrays.asList(buffer);
+                    callBack.onInstaVal(i,j);
+                    if ((buffer[10] != 0) && ((Arrays.stream(buffer).max().getAsInt()-Arrays.stream(buffer).min().getAsInt())<5)) {
                         int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
                         Log.d(TAG, "stable value:" + stableval);
-                        heartrate=stableval;
+                        callBack.onStableVal(stableval,j);
+                        OpticalSensorManager.getInstance().stop();
+                    }
+                }else{
+                    if(sp.getString("settingHeartSensor", "1").equals("1")){
+                        return;
+                    }
+                    errorcount++;
+                    Log.d(TAG, "on compatibility sensor error" + errorcount);
+                    if (errorcount > 30) {
+                        Log.d(TAG, "watch is not worn, give up.");
+                        OpticalSensorManager.getInstance().stop();
+                        callBack.onGiveUp();
+                    }
+                }
+            }
+
+            @Override
+            public void onstart() {
+
+            }
+
+            @Override
+            public void onstop() {
+                callBack.onStop();
+            }
+        });
+
+        return true;
+    }
+
+    public static boolean bloodoxygen(Context context, heartCallBack callBack) {
+        if(!checkOxygen(context)){
+            Log.e(TAG, "bloodoxygen check failed" );
+            return false;
+        }
+
+        errorcount = 0;
+        for (int j = 0; j <= 10; j++) {
+            buffer[j] = 0;
+        }
+        OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_BloodOxygen :  MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {
+            @Override
+            public void onError(int i) {
+                if (i > 0) {
+                    callBack.onError();
+                    errorcount++;
+                    Log.d(TAG, "on sensor error" + errorcount);
+                    if (errorcount > 5) {
+                        Log.d(TAG, "watch is not worn, give up.");
+                        val1 = 0;
+                        OpticalSensorManager.getInstance().stop();
+                        callBack.onGiveUp();
+                    }
+                }else{
+                    callBack.onWait();
+                }
+            }
+
+            @Override
+            public void onHealthMeasure(int i, int j) {
+                if (i != 0) {
+                    Log.d(TAG, " got heartrate:" + i);
+                    for (int x = 10; x > 0; x--) {
+                        buffer[x] = buffer[x - 1];
+                    }
+                    buffer[0] = i;
+                    List l = Arrays.asList(buffer);
+                    callBack.onInstaVal(i,j);
+                    if ((buffer[10] != 0) && ((Arrays.stream(buffer).max().getAsInt()-Arrays.stream(buffer).min().getAsInt())<5)) {
+                        int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
+                        Log.d(TAG, "stable value:" + stableval);
+                        callBack.onStableVal(stableval,j);
+                        OpticalSensorManager.getInstance().stop();
+                    }
+                }else{
+                    if(sp.getString("settingHeartSensor", "1").equals("1")){
+                        return;
+                    }
+                    errorcount++;
+                    Log.d(TAG, "on compatibility sensor error" + errorcount);
+                    if (errorcount > 50) {
+                        Log.d(TAG, "watch is not worn, give up.");
+                        OpticalSensorManager.getInstance().stop();
+                        callBack.onGiveUp();
+                    }
+                }
+            }
+
+            @Override
+            public void onstart() {
+
+            }
+
+            @Override
+            public void onstop() {
+                callBack.onStop();
+            }
+        });
+
+        return true;
+    }
+
+    public static boolean bloodpressure(Context context, heartCallBack callBack) {
+        if(!checkPressure(context)){
+            return false;
+        }
+
+        errorcount = 0;
+        for (int j = 0; j <= 10; j++) {
+            buffer[j] = 0;
+        }
+        OpticalSensorManager.getInstance().start(context, MeasureType.Measure_BloodPressure, new HealthMeasureListener() {
+            @Override
+            public void onError(int i) {
+                if (i > 0) {
+                    callBack.onError();
+                    errorcount++;
+                    Log.d(TAG, "on sensor error" + errorcount);
+                    if (errorcount > 5) {
+                        Log.d(TAG, "watch is not worn, give up.");
+                        val1 = 0;
+                        OpticalSensorManager.getInstance().stop();
+                        callBack.onGiveUp();
+                    }
+                }else{
+                    callBack.onWait();
+                }
+            }
+
+            @Override
+            public void onHealthMeasure(int i, int j) {
+                if (i != 0) {
+                    Log.d(TAG, " got heartrate:" + i);
+                    for (int x = 10; x > 0; x--) {
+                        buffer[x] = buffer[x - 1];
+                    }
+                    buffer[0] = i;
+                    List l = Arrays.asList(buffer);
+                    callBack.onInstaVal(i,j);
+                    if ((buffer[10] != 0) && ((Arrays.stream(buffer).max().getAsInt()-Arrays.stream(buffer).min().getAsInt())<5)) {
+                        int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
+                        Log.d(TAG, "stable value:" + stableval);
+                        callBack.onStableVal(stableval,j);
                         OpticalSensorManager.getInstance().stop();
                     }
                 }
@@ -101,29 +255,15 @@ public class HWlayer {
 
             @Override
             public void onstop() {
-                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
-                if (modes.contains("bloodoxygen")) {
-                    measureBloodOxygen();
-                } else {
-                    setFinished();
-                }
+                callBack.onStop();
             }
         });
-
 
         return true;
     }
 
-    public static boolean bloodoxygen() {
-    return false;
-    }
-    public static boolean bloodpressure() {
-    return false;
-    }
-
     public static void stop() {
-
+        OpticalSensorManager.getInstance().stop();
     }
 
     private static int initCheckStep(Context context) {
@@ -160,10 +300,6 @@ public class HWlayer {
         }
     }
 
-    private static void stepFailed() {
-
-    }
-
     private static boolean checkHeart(Context context) {
         Sensor sensor = null;
         switch (sp.getString("settingHeartSensor", "1")) {
@@ -178,12 +314,16 @@ public class HWlayer {
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
                 sensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
+                /*
                 if(sensor != null){
                     String str = SystemProperties.get("heartraue.model.name", "");
                     return str.equals("NORMAL");
                 }else{
                     return false;
                 }
+
+                 */
+                return sensor != null;
             case "3":
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
@@ -209,12 +349,16 @@ public class HWlayer {
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
                 sensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
+                /*
                 if(sensor != null){
                     String str = SystemProperties.get("heartraue.model.name", "");
                     return str.equals("NORMAL");
                 }else{
                     return false;
                 }
+
+                 */
+                return sensor != null;
             case "3":
                 return false;
             default:
@@ -238,6 +382,10 @@ public class HWlayer {
             default:
                 return false;
         }
+    }
+
+    private static void stepFailed() {
+
     }
 
     private static void heartFailed() {

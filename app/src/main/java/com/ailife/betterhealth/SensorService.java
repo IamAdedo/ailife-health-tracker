@@ -64,7 +64,7 @@ public class SensorService extends Service {
                     Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                     //------------------step-----------------//
                     if(modes.contains("steps")) {
-                        int currentsteps = PEDOMETERALG.getSteps();
+                        int currentsteps = HWlayer.steps();
                         if (previoussteps > 65535) {
                             steps = 0;
                         } else {
@@ -75,29 +75,16 @@ public class SensorService extends Service {
                             }
                         }
                         previoussteps = currentsteps;
-                        if (modes.contains("heartrate")) {
-                            if(sp.getBoolean("settingDwHeart",true)) {
-                                measureHeartRate();
-                            }else{
-                                measureHeartRateCompatibility();
-                            }
-                        }else if (modes.contains("bloodoxygen")&&sp.getBoolean("settingDwHeart",true)) {
-                            measureBloodOxygen();
-                        } else {
-                            setFinished();
-                        }
-                    } else if (modes.contains("heartrate")) {
-                        if(sp.getBoolean("settingDwHeart",true)) {
-                            measureHeartRate();
-                        }else{
-                            measureHeartRateCompatibility();
-                        }
-                    }else if (modes.contains("bloodoxygen")&&sp.getBoolean("settingDwHeart",true)) {
+
+                    }
+                    //-------------heart--------------//
+                    if (modes.contains("heartrate")) {
+                        measureHeartRate();
+                    }else if (modes.contains("bloodoxygen")) {
                         measureBloodOxygen();
                     }else{
                         setFinished();
                     }
-                    //------------------heart rate-----------------//
 
                 }
                 //------------------loop-----------------//
@@ -112,156 +99,82 @@ public class SensorService extends Service {
     @Override
     public void onDestroy(){
         m_Handler.removeCallbacksAndMessages(null);
-        OpticalSensorManager.getInstance().stop();
+        HWlayer.stop();
+        HWlayer.stop();
+        HWlayer.stop();
         Log.d(TAG,"foreground service stopped");
     }
 
     private void measureHeartRate(){
-        errorcount = 0;
-        for (int j = 0; j <= 10; j++) {
-            buffer[j] = 0;
-        }
-        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate, new HealthMeasureListener() {
+        HWlayer.heartrate(getApplicationContext(), new heartCallBack() {
             @Override
-            public void onError(int i) {
-                if (i > 0) {
-                    errorcount++;
-                    Log.d(TAG, "on sensor error" + errorcount);
-                    if (errorcount > 5) {
-                        Log.d(TAG, "watch is not worn, give up.");
-                        heartrate=0;
-                        OpticalSensorManager.getInstance().stop();
-                    }
-                }
-            }
-
-            @Override
-            public void onHealthMeasure(int i, int j) {
-                if (i != 0) {
-                    Log.d(TAG, " got heartrate:" + i);
-                    for (int x = 10; x > 0; x--) {
-                        buffer[x] = buffer[x - 1];
-                    }
-                    buffer[0] = i;
-                    if (buffer[10] != 0) {
-                        int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
-                        Log.d(TAG, "stable value:" + stableval);
-                        heartrate=stableval;
-                        OpticalSensorManager.getInstance().stop();
-                    }
-                }
-            }
-
-            @Override
-            public void onstart() {
+            public void onError() {
 
             }
 
             @Override
-            public void onstop() {
+            public void onWait() {
+
+            }
+
+            @Override
+            public void onInstaVal(int i, int j) {
+
+            }
+
+            @Override
+            public void onStableVal(int i, int j) {
+                heartrate = i;
+            }
+
+            @Override
+            public void onStop() {
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                 Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                 if (modes.contains("bloodoxygen")) {
                     measureBloodOxygen();
-                } else {
+                }else{
                     setFinished();
                 }
             }
-        });
-    }
-
-    private void measureHeartRateCompatibility(){
-        errorcount = 0;
-        for (int j = 0; j <= 10; j++) {
-            buffer[j] = 0;
-        }
-        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
-            @Override
-            public void onError(int i) {
-
-            }
 
             @Override
-            public void onHealthMeasure(int i, int j) {
-                if (i != 0) {
-                    Log.d(TAG, " got heartrate:" + i);
-                    for (int x = 10; x > 0; x--) {
-                        buffer[x] = buffer[x - 1];
-                    }
-                    buffer[0] = i;
-                    if (buffer[10] != 0) {
-                        int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
-                        Log.d(TAG, "stable value:" + stableval);
-                        heartrate=stableval;
-                        OpticalSensorManager.getInstance().stop();
-                    }
-                }else{
-                    errorcount++;
-                    Log.d(TAG, "on compatibility sensor error" + errorcount);
-                    if (errorcount > 20) {
-                        Log.d(TAG, "watch is not worn, give up.");
-                        heartrate=0;
-                        OpticalSensorManager.getInstance().stop();
-                    }
-                }
-            }
+            public void onGiveUp() {
 
-            @Override
-            public void onstart() {
-
-            }
-
-            @Override
-            public void onstop() {
-                setFinished();
             }
         });
     }
 
     private void measureBloodOxygen(){
-        errorcount = 0;
-        for (int j = 0; j <= 10; j++) {
-            buffer[j] = 0;
-        }
-        OpticalSensorManager.getInstance().start(getApplicationContext(), MeasureType.Measure_BloodOxygen, new HealthMeasureListener() {
+        HWlayer.bloodoxygen(getApplicationContext(), new heartCallBack() {
             @Override
-            public void onError(int i) {
-                if (i > 0) {
-                    errorcount++;
-                    Log.d(TAG, "on sensor error" + errorcount);
-                    if (errorcount > 5) {
-                        Log.d(TAG, "watch is not worn, give up.");
-                        oxygen=0;
-                        OpticalSensorManager.getInstance().stop();
-                    }
-                }
-            }
-
-            @Override
-            public void onHealthMeasure(int i, int j) {
-                if (i != 0) {
-                    Log.d(TAG, " got oxygen:" + i);
-                    for (int x = 10; x > 0; x--) {
-                        buffer[x] = buffer[x - 1];
-                    }
-                    buffer[0] = i;
-                    if (buffer[10] != 0) {
-                        int stableval = (buffer[0] + buffer[1] + buffer[2]) / 3;
-                        Log.d(TAG, "stable value:" + stableval);
-                        oxygen=stableval;
-                        OpticalSensorManager.getInstance().stop();
-                    }
-                }
-            }
-
-            @Override
-            public void onstart() {
+            public void onError() {
 
             }
 
             @Override
-            public void onstop() {
+            public void onWait() {
+
+            }
+
+            @Override
+            public void onInstaVal(int i, int j) {
+
+            }
+
+            @Override
+            public void onStableVal(int i, int j) {
+                oxygen = i;
+            }
+
+            @Override
+            public void onStop() {
                 setFinished();
+            }
+
+            @Override
+            public void onGiveUp() {
+
             }
         });
     }

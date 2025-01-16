@@ -1,11 +1,15 @@
 package com.ailife.betterhealth;
 
 public interface heartCallBack {
-    void onError(int i);
+    void onError();
+
+    void onWait();
 
     void onInstaVal(int i,int j);
 
-    void onStableVal();
+    void onStableVal(int i,int j);
 
-    void onstop();
+    void onStop();
+
+    void onGiveUp();
 }

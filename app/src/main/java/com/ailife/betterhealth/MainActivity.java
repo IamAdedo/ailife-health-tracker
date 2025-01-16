@@ -37,8 +37,6 @@ public class MainActivity extends AppCompatActivity {
         viewpager.setAdapter(myViewPagerAdapter);
 
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener(){
-
-
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 viewpager.setCurrentItem(tab.getPosition());
@@ -58,11 +56,11 @@ public class MainActivity extends AppCompatActivity {
             OTAManager otaManager = new OTAManager(this);
             otaManager.checkUpdate(false);
         }
-        if (!(PEDOMETERALG.enable() > 0)) {
-            Toast.makeText(this, this.getResources().getString(R.string.pedometer_error), Toast.LENGTH_LONG).show();
-        }
+
 
         RequestPermission();
+        HWlayer.init(this);
+
         Logger.getInstance().createFile(getApplicationContext());
     }
 

@@ -127,12 +127,14 @@ public class OpticalSensorManager {
 
 
     public void start(Context context, MeasureType measureWhat, HealthMeasureListener healthMeausureListener) {
+        if(this.isMeasuring){
+            this.stop();
+        }
         Log.d(TAG, "manager start");
         this.context = context;
         this.isMeasuring = false;
         this.healthMeasureListener = healthMeausureListener;
         this.measureType = measureWhat;
-        this.stop();
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         if (powerManager != null) {
             PowerManager.WakeLock newWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "betterHealth::oxygenSensor");

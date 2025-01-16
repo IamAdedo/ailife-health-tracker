@@ -59,7 +59,9 @@
     <string name="button_blood_pressure">Blood pressure</string>
     <string name="button_stop">Stop</string>
     <string name="button_measuring">Measuring...</string>
+    <string name="button_measuring_value">Measuring: </string>
     <string name="button_error">Error</string>
+    <string name="button_not_warm">Please wear correctly</string>
     <string name="compatibility_not_supported">not supported in compatibility mode</string>
     <string name="test_hear_rate">test heart rate</string>
     <string name="test_blood_oxygen">test blood oxygen</string>
