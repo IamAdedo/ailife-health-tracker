@@ -25,7 +25,12 @@ public class PEDOMETERALG {
     public static native int gsensorOpen();
 
     public static int enable() {
-        return gsensorOpen();
+        try{
+            return gsensorOpen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
 
     public static int getSteps() {
@@ -41,6 +46,10 @@ public class PEDOMETERALG {
     }
 
     static {
-        System.loadLibrary("pedometer");
+        try {
+            System.loadLibrary("pedometer");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }

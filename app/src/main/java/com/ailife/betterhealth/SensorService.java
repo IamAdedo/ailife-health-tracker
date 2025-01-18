@@ -69,7 +69,9 @@ public class SensorService extends Service {
                             steps = 0;
                         } else {
                             if (previoussteps > currentsteps) {
-                                steps = (65536 - previoussteps) + currentsteps;//overflow
+                                if(previoussteps>60000) {
+                                    steps = (65536 - previoussteps) + currentsteps;//overflow
+                                }
                             } else {
                                 steps = currentsteps - previoussteps;
                             }

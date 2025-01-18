@@ -2,7 +2,9 @@ package com.ailife.betterhealth;
 
 import static android.content.ContentValues.TAG;
 
+import android.app.ActivityManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -50,9 +52,11 @@ public class HWlayer {
             case "1":   //smartcc pedometer
                 return PEDOMETERALG.getSteps();
             case "2":   //hsystemassist
-                return 0;
+                return hscstep.getStep();
             case "3":
                 return steps;
+            case "4":
+                return PedometerService.getStep();
             default:
                 return 0;
         }
@@ -273,7 +277,7 @@ public class HWlayer {
             case "1":   //smartcc pedometer
                 return PEDOMETERALG.enable();
             case "2":   //hsystemassist
-                return 0;
+                return hscstep.init(context) ? 1 : 0;
             case "3":
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
@@ -294,6 +298,18 @@ public class HWlayer {
                     }
                 }, stepcounter, 3);
                 Log.d(TAG, "onCompatibilitySensorChanged: registered");
+                return 1;
+            case "4":
+                if (sensorManager == null){
+                    sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
+                }
+                stepcounter = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                if (stepcounter == null) {
+                    return 0;
+                }
+                if(!PedometerService.isRunning) {
+                    context.startService(new Intent(context, PedometerService.class));
+                }
                 return 1;
             default:
                 return 0;
@@ -358,7 +374,27 @@ public class HWlayer {
                 }
 
                  */
-                return sensor != null;
+                if(sensor != null){
+                    boolean can = false;
+                    SystemProperties.setWroot("persist.sys.heartrate_test_mode", "2");
+                    try {
+                        SystemProperties.set("persist.sys.heartrate_test_mode", "2");
+                    }catch (Exception e){
+
+                    }
+                    if(SystemProperties.get("persist.sys.heartrate_test_mode", "").equals("2")){
+                        can = true;
+                    }
+                    SystemProperties.setWroot("persist.sys.heartrate_test_mode", "1");
+                    try {
+                        SystemProperties.set("persist.sys.heartrate_test_mode", "1");
+                    }catch (Exception e){
+
+                    }
+                    return can;
+                }else{
+                    return false;
+                }
             case "3":
                 return false;
             default:
@@ -391,6 +427,9 @@ public class HWlayer {
     private static void heartFailed() {
 
     }
+
+
+
 
 
 }

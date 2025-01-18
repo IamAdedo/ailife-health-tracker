@@ -10,9 +10,11 @@ import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.BaseAdapter;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
@@ -36,7 +38,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     }
 
     @Override
-    public boolean onPreferenceTreeClick(Preference preference) {
+    public boolean onPreferenceTreeClick(@NonNull Preference preference) {
+        super.onPreferenceTreeClick(preference);
         String key = preference.getKey();
 
         switch (key) {
@@ -71,5 +74,19 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
     }
 
-
+    @Override
+    public void onStop() {
+        super.onStop();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+        if(sp.getString("settingStepSensor", "1").equals("4")){
+            Log.d(getTag(), "onPreferenceTreeClick: trying to start service");
+            if(!PedometerService.isRunning) {
+                getContext().startService(new Intent(getContext(), PedometerService.class));
+            }
+        }else{
+            if(PedometerService.isRunning) {
+                getContext().stopService(new Intent(getContext(), PedometerService.class));
+            }
+        }
+    }
 }

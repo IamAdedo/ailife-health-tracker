@@ -50,6 +50,8 @@
     <string name="notification_step" translatable="false">step:</string>
     <string name="notification_hr" translatable="false"> HR:</string>
     <string name="notification_oxygen" translatable="false"> O2:</string>
+    <string name="pedometer_notification_title">Better Health Tracker Pedometer is using battery</string>
+    <string name="pedometer_notification_description">long press me to remove this notification</string>
 
 
     <!-- sensor page -->
