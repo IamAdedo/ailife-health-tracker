@@ -40,6 +40,16 @@
             android:dependency="settingBackgroundEnabled"
             android:defaultValue="15"
             app:useSimpleSummaryProvider="true"/>
+        <SwitchPreferenceCompat
+            android:key="settingChargingDetection"
+            android:title="@string/detect_charging"
+            android:defaultValue="false"
+            android:summary="@string/detect_charging_dec"/>
+        <SwitchPreferenceCompat
+            android:key="settingStartOnBoot"
+            android:title="@string/auto_start"
+            android:defaultValue="false"
+            android:summary="@string/auto_start_dec"/>
 
     <PreferenceCategory
         android:title="@string/category_ota"/>

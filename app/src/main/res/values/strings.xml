@@ -17,6 +17,10 @@
     <string name="background_enable_dec">log your health data in background, a notification will be shown with your stats</string>
     <string name="log_type">Data to Log</string>
     <string name="log_interval">Measurement interval</string>
+    <string name="detect_charging">Do not measure when charging</string>
+    <string name="detect_charging_dec">when charging, sometimes random value can be measured, this option will prevent this</string>
+    <string name="auto_start">Start on boot</string>
+    <string name="auto_start_dec">Start the background logger and in app pedometer when the device boots, this might not work if you are not using AOSP related systems</string>
     <string name="step_sensor_source">step sensor source</string>
     <string name="heart_sensor_source">heart sensor source</string>
     <string name="auto_update">Check update automatically</string>
@@ -50,8 +54,10 @@
     <string name="notification_step" translatable="false">step:</string>
     <string name="notification_hr" translatable="false"> HR:</string>
     <string name="notification_oxygen" translatable="false"> O2:</string>
+    <string name="notification_charging">device is charging</string>
     <string name="pedometer_notification_title">Better Health Tracker Pedometer is using battery</string>
     <string name="pedometer_notification_description">long press me to remove this notification</string>
+    <string name="autostart">autostart successful</string>
 
 
     <!-- sensor page -->

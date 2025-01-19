@@ -5,11 +5,14 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.util.Log;
 import android.widget.TextView;
 
@@ -58,9 +61,18 @@ public class SensorService extends Service {
             @Override
             public void run() {
                 if(finished) {
+                    BatteryManager batteryManager = (BatteryManager) getApplicationContext().getSystemService(Context.BATTERY_SERVICE);
+                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                    if(sp.getBoolean("settingChargingDetection", false)){
+                        if(batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_DISCHARGING&&batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_UNKNOWN) {
+                            builder.setContentText(getText(R.string.notification_charging));
+                            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+                            notificationManager.notify(1, builder.build());
+                            return;
+                        }
+                    }
                     finished=false;
                     steps=oxygen=heartrate=0;
-                    SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                     Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                     //------------------step-----------------//
                     if(modes.contains("steps")) {

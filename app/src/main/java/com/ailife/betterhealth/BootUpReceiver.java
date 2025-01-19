@@ -1,0 +1,31 @@
+package com.ailife.betterhealth;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.util.Log;
+import android.widget.Toast;
+
+import androidx.preference.PreferenceManager;
+
+import java.util.Random;
+
+public class BootUpReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+        if(sp.getBoolean("settingStartOnBoot", false)) {
+            if (sp.getBoolean("settingBackgroundEnabled", false)) {
+                context.startService(new Intent(context, SensorService.class));
+            }
+            if (sp.getString("settingStepSensor", "1").equals("4")) {
+                if (!PedometerService.isRunning) {
+                    context.startService(new Intent(context, PedometerService.class));
+                }
+            }
+            Toast.makeText(context, context.getText(R.string.autostart), Toast.LENGTH_SHORT).show();
+        }
+    }
+}

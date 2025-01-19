@@ -69,6 +69,8 @@ public class HistoryFragment extends Fragment {
     int datemodeyear;
     int datemodemonth;
     int datemodeday;
+    long perfectStart;
+    long perfectEnd;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -216,16 +218,22 @@ public class HistoryFragment extends Fragment {
             Calendar calender = Calendar.getInstance();
             if(datemodeyear==calender.get(Calendar.YEAR) && datemodemonth==calender.get(Calendar.MONTH) && datemodeday ==calender.get(Calendar.DAY_OF_MONTH)){
                 btime.setText("Today");
-                arraylist = Logger.getInstance().readLog(getContext(), datemode, System.currentTimeMillis() / 1000L);
+                perfectStart = datemode;
+                perfectEnd = System.currentTimeMillis() / 1000L;
+                arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
             }else {
                 btime.setText(datemodeyear + "/" + (datemodemonth + 1) + "/" + datemodeday);
-                arraylist = Logger.getInstance().readLog(getContext(), datemode, datemode + 86400);
+                perfectStart = datemode;
+                perfectEnd = datemode + 86400;
+                arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
             }
 
         }else{
             btype.setText("Pass");
             btime.setText(timemode+" hour");
-            arraylist = Logger.getInstance().readLog(getContext(), (System.currentTimeMillis() / 1000L)-(3600L * timemode),System.currentTimeMillis() / 1000L);
+            perfectStart = (System.currentTimeMillis() / 1000L)-(3600L * timemode);
+            perfectEnd = System.currentTimeMillis() / 1000L;
+            arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
         }
         if(datemode>=System.currentTimeMillis() / 1000L){
             showWarning(getString(R.string.error_dialog_title), getString(R.string.error_future_date_selected));
@@ -245,6 +253,18 @@ public class HistoryFragment extends Fragment {
             return false;
         }
         try {
+            JSONObject jsonobjstart = new JSONObject();
+            jsonobjstart.put("unix", perfectStart);
+            jsonobjstart.put("steps", 0);
+            jsonobjstart.put("heartrate", 0);
+            jsonobjstart.put("bloodoxygen", 0);
+            arraylist.add(0, jsonobjstart);
+            JSONObject jsonobjend = new JSONObject();
+            jsonobjend.put("unix", perfectEnd);
+            jsonobjend.put("steps", 0);
+            jsonobjend.put("heartrate", 0);
+            jsonobjend.put("bloodoxygen", 0);
+            arraylist.add(jsonobjend);
             starttime = arraylist.get(0).getLong("unix");
             endtime = arraylist.get(arraylist.size()-1).getLong("unix");
         } catch (JSONException e) {
