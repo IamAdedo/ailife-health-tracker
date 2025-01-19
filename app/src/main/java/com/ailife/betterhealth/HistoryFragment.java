@@ -8,8 +8,11 @@ import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -17,7 +20,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import com.github.mikephil.charting.charts.LineChart;
@@ -33,6 +35,9 @@ public class HistoryFragment extends Fragment {
     TextView heartrateavg;
     TextView oxygenavg;
     TextView summary;
+
+    Button btype;
+    Button btime;
 
     List<Entry> heartentries = new ArrayList<Entry>();
     List<Entry> stepentries = new ArrayList<Entry>();
@@ -51,6 +56,13 @@ public class HistoryFragment extends Fragment {
     long oxygencumulator = 0;
     int validhr=0;
     int validoxygen=0;
+
+    long startTimePerfect = 0;
+    long stopTimePerfect = 0;
+    int historymode = 0;
+    int timemode = 24;
+    int datemode;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.fragment_history, container, false);
@@ -59,9 +71,109 @@ public class HistoryFragment extends Fragment {
         heartrateavg = (TextView) rootView.findViewById(R.id.hrsummerize);
         oxygenavg = (TextView) rootView.findViewById(R.id.oxygensummerize);
         summary = (TextView) rootView.findViewById(R.id.summerize);
+        btype = (Button) rootView.findViewById(R.id.btn_history_type);
+        btime = (Button) rootView.findViewById(R.id.btn_history_time);
         hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
         stepchart = (LineChart) rootView.findViewById(R.id.stepchart);
         oxygenchart = (LineChart) rootView.findViewById(R.id.oxygenchart);
+
+        PopupMenu modeMenu = new PopupMenu(rootView.getContext(),btype);
+        modeMenu.getMenuInflater().inflate(R.menu.history_mode_menu, modeMenu.getMenu());
+        modeMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                int itemId = item.getItemId();
+                if (itemId == R.id.menu_date) {
+                    historymode = 0;
+                } else if (itemId == R.id.menu_pass) {
+                    historymode = 1;
+                }
+                updatePage();
+                return true;
+            }
+        });
+
+        PopupMenu timeMenu = new PopupMenu(rootView.getContext(),btype);
+        timeMenu.getMenuInflater().inflate(R.menu.history_times_menu, timeMenu.getMenu());
+        timeMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                int itemId = item.getItemId();
+                if (itemId == R.id.menu_1h) {
+                    timemode = 1;
+                } else if (itemId == R.id.menu_2h) {
+                    timemode = 2;
+                } else if (itemId == R.id.menu_3h) {
+                    timemode = 3;
+                }else if (itemId == R.id.menu_4h) {
+                    timemode = 4;
+                }else if (itemId == R.id.menu_5h) {
+                    timemode = 5;
+                }else if (itemId == R.id.menu_6h) {
+                    timemode = 6;
+                }else if (itemId == R.id.menu_7h) {
+                    timemode = 7;
+                }else if (itemId == R.id.menu_8h) {
+                    timemode = 8;
+                }else if (itemId == R.id.menu_9h) {
+                    timemode = 9;
+                }else if (itemId == R.id.menu_10h) {
+                    timemode = 10;
+                } else if (itemId == R.id.menu_11h) {
+                    timemode = 11;
+                } else if (itemId == R.id.menu_12h) {
+                    timemode = 12;
+                }else if (itemId == R.id.menu_13h) {
+                    timemode = 13;
+                }else if (itemId == R.id.menu_14h) {
+                    timemode = 14;
+                }else if (itemId == R.id.menu_15h) {
+                    timemode = 15;
+                }else if (itemId == R.id.menu_16h) {
+                    timemode = 16;
+                }else if (itemId == R.id.menu_17h) {
+                    timemode = 17;
+                }else if (itemId == R.id.menu_18h) {
+                    timemode = 18;
+                }else if (itemId == R.id.menu_19h) {
+                    timemode = 19;
+                }else if (itemId == R.id.menu_20h) {
+                    timemode = 20;
+                }else if (itemId == R.id.menu_21h) {
+                    timemode = 21;
+                }else if (itemId == R.id.menu_22h) {
+                    timemode = 22;
+                }else if (itemId == R.id.menu_23h) {
+                    timemode = 23;
+                }else if (itemId == R.id.menu_24h) {
+                    timemode = 24;
+                }
+                updatePage();
+                return true;
+
+            }
+        });
+
+
+        btime.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(historymode==0) {
+
+                }else{
+                    timeMenu.show();
+                }
+            }
+        });
+        btype.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                modeMenu.show();
+            }
+        });
+
+
+
         arraylist = Logger.getInstance().readLog(getContext(), (System.currentTimeMillis() / 1000L)-86400,System.currentTimeMillis() / 1000L);
 
         if(readData()) {
@@ -71,6 +183,16 @@ public class HistoryFragment extends Fragment {
 
         return rootView;
     }
+
+    private void updatePage(){
+        if(historymode==0) {
+            btype.setText("Date");
+        }else{
+            btype.setText("Pass");
+            btime.setText(timemode+" hour");
+        }
+    }
+
 
     private boolean readData(){
         if(arraylist.isEmpty()){
@@ -123,14 +245,15 @@ public class HistoryFragment extends Fragment {
     }
 
     private void calculatemisc(){
-        if(validhr>0&&validoxygen>0) {
+        totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
+        summary.setText("data entries: " + arraylist.size() + ", valid heart rates: " + validhr + ", valid blood oxygen: " + validoxygen);
+        if(validhr>0) {
             hreccumulator = hreccumulator / validhr;
-            oxygencumulator = oxygencumulator / validoxygen;
-
-            totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
             heartrateavg.setText(getString(R.string.average_heartrate) + " " + hreccumulator);
+        }
+        if(validoxygen>0) {
+            oxygencumulator = oxygencumulator / validoxygen;
             oxygenavg.setText(getString(R.string.average_bloodoxygen) + " " + oxygencumulator);
-            summary.setText("data entries: " + arraylist.size() + ", valid heart rates: " + validhr + ", valid blood oxygen: " + validoxygen);
         }
 
     }

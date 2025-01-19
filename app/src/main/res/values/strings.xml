@@ -71,7 +71,7 @@
 
 
     <!-- history page -->
-    <string name="main_title">Pass 24hours data</string>
+    <string name="main_title">Data</string>
     <string name="heartrate_title">Heart rate</string>
     <string name="bloodoxygen_title">Blood oxygen</string>
     <string name="step_title">Steps</string>
