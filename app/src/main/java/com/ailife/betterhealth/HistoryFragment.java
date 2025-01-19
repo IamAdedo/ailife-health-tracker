@@ -1,9 +1,12 @@
 package com.ailife.betterhealth;
 
+import android.app.DatePickerDialog;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
@@ -12,6 +15,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.DatePicker;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,6 +24,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import com.github.mikephil.charting.charts.LineChart;
@@ -57,11 +62,13 @@ public class HistoryFragment extends Fragment {
     int validhr=0;
     int validoxygen=0;
 
-    long startTimePerfect = 0;
-    long stopTimePerfect = 0;
+
     int historymode = 0;
     int timemode = 24;
-    int datemode;
+    long datemode;
+    int datemodeyear;
+    int datemodemonth;
+    int datemodeday;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -159,7 +166,21 @@ public class HistoryFragment extends Fragment {
             @Override
             public void onClick(View view) {
                 if(historymode==0) {
-
+                    Calendar calender = Calendar.getInstance();
+                    DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(), new DatePickerDialog.OnDateSetListener() {
+                        @Override
+                        public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
+                            Calendar calendar2 = Calendar.getInstance();
+                            calendar2.set(year, month, dayOfMonth, 0, 0, 0);
+                            calendar2.set(Calendar.MILLISECOND, 0); // Ensure milliseconds are zero
+                            datemode = calendar2.getTimeInMillis()/1000;
+                            datemodeyear = year;
+                            datemodemonth = month;
+                            datemodeday = dayOfMonth;
+                            updatePage();
+                        }
+                    }, calender.get(Calendar.YEAR),calender.get(Calendar.MONTH),calender.get(Calendar.DAY_OF_MONTH));
+                    datePickerDialog.show();
                 }else{
                     timeMenu.show();
                 }
@@ -172,24 +193,49 @@ public class HistoryFragment extends Fragment {
             }
         });
 
+        Calendar calendar = Calendar.getInstance();
+        Calendar calendar2 = Calendar.getInstance();
+        datemodeyear = calendar.get(Calendar.YEAR);
+        datemodemonth = calendar.get(Calendar.MONTH);
+        datemodeday = calendar.get(Calendar.DAY_OF_MONTH);
+        calendar2.set(datemodeyear, datemodemonth, datemodeday, 0, 0, 0);
+        calendar2.set(Calendar.MILLISECOND, 0); // Ensure milliseconds are zero
+        datemode = calendar2.getTimeInMillis()/1000;
 
-
-        arraylist = Logger.getInstance().readLog(getContext(), (System.currentTimeMillis() / 1000L)-86400,System.currentTimeMillis() / 1000L);
-
-        if(readData()) {
-            calculatemisc();
-            drawChart();
-        }
-
+        updatePage();
         return rootView;
     }
 
     private void updatePage(){
+        hrchart.clear();
+        stepchart.clear();
+        oxygenchart.clear();
+
         if(historymode==0) {
             btype.setText("Date");
+            Calendar calender = Calendar.getInstance();
+            if(datemodeyear==calender.get(Calendar.YEAR) && datemodemonth==calender.get(Calendar.MONTH) && datemodeday ==calender.get(Calendar.DAY_OF_MONTH)){
+                btime.setText("Today");
+                arraylist = Logger.getInstance().readLog(getContext(), datemode, System.currentTimeMillis() / 1000L);
+            }else {
+                btime.setText(datemodeyear + "/" + (datemodemonth + 1) + "/" + datemodeday);
+                arraylist = Logger.getInstance().readLog(getContext(), datemode, datemode + 86400);
+            }
+
         }else{
             btype.setText("Pass");
             btime.setText(timemode+" hour");
+            arraylist = Logger.getInstance().readLog(getContext(), (System.currentTimeMillis() / 1000L)-(3600L * timemode),System.currentTimeMillis() / 1000L);
+        }
+        if(datemode>=System.currentTimeMillis() / 1000L){
+            showWarning(getString(R.string.error_dialog_title), getString(R.string.error_future_date_selected));
+            return;
+        }
+        if(readData()) {
+            calculatemisc();
+            drawChart();
+        }else{
+            showWarning(getString(R.string.error_dialog_title), getString(R.string.error_no_data_at_date));
         }
     }
 
@@ -206,6 +252,14 @@ public class HistoryFragment extends Fragment {
             return false;
         }
         duration = endtime-starttime;
+        totalsteps = 0;
+        hreccumulator = 0;
+        oxygencumulator = 0;
+        validhr = 0;
+        validoxygen = 0;
+        heartentries = new ArrayList<Entry>();
+        oxygenentries = new ArrayList<Entry>();
+        stepentries = new ArrayList<Entry>();
         for (int i=0;i<arraylist.size();i++ ) {
             JSONObject jsonobj = arraylist.get(i);
             try {
@@ -246,7 +300,7 @@ public class HistoryFragment extends Fragment {
 
     private void calculatemisc(){
         totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
-        summary.setText("data entries: " + arraylist.size() + ", valid heart rates: " + validhr + ", valid blood oxygen: " + validoxygen);
+        summary.setText(getString(R.string.data_entries) + " " + arraylist.size() + ", " + getString(R.string.valid_heart_rate) + " " + validhr + ", " + getString(R.string.valid_blood_oxygen) + " " + validoxygen);
         if(validhr>0) {
             hreccumulator = hreccumulator / validhr;
             heartrateavg.setText(getString(R.string.average_heartrate) + " " + hreccumulator);
@@ -259,6 +313,7 @@ public class HistoryFragment extends Fragment {
     }
 
     private void drawChart(){
+
         LineDataSet hrdataSet = new LineDataSet(heartentries, ""); // add heartentries to dataset
         hrchart.getDescription().setEnabled(false);
         hrchart.setDragEnabled(false);
@@ -362,7 +417,19 @@ public class HistoryFragment extends Fragment {
         stepchart.invalidate();
     }
 
+    private void showWarning(String title, String message){
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle(title)
+                .setMessage(message)
+                .setCancelable(true)
+                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                    }
+                }).show();
 
+
+    }
 
 
 }

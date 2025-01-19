@@ -78,5 +78,15 @@
     <string name="total_step">Total steps:</string>
     <string name="average_heartrate">Average heart rate:</string>
     <string name="average_bloodoxygen">Average blood oxygen:</string>
+    <string name="data_entries">data entries:</string>
+    <string name="valid_heart_rate">valid heart rates:</string>
+    <string name="valid_blood_oxygen">valid blood oxygen:</string>
+
+    <string name="error_dialog_title">Error</string>
+    <string name="error_future_date_selected">Unfortunately, this app do not have the capability to predict the future yet, please select a valid date.</string>
+    <string name="error_no_data_at_date">No data available at this time period, please make sure background logging is enabled</string>
+
+
+
 
 </resources>
