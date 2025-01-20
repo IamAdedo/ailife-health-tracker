@@ -16,7 +16,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,9 +39,14 @@ import com.github.mikephil.charting.data.LineDataSet;
 
 public class HistoryFragment extends Fragment {
     TextView totalstep;
+    TextView totaldistance;
+    TextView totalenergy;
     TextView heartrateavg;
     TextView oxygenavg;
     TextView summary;
+    TextView nodata;
+
+    View view;
 
     Button btype;
     Button btime;
@@ -77,6 +84,8 @@ public class HistoryFragment extends Fragment {
         View rootView = inflater.inflate(R.layout.fragment_history, container, false);
 
         totalstep = (TextView) rootView.findViewById(R.id.stepsummerize);
+        totaldistance = (TextView) rootView.findViewById(R.id.distancesummerize);
+        totalenergy = (TextView) rootView.findViewById(R.id.energysummerize);
         heartrateavg = (TextView) rootView.findViewById(R.id.hrsummerize);
         oxygenavg = (TextView) rootView.findViewById(R.id.oxygensummerize);
         summary = (TextView) rootView.findViewById(R.id.summerize);
@@ -85,6 +94,8 @@ public class HistoryFragment extends Fragment {
         hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
         stepchart = (LineChart) rootView.findViewById(R.id.stepchart);
         oxygenchart = (LineChart) rootView.findViewById(R.id.oxygenchart);
+        nodata = (TextView) rootView.findViewById(R.id.noData);
+        view = (ScrollView) rootView.findViewById(R.id.scrollView);
 
         PopupMenu modeMenu = new PopupMenu(rootView.getContext(),btype);
         modeMenu.getMenuInflater().inflate(R.menu.history_mode_menu, modeMenu.getMenu());
@@ -240,10 +251,13 @@ public class HistoryFragment extends Fragment {
             return;
         }
         if(readData()) {
+            nodata.setVisibility(View.GONE);
+            view.setVisibility(View.VISIBLE);
             calculatemisc();
             drawChart();
         }else{
-            showWarning(getString(R.string.error_dialog_title), getString(R.string.error_no_data_at_date));
+            nodata.setVisibility(View.VISIBLE);
+            view.setVisibility(View.GONE);
         }
     }
 
@@ -319,7 +333,32 @@ public class HistoryFragment extends Fragment {
     }
 
     private void calculatemisc(){
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+        int height = Integer.parseInt(sp.getString("settingHeight", "180"));
+        int weight = Integer.parseInt(sp.getString("settingWeight", "65"));
+        int age = Integer.parseInt(sp.getString("settingAge", "25"));
+        int gender = Integer.parseInt(sp.getString("settingGender", "0"));
+        double stepLength;
+        switch (gender){
+            case 1:
+                stepLength = height * 0.415;
+                break;
+            case 2:
+                stepLength = height * 0.413;
+                break;
+            default:
+                stepLength = height * 0.414;
+                break;
+        }
+
+        double distance = stepLength * totalsteps / 100000;
+        double energyperkm = weight * 0.5;
+        double energy = distance * energyperkm;
+
+
         totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
+        totaldistance.setText(getString(R.string.total_distance) + " " + String.format("%.3f", distance));
+        totalenergy.setText(getString(R.string.total_energy) + " " + String.format("%.2f", energy));
         summary.setText(getString(R.string.data_entries) + " " + arraylist.size() + ", " + getString(R.string.valid_heart_rate) + " " + validhr + ", " + getString(R.string.valid_blood_oxygen) + " " + validoxygen);
         if(validhr>0) {
             hreccumulator = hreccumulator / validhr;

@@ -13,6 +13,7 @@
     <string name="category_debug">Debug</string>
     <string name="category_generic">Generic</string>
     <string name="category_hardware">Hardware</string>
+    <string name="category_body">Body specifications</string>
     <string name="background_enable">Enable background logging</string>
     <string name="background_enable_dec">log your health data in background, a notification will be shown with your stats</string>
     <string name="log_type">Data to Log</string>
@@ -25,6 +26,10 @@
     <string name="heartrate_warning_dec">when send a notification when heartrate is abnormal</string>
     <string name="heartrate_high">Heartrate upper limit</string>
     <string name="heartrate_low">Heartrate lower limit</string>
+    <string name="height">Height</string>
+    <string name="weight">Weight</string>
+    <string name="age">Age</string>
+    <string name="gender">Gender</string>
     <string name="step_sensor_source">step sensor source</string>
     <string name="heart_sensor_source">heart sensor source</string>
     <string name="auto_update">Check update automatically</string>
@@ -92,11 +97,14 @@
     <string name="bloodoxygen_title">Blood oxygen</string>
     <string name="step_title">Steps</string>
     <string name="total_step">Total steps:</string>
+    <string name="total_energy">Approximate total energy used (Kcal):</string>
+    <string name="total_distance">Approximate total distance (Km):</string>
     <string name="average_heartrate">Average heart rate:</string>
     <string name="average_bloodoxygen">Average blood oxygen:</string>
     <string name="data_entries">data entries:</string>
     <string name="valid_heart_rate">valid heart rates:</string>
     <string name="valid_blood_oxygen">valid blood oxygen:</string>
+    <string name="no_data">No Data Available</string>
 
     <string name="error_dialog_title">Error</string>
     <string name="error_future_date_selected">Unfortunately, this app do not have the capability to predict the future yet, please select a valid date.</string>

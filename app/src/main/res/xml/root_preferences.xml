@@ -67,7 +67,30 @@
             android:defaultValue="50"
             android:dependency="settingHeartRateWarning"
             app:useSimpleSummaryProvider="true"/>
-
+    <PreferenceCategory
+        android:title="@string/category_body"/>
+        <EditTextPreference
+            android:key="settingHeight"
+            android:title="@string/height"
+            android:defaultValue="180"
+            app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            android:key="settingWeight"
+            android:title="@string/weight"
+            android:defaultValue="65"
+            app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            android:key="settingAge"
+            android:title="@string/age"
+            android:defaultValue="25"
+            app:useSimpleSummaryProvider="true"/>
+        <ListPreference
+            android:key="settingGender"
+            android:title="@string/gender"
+            android:entries="@array/gender_entries"
+            android:entryValues="@array/gender_entryValues"
+            android:defaultValue="1"
+            app:useSimpleSummaryProvider="true"/>
     <PreferenceCategory
         android:title="@string/category_ota"/>
         <SwitchPreferenceCompat

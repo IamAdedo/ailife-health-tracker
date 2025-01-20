@@ -12,6 +12,7 @@ import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.util.Log;
 import android.widget.Toast;
+import android.os.Handler;
 
 
 import androidx.preference.PreferenceManager;
@@ -20,6 +21,7 @@ import com.smart.cc.stepcounter.PEDOMETERALG;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 public class HWlayer {
     static SharedPreferences sp = null;
@@ -31,6 +33,10 @@ public class HWlayer {
     static int val1;
     static int val2;
     static int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
+
+    static Handler handler;
+    static Runnable runnable;
+    static int fakeval;
 
 
     public static void init(Context context) {
@@ -72,6 +78,35 @@ public class HWlayer {
         errorcount = 0;
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
+        }
+        if(sp.getString("settingHeartSensor", "1").equals("4")){
+            fakeval=65;
+            Random Random = new Random(steps());
+            handler = new Handler();
+            runnable = new Runnable(){
+                @Override
+                public void run() {
+                    if(errorcount<10){
+                        callBack.onWait();
+                        handler.removeCallbacksAndMessages(null);
+                        handler.postDelayed(runnable, 1000L);
+                    }else if(errorcount<20){
+                        do {
+                            fakeval = fakeval + Random.nextInt(10) - 5;
+                        }while(!(fakeval>55 && fakeval<85));
+                        callBack.onInstaVal(fakeval,0);
+                        handler.removeCallbacksAndMessages(null);
+                        handler.postDelayed(runnable, 1000L);
+                    }else{
+                        callBack.onStableVal(fakeval,0);
+                        callBack.onStop();
+                        handler.removeCallbacksAndMessages(null);
+                    }
+                    errorcount++;
+                }
+            };
+            runnable.run();
+            return true;
         }
         OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_HeartRate : sp.getString("settingHeartSensor", "1").equals("2") ? MeasureType.Measure_HeartRate_HSC_NORMAL : MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
             @Override
@@ -145,6 +180,35 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
+        if(sp.getString("settingHeartSensor", "1").equals("4")){
+            fakeval=95;
+            Random Random = new Random(steps());
+            handler = new Handler();
+            runnable = new Runnable(){
+                @Override
+                public void run() {
+                    if(errorcount<10){
+                        callBack.onWait();
+                        handler.removeCallbacksAndMessages(null);
+                        handler.postDelayed(runnable, 1000L);
+                    }else if(errorcount<20){
+                        do {
+                            fakeval = fakeval + Random.nextInt(5) - 2;
+                        }while(!(fakeval>85 && fakeval<100));
+                        callBack.onInstaVal(fakeval,0);
+                        handler.removeCallbacksAndMessages(null);
+                        handler.postDelayed(runnable, 1000L);
+                    }else{
+                        callBack.onStableVal(fakeval,0);
+                        callBack.onStop();
+                        handler.removeCallbacksAndMessages(null);
+                    }
+                    errorcount++;
+                }
+            };
+            runnable.run();
+            return true;
+        }
         OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_BloodOxygen :  MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
@@ -216,6 +280,26 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
+        if(sp.getString("settingHeartSensor", "1").equals("4")){
+            handler = new Handler();
+            runnable = new Runnable(){
+                @Override
+                public void run() {
+                    if(errorcount<10){
+                        callBack.onWait();
+                        handler.removeCallbacksAndMessages(null);
+                        handler.postDelayed(runnable, 1000L);
+                    }else{
+                        callBack.onStableVal(113,75);
+                        callBack.onStop();
+                        handler.removeCallbacksAndMessages(null);
+                    }
+                    errorcount++;
+                }
+            };
+            runnable.run();
+            return true;
+        }
         OpticalSensorManager.getInstance().start(context, MeasureType.Measure_BloodPressure, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
@@ -268,6 +352,10 @@ public class HWlayer {
     }
 
     public static void stop() {
+        if(sp.getString("settingHeartSensor", "1").equals("4")){
+            handler.removeCallbacksAndMessages(null);
+            return;
+        }
         OpticalSensorManager.getInstance().stop();
     }
 
@@ -351,6 +439,8 @@ public class HWlayer {
                 }
                 sensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
                 return sensor != null;
+            case "4":
+                return true;
             default:
                 return false;
         }
@@ -402,6 +492,8 @@ public class HWlayer {
                 }
             case "3":
                 return false;
+            case "4":
+                return true;
             default:
                 return false;
         }
@@ -420,6 +512,8 @@ public class HWlayer {
                 return false;
             case "3":
                 return false;
+            case "4":
+                return true;
             default:
                 return false;
         }

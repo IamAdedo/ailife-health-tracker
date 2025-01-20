@@ -57,9 +57,16 @@
         <item>3</item>
         <item>4</item>
     </string-array>
-
-    <string-array name="spinner_datatype_entries">
-        <item>"Date"</item>
-        <item>"Pass"</item>
+    <string-array name="gender_entries">
+        <item>"other"</item>
+        <item>"male"</item>
+        <item>"female"</item>
     </string-array>
+    <string-array name="gender_entryValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+
 </resources>
