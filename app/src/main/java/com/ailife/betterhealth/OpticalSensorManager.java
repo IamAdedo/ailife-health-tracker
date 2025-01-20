@@ -11,6 +11,8 @@ import android.util.Log;
 import android.os.Handler;
 import android.os.Looper;
 
+import java.util.Objects;
+
 /* loaded from: classes.dex */
 
 enum MeasureType {
@@ -197,8 +199,9 @@ public class OpticalSensorManager {
     }
 
     private void HSCMode(String mode){
-        SystemProperties.setWroot("persist.sys.heartrate_test_mode", mode);
-
+        if(!Objects.equals(SystemProperties.get("persist.sys.heartrate_test_mode", "0"), mode)) {
+            SystemProperties.setWroot("persist.sys.heartrate_test_mode", mode);
+        }
     }
 
 

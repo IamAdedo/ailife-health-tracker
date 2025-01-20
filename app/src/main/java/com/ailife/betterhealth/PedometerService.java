@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.IBinder;
+import android.provider.Settings;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
@@ -79,9 +80,11 @@ public class PedometerService extends Service {
         }
     }
     private Notification getNotification() {
-        Intent notificationIntent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        intent.putExtra(Settings.EXTRA_CHANNEL_ID, "2");
         PendingIntent pendingIntent = PendingIntent.getActivity(this, 0,
-                notificationIntent,
+                intent,
                 PendingIntent.FLAG_IMMUTABLE);
         builder = new NotificationCompat.Builder(this, "2")
                 .setContentTitle(getApplicationContext().getString(R.string.pedometer_notification_title))

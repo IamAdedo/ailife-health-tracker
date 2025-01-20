@@ -11,6 +11,7 @@ import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.util.Log;
+import android.widget.Toast;
 
 
 import androidx.preference.PreferenceManager;
@@ -37,10 +38,10 @@ public class HWlayer {
             sp = PreferenceManager.getDefaultSharedPreferences(context);
         }
         if(!(initCheckStep(context)>0)) {
-            stepFailed();
+            stepFailed(context);
         }
         if(!checkHeart(context)) {
-            heartFailed();
+            heartFailed(context);
         }
 
     }
@@ -270,6 +271,10 @@ public class HWlayer {
         OpticalSensorManager.getInstance().stop();
     }
 
+    public static void autoConfig(){
+
+    }
+
     private static int initCheckStep(Context context) {
 
         switch (sp.getString("settingStepSensor", "1")) {
@@ -420,12 +425,12 @@ public class HWlayer {
         }
     }
 
-    private static void stepFailed() {
-
+    private static void stepFailed(Context context) {
+        Toast.makeText(context, context.getText(R.string.step_sensor_failed), Toast.LENGTH_SHORT).show();
     }
 
-    private static void heartFailed() {
-
+    private static void heartFailed(Context context) {
+        Toast.makeText(context, context.getText(R.string.heart_sensor_failed), Toast.LENGTH_SHORT).show();
     }
 
 

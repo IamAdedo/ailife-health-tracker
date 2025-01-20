@@ -63,43 +63,42 @@ public class SensorService extends Service {
                 if(finished) {
                     BatteryManager batteryManager = (BatteryManager) getApplicationContext().getSystemService(Context.BATTERY_SERVICE);
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                    if(sp.getBoolean("settingChargingDetection", false)){
-                        if(batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_DISCHARGING&&batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_UNKNOWN) {
-                            builder.setContentText(getText(R.string.notification_charging));
-                            NotificationManager notificationManager = getSystemService(NotificationManager.class);
-                            notificationManager.notify(1, builder.build());
-                            return;
-                        }
-                    }
-                    finished=false;
-                    steps=oxygen=heartrate=0;
-                    Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
-                    //------------------step-----------------//
-                    if(modes.contains("steps")) {
-                        int currentsteps = HWlayer.steps();
-                        if (previoussteps > 65535) {
-                            steps = 0;
-                        } else {
-                            if (previoussteps > currentsteps) {
-                                if(previoussteps>60000) {
-                                    steps = (65536 - previoussteps) + currentsteps;//overflow
-                                }
+                    if(sp.getBoolean("settingChargingDetection", false)&&
+                            batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_DISCHARGING&&
+                            batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_UNKNOWN) {
+                        builder.setContentText(getText(R.string.notification_charging));
+                        NotificationManager notificationManager = getSystemService(NotificationManager.class);
+                        notificationManager.notify(1, builder.build());
+                    }else {
+                        finished = false;
+                        steps = oxygen = heartrate = 0;
+                        Set<String> modes = sp.getStringSet("settingLogType", new HashSet<>());
+                        //------------------step-----------------//
+                        if (modes.contains("steps")) {
+                            int currentsteps = HWlayer.steps();
+                            if (previoussteps > 65535) {
+                                steps = 0;
                             } else {
-                                steps = currentsteps - previoussteps;
+                                if (previoussteps > currentsteps) {
+                                    if (previoussteps > 60000) {
+                                        steps = (65536 - previoussteps) + currentsteps;//overflow
+                                    }
+                                } else {
+                                    steps = currentsteps - previoussteps;
+                                }
                             }
+                            previoussteps = currentsteps;
+
                         }
-                        previoussteps = currentsteps;
-
+                        //-------------heart--------------//
+                        if (modes.contains("heartrate")) {
+                            measureHeartRate();
+                        } else if (modes.contains("bloodoxygen")) {
+                            measureBloodOxygen();
+                        } else {
+                            setFinished();
+                        }
                     }
-                    //-------------heart--------------//
-                    if (modes.contains("heartrate")) {
-                        measureHeartRate();
-                    }else if (modes.contains("bloodoxygen")) {
-                        measureBloodOxygen();
-                    }else{
-                        setFinished();
-                    }
-
                 }
                 //------------------loop-----------------//
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -196,6 +195,29 @@ public class SensorService extends Service {
     private void setFinished(){
         Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
         updateNotification();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        if(sp.getBoolean("settingHeartRateWarning", false)&&heartrate!=0){
+            if(heartrate>Integer.parseInt(sp.getString("settingHeartHigh", "160"))){
+                Log.d("heart", heartrate+"high");
+                NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), "5")
+                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+                        .setContentTitle(getString(R.string.heart_warning_title))
+                        .setContentText(getString(R.string.heart_warning_high)+heartrate)
+                        .setPriority(NotificationCompat.PRIORITY_MAX);
+                notificationManager.notify(5, builder.build());
+            }else if(heartrate<Integer.parseInt(sp.getString("settingHeartLow", "50"))){
+                Log.d("heart", heartrate+"low");
+                NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), "5")
+                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+                        .setContentTitle(getString(R.string.heart_warning_title))
+                        .setContentText(getString(R.string.heart_warning_low)+heartrate)
+                        .setPriority(NotificationCompat.PRIORITY_MAX);
+                notificationManager.notify(5, builder.build());
+            }
+
+        }
         finished=true;
     }
 
@@ -206,9 +228,18 @@ public class SensorService extends Service {
                     "foreground service notification",
                     NotificationManager.IMPORTANCE_MIN
             );
+            NotificationChannel warningChannel = new NotificationChannel(
+                    "5",
+                    "heartrate warning notification",
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+            warningChannel.enableVibration(true);
+            warningChannel.setBypassDnd(true);
+            warningChannel.enableLights(true);
             NotificationManager manager =
                     getSystemService(NotificationManager.class);
             manager.createNotificationChannel(serviceChannel);
+            manager.createNotificationChannel(warningChannel);
         }
     }
     private Notification getNotification() {

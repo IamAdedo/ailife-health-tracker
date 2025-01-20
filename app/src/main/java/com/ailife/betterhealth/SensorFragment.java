@@ -51,7 +51,7 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                HWlayer.bloodoxygen(getContext(), new heartCallBack() {
+                boolean worked = HWlayer.bloodoxygen(getContext(), new heartCallBack() {
                     @Override
                     public void onError() {
                         btoxygen.setText(getText(R.string.button_error));
@@ -81,13 +81,16 @@ public class SensorFragment extends Fragment {
                     public void onGiveUp() {
                         btoxygen.setText(getText(R.string.button_not_warm));
                     }
-                })
+                });
+                if(!worked){
+                    Toast.makeText(getContext(), getText(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
+                }
             ;}
         });
         bthr.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                HWlayer.heartrate(getContext(), new heartCallBack() {
+                boolean worked = HWlayer.heartrate(getContext(), new heartCallBack() {
                     @Override
                     public void onError() {
                         bthr.setText(getText(R.string.button_error));
@@ -117,13 +120,16 @@ public class SensorFragment extends Fragment {
                     public void onGiveUp() {
                         bthr.setText(getText(R.string.button_not_warm));
                     }
-                })
+                });
+                if(!worked){
+                    Toast.makeText(getContext(), getText(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
+                }
             ;}
         });
         btpressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                HWlayer.bloodpressure(getContext(), new heartCallBack() {
+                boolean worked = HWlayer.bloodpressure(getContext(), new heartCallBack() {
                     @Override
                     public void onError() {
                         btpressure.setText(getText(R.string.button_error));
@@ -153,7 +159,10 @@ public class SensorFragment extends Fragment {
                     public void onGiveUp() {
                         btpressure.setText(getText(R.string.button_not_warm));
                     }
-                })
+                });
+                if(!worked){
+                    Toast.makeText(getContext(), getText(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
+                }
                 ;}
         });
         btpedometer.setOnClickListener(new View.OnClickListener() {

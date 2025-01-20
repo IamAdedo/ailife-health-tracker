@@ -49,11 +49,13 @@
         <item>"sensor type 65599"</item>
         <item>"sensor type 21 (new HSC)"</item>
         <item>"sensor type 21 (other)"</item>
+        <item>"fake"</item>
     </string-array>
     <string-array name="heart_type_entryValues">
         <item>1</item>
         <item>2</item>
         <item>3</item>
+        <item>4</item>
     </string-array>
 
     <string-array name="spinner_datatype_entries">

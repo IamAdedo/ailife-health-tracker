@@ -50,6 +50,23 @@
             android:title="@string/auto_start"
             android:defaultValue="false"
             android:summary="@string/auto_start_dec"/>
+        <SwitchPreferenceCompat
+            android:key="settingHeartRateWarning"
+            android:title="@string/heartrate_warning"
+            android:defaultValue="false"
+            android:summary="@string/heartrate_warning_dec"/>
+        <EditTextPreference
+            android:key="settingHeartHigh"
+            android:title="@string/heartrate_high"
+            android:defaultValue="160"
+            android:dependency="settingHeartRateWarning"
+            app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            android:key="settingHeartLow"
+            android:title="@string/heartrate_low"
+            android:defaultValue="50"
+            android:dependency="settingHeartRateWarning"
+            app:useSimpleSummaryProvider="true"/>
 
     <PreferenceCategory
         android:title="@string/category_ota"/>

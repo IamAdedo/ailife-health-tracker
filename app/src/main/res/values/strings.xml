@@ -21,6 +21,10 @@
     <string name="detect_charging_dec">when charging, sometimes random value can be measured, this option will prevent this</string>
     <string name="auto_start">Start on boot</string>
     <string name="auto_start_dec">Start the background logger and in app pedometer when the device boots, this might not work if you are not using AOSP related systems</string>
+    <string name="heartrate_warning">Unusual heartrate warning</string>
+    <string name="heartrate_warning_dec">when send a notification when heartrate is abnormal</string>
+    <string name="heartrate_high">Heartrate upper limit</string>
+    <string name="heartrate_low">Heartrate lower limit</string>
     <string name="step_sensor_source">step sensor source</string>
     <string name="heart_sensor_source">heart sensor source</string>
     <string name="auto_update">Check update automatically</string>
@@ -58,6 +62,12 @@
     <string name="pedometer_notification_title">Better Health Tracker Pedometer is using battery</string>
     <string name="pedometer_notification_description">long press me to remove this notification</string>
     <string name="autostart">autostart successful</string>
+    <string name="step_sensor_failed">Step sensor is not working correctly, please configure in settings</string>
+    <string name="heart_sensor_failed">Heart rate sensor is not working correctly, please configure in settings</string>
+    <string name="sensor_not_support">action not supported by your sensor</string>
+    <string name="heart_warning_title">Heart rate warning</string>
+    <string name="heart_warning_high">your heart rate is too high:</string>
+    <string name="heart_warning_low">your heart rate is too low:</string>
 
 
     <!-- sensor page -->
