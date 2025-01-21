@@ -109,8 +109,15 @@
     <string name="error_dialog_title">Error</string>
     <string name="error_future_date_selected">Unfortunately, this app do not have the capability to predict the future yet, please select a valid date.</string>
     <string name="error_no_data_at_date">No data available at this time period, please make sure background logging is enabled</string>
+    <string name="appwidget_text">EXAMPLE</string>
+    <string name="add_widget">Add widget</string>
+    <string name="app_widget_description">This is an app widget description</string>
 
 
-
+    <!-- widget -->
+    <string name="waiting_data">Waiting for data</string>
+    <string name="widget_step">step:</string>
+    <string name="widget_heart">heart:</string>
+    <string name="widget_oxygen">oxygen:</string>
 
 </resources>

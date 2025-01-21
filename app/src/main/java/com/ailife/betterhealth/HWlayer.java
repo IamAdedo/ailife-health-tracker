@@ -35,7 +35,9 @@ public class HWlayer {
     static int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
 
     static Handler handler;
+    static Handler handler2;
     static Runnable runnable;
+    static Runnable runnable2;
     static int fakeval;
 
 
@@ -183,30 +185,30 @@ public class HWlayer {
         if(sp.getString("settingHeartSensor", "1").equals("4")){
             fakeval=95;
             Random Random = new Random(steps());
-            handler = new Handler();
-            runnable = new Runnable(){
+            handler2 = new Handler();
+            runnable2 = new Runnable(){
                 @Override
                 public void run() {
                     if(errorcount<10){
                         callBack.onWait();
-                        handler.removeCallbacksAndMessages(null);
-                        handler.postDelayed(runnable, 1000L);
+                        handler2.removeCallbacksAndMessages(null);
+                        handler2.postDelayed(runnable2, 1000L);
                     }else if(errorcount<20){
                         do {
                             fakeval = fakeval + Random.nextInt(5) - 2;
                         }while(!(fakeval>85 && fakeval<100));
                         callBack.onInstaVal(fakeval,0);
-                        handler.removeCallbacksAndMessages(null);
-                        handler.postDelayed(runnable, 1000L);
+                        handler2.removeCallbacksAndMessages(null);
+                        handler2.postDelayed(runnable2, 1000L);
                     }else{
                         callBack.onStableVal(fakeval,0);
                         callBack.onStop();
-                        handler.removeCallbacksAndMessages(null);
+                        handler2.removeCallbacksAndMessages(null);
                     }
                     errorcount++;
                 }
             };
-            runnable.run();
+            runnable2.run();
             return true;
         }
         OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_BloodOxygen :  MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {

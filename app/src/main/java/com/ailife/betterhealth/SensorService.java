@@ -5,6 +5,8 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -195,6 +197,7 @@ public class SensorService extends Service {
     private void setFinished(){
         Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
         updateNotification();
+        updateWidget();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         if(sp.getBoolean("settingHeartRateWarning", false)&&heartrate!=0){
             if(heartrate>Integer.parseInt(sp.getString("settingHeartHigh", "160"))){
@@ -288,5 +291,13 @@ public class SensorService extends Service {
         builder.setContentText(notification);
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
         notificationManager.notify(1, builder.build());
+    }
+    private void updateWidget(){
+        Intent intent = new Intent(this, Widget.class);
+        intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+        int[] ids = AppWidgetManager.getInstance(getApplication())
+                .getAppWidgetIds(new ComponentName(getApplication(), Widget.class));
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+        sendBroadcast(intent);
     }
 }

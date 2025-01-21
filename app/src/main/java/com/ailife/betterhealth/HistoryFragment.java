@@ -396,7 +396,7 @@ public class HistoryFragment extends Fragment {
         leftAxis.setTextColor(Color.BLACK);
         leftAxis.setDrawGridLines(true);
         leftAxis.setGranularityEnabled(true);
-        leftAxis.setAxisMinimum(0f);
+        leftAxis.setAxisMinimum(40f);
 
         YAxis rightAxis = hrchart.getAxisRight();
         rightAxis.setEnabled(false);
@@ -432,7 +432,7 @@ public class HistoryFragment extends Fragment {
         leftAxis2.setTextColor(Color.BLACK);
         leftAxis2.setDrawGridLines(true);
         leftAxis2.setGranularityEnabled(true);
-        leftAxis2.setAxisMinimum(0f);
+        leftAxis2.setAxisMinimum(80f);
 
         YAxis rightAxis2 = oxygenchart.getAxisRight();
         rightAxis2.setEnabled(false);
