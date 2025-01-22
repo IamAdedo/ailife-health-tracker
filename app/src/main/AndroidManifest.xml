@@ -24,6 +24,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BetterHealthTracker"
         tools:targetApi="31">
+        <activity
+            android:name=".AutoConfigActivity"
+            android:exported="true" />
+
         <receiver
             android:name=".Widget"
             android:exported="false">
@@ -51,11 +55,11 @@
         <service
             android:name=".SensorService"
             android:exported="false"
-            android:foregroundServiceType="health"></service>
+            android:foregroundServiceType="health" />
         <service
             android:name=".PedometerService"
             android:exported="false"
-            android:foregroundServiceType="health"></service>
+            android:foregroundServiceType="health" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

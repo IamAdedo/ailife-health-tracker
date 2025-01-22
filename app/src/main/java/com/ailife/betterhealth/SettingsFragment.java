@@ -68,6 +68,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 Logger.getInstance().OpenFile(getContext());
 
                 return true;
+            case "openAutoConfig":
+                Intent intent = new Intent(getContext(), AutoConfigActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+
+                return true;
             default:
                 return false;
 

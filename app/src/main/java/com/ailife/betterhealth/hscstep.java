@@ -14,6 +14,7 @@ public class hscstep {
         try {
             // Get the HSystemAssistManager using reflection
             mHSystemAssistManager = context.getSystemService("hsystemassist");
+            int step = (int) mHSystemAssistManager.getClass().getMethod("getSetpCount").invoke(mHSystemAssistManager);
             return true;
         } catch (Exception e) {
             return false;

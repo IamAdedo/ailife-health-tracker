@@ -3,13 +3,16 @@ package com.ailife.betterhealth;
 import static android.content.ContentValues.TAG;
 
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 import android.os.Handler;
@@ -361,8 +364,33 @@ public class HWlayer {
         OpticalSensorManager.getInstance().stop();
     }
 
-    public static void autoConfig(){
+    public static void checkAutoConfig(Context context){
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
+        if(sp.getBoolean("appOpened", false)){
+            return;
+        }else{
+            AlertDialog.Builder builder = new AlertDialog.Builder(context);
+            builder.setTitle(context.getString(R.string.auto_config_dialog_title))
+                    .setMessage(context.getString(R.string.auto_config_dialog_content))
+                    .setCancelable(true)
+                    .setPositiveButton(context.getString(R.string.auto_config_dialog_yes), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            Intent intent = new Intent(context, AutoConfigActivity.class);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(intent);
+                            sp.edit().putBoolean("appOpened", true).apply();
+                        }
+                    }).setNegativeButton(context.getString(R.string.auto_config_dialog_no), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            sp.edit().putBoolean("appOpened", true).apply();
+                        }
+                    }).show();
 
+        }
     }
 
     private static int initCheckStep(Context context) {

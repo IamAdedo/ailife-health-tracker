@@ -3,7 +3,6 @@
     <!-- generic -->
     <string name="app_name" translatable="false">better health tracker</string>
     <string name="clipboard">copied to clipboard</string>
-    <string name="pedometer_error">pedometer unavailable</string>
 
 
     <!-- preferences page -->
@@ -11,7 +10,6 @@
     <string name="category_ota">OTA update</string>
     <string name="category_about">About</string>
     <string name="category_debug">Debug</string>
-    <string name="category_generic">Generic</string>
     <string name="category_hardware">Hardware</string>
     <string name="category_body">Body specifications</string>
     <string name="background_enable">Enable background logging</string>
@@ -32,6 +30,7 @@
     <string name="gender">Gender</string>
     <string name="step_sensor_source">step sensor source</string>
     <string name="heart_sensor_source">heart sensor source</string>
+    <string name="open_sensor_auto_config">Hardware scanner</string>
     <string name="auto_update">Check update automatically</string>
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>
@@ -58,7 +57,6 @@
     <string name="download_description">downloading ota update</string>
 
     <!-- notification -->
-    <string name="notification_title">Useless notification</string>
     <string name="notification_waiting_data">logging your health data</string>
     <string name="notification_step" translatable="false">step:</string>
     <string name="notification_hr" translatable="false"> HR:</string>
@@ -85,10 +83,6 @@
     <string name="button_measuring_value">Measuring: </string>
     <string name="button_error">Error</string>
     <string name="button_not_warm">Please wear correctly</string>
-    <string name="compatibility_not_supported">not supported in compatibility mode</string>
-    <string name="test_hear_rate">test heart rate</string>
-    <string name="test_blood_oxygen">test blood oxygen</string>
-    <string name="test_blood_pressure">test blood pressure</string>
 
 
     <!-- history page -->
@@ -108,9 +102,6 @@
 
     <string name="error_dialog_title">Error</string>
     <string name="error_future_date_selected">Unfortunately, this app do not have the capability to predict the future yet, please select a valid date.</string>
-    <string name="error_no_data_at_date">No data available at this time period, please make sure background logging is enabled</string>
-    <string name="appwidget_text">EXAMPLE</string>
-    <string name="add_widget">Add widget</string>
     <string name="app_widget_description">This is an app widget description</string>
 
 
@@ -119,5 +110,67 @@
     <string name="widget_step">step:</string>
     <string name="widget_heart">heart:</string>
     <string name="widget_oxygen">oxygen:</string>
+
+
+    <!-- auto config -->
+    <string name="auto_config_dialog_title">HI there!</string>
+    <string name="auto_config_dialog_content">Seems like you are using this app for the first time, do you want me to scan your device hardware to provide suggestion about app settings?</string>
+    <string name="auto_config_dialog_yes">sure</string>
+    <string name="auto_config_dialog_no">no thanks</string>
+    <string name="auto_config_pass">PASS</string>
+    <string name="auto_config_fail">FAIL</string>
+    <string name="scan_step_sensor">Scanning step sensor...</string>
+    <string name="scan_smartcc_step_sensor">SmartCC step sensor(pedometerALG):</string>
+    <string name="scan_hsc_step_sensor">HSC system step sensor(hsystemassist):</string>
+    <string name="scan_sensor_19">Android step counter(sensortype 19):</string>
+    <string name="scan_sensor_18">Android step detector(sensortype 18):</string>
+    <string name="scan_sensor_1">Android accelerometer(sensortype 1):</string>
+    <string name="scan_sensor_4">Android gyroscope(sensortype 4):</string>
+    <string name="scan_heart_sensor">Scanning heart sensor...</string>
+    <string name="scan_sensor_21">Android heart rate sensor(sensortype 21):</string>
+    <string name="scan_sensor_65599">ZT heart rate sensor(sensortype 65599):</string>
+    <string name="scan_sensor_65596">ZT blood oxygen sensor(sensortype 65596):</string>
+    <string name="scan_sensor_65598">ZT blood pressure sensor(sensortype 65598):</string>
+    <string name="scan_system_signature">Scanning system signature...</string>
+    <string name="scan_sensor_bd6122">BD6122:</string>
+    <string name="scan_sensor_gh3018">GH3018:</string>
+    <string name="scan_sensor_8009">HM8009:</string>
+    <string name="scan_sensor_3300">HRS3300:</string>
+    <string name="scan_sensor_bd1820">BD1820:</string>
+    <string name="scan_sensor_hx3602">HX3602:</string>
+    <string name="scan_sensor_1662">BD1662:</string>
+    <string name="scan_sensor_generic">GENERIC:</string>
+    <string name="scan_sensor_fake">FAKE:</string>
+    <string name="scan_sensor_generic2">GENERIC check 2:</string>
+    <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
+
+    <!-- menu -->
+    <string name="menu_pass">PASS</string>
+    <string name="menu_date">DATE</string>
+
+    <string name="menu_1h">1 Hour</string>
+    <string name="menu_2h">2 Hour</string>
+    <string name="menu_3h">3 Hour</string>
+    <string name="menu_4h">4 Hour</string>
+    <string name="menu_5h">5 Hour</string>
+    <string name="menu_6h">6 Hour</string>
+    <string name="menu_7h">7 Hour</string>
+    <string name="menu_8h">8 Hour</string>
+    <string name="menu_9h">9 Hour</string>
+    <string name="menu_10h">10 Hour</string>
+    <string name="menu_11h">11 Hour</string>
+    <string name="menu_12h">12 Hour</string>
+    <string name="menu_13h">13 Hour</string>
+    <string name="menu_14h">14 Hour</string>
+    <string name="menu_15h">15 Hour</string>
+    <string name="menu_16h">16 Hour</string>
+    <string name="menu_17h">17 Hour</string>
+    <string name="menu_18h">18 Hour</string>
+    <string name="menu_19h">19 Hour</string>
+    <string name="menu_20h">20 Hour</string>
+    <string name="menu_21h">21 Hour</string>
+    <string name="menu_22h">22 Hour</string>
+    <string name="menu_23h">23 Hour</string>
+    <string name="menu_24h">24 Hour</string>
 
 </resources>

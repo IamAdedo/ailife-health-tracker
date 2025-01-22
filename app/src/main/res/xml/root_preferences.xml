@@ -17,6 +17,9 @@
             android:entryValues="@array/heart_type_entryValues"
             android:defaultValue="1"
             app:useSimpleSummaryProvider="true"/>
+        <Preference
+            android:title="@string/open_sensor_auto_config"
+            android:key="openAutoConfig"/>
     <PreferenceCategory
         android:title="@string/category_background"/>
         <SwitchPreferenceCompat

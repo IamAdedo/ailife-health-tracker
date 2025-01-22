@@ -2,8 +2,8 @@
 <menu xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <item android:title="Date"
+    <item android:title="@string/menu_date"
         android:id="@+id/menu_date"/>
-    <item android:title="Pass"
+    <item android:title="@string/menu_pass"
         android:id="@+id/menu_pass"/>
 </menu>

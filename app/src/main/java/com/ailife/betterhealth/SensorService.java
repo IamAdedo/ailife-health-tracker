@@ -251,8 +251,7 @@ public class SensorService extends Service {
                 notificationIntent,
                 PendingIntent.FLAG_IMMUTABLE);
                 builder = new NotificationCompat.Builder(this, "1")
-                .setContentTitle(getApplicationContext().getString(R.string.notification_title))
-                .setContentText(getApplicationContext().getString(R.string.notification_waiting_data))
+                .setContentTitle(getApplicationContext().getString(R.string.notification_waiting_data))
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true);
@@ -280,15 +279,17 @@ public class SensorService extends Service {
         }
         notification.append(getApplicationContext().getString(R.string.notification_step));
         notification.append(totalsteps);
+        notification.append(" ");
         if(heartrate!=0){
             notification.append(getApplicationContext().getString(R.string.notification_hr));
             notification.append(heartrate);
         }
+        notification.append(" ");
         if(oxygen!=0){
             notification.append(getApplicationContext().getString(R.string.notification_oxygen));
             notification.append(oxygen);
         }
-        builder.setContentText(notification);
+        builder.setContentTitle(notification);
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
         notificationManager.notify(1, builder.build());
     }
