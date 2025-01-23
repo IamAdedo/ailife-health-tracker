@@ -10,15 +10,39 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/black">
-
-        <TextView
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="#00FF00"
-            android:textSize="16sp"
-            android:text="hello,world!"
-            android:id="@+id/textView"/>
+            android:layout_height="wrap_content">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#0077FF"
+                android:textSize="16sp"
+                android:text="hello,world!"
+                android:id="@+id/textView"/>
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/autoConfig"
+                android:textSize="20sp"
+                android:text="@string/btn_auto_config"
+                android:visibility="gone"
+                android:background="#006600"
+                android:textColor="#FFFFFF"
+                android:layout_below="@+id/textView"
+                android:layout_centerHorizontal="true"/>
+            <Button
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/copyLog"
+                android:textSize="20sp"
+                android:text="@string/btn_copy_log"
+                android:visibility="visible"
+                android:layout_below="@+id/autoConfig"
+                android:layout_centerInParent="true"/>
+
+        </RelativeLayout>
     </ScrollView>
 
 </RelativeLayout>

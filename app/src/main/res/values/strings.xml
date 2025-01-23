@@ -20,10 +20,10 @@
     <string name="detect_charging_dec">when charging, sometimes random value can be measured, this option will prevent this</string>
     <string name="auto_start">Start on boot</string>
     <string name="auto_start_dec">Start the background logger and in app pedometer when the device boots, this might not work if you are not using AOSP related systems</string>
-    <string name="heartrate_warning">Unusual heartrate warning</string>
-    <string name="heartrate_warning_dec">when send a notification when heartrate is abnormal</string>
-    <string name="heartrate_high">Heartrate upper limit</string>
-    <string name="heartrate_low">Heartrate lower limit</string>
+    <string name="heartrate_warning">Unusual heart rate warning</string>
+    <string name="heartrate_warning_dec">send a notification when heart rate is abnormal</string>
+    <string name="heartrate_high">Heart rate upper limit</string>
+    <string name="heartrate_low">Heart rate lower limit</string>
     <string name="height">Height</string>
     <string name="weight">Weight</string>
     <string name="age">Age</string>
@@ -115,22 +115,27 @@
     <!-- auto config -->
     <string name="auto_config_dialog_title">HI there!</string>
     <string name="auto_config_dialog_content">Seems like you are using this app for the first time, do you want me to scan your device hardware to provide suggestion about app settings?</string>
+    <string name="auto_config_dialog_crash">Sorry, seems like the app crashed in previous launch, do you want to view the result now</string>
     <string name="auto_config_dialog_yes">sure</string>
     <string name="auto_config_dialog_no">no thanks</string>
-    <string name="auto_config_pass">PASS</string>
-    <string name="auto_config_fail">FAIL</string>
+    <string name="auto_config_pass">&lt;font color=#00FF00&gt;PASS&lt;/font&gt;</string>
+    <string name="auto_config_fail">&lt;font color=#FF0000&gt;FAIL&lt;/font&gt;</string>
+
+    <string name="auto_config_main_title">AILIFE BetterHealth Hardware Scanner</string>
+    <string name="auto_config_device_model">Device model:</string>
+    <string name="auto_config_build_number">Build number:</string>
     <string name="scan_step_sensor">Scanning step sensor...</string>
-    <string name="scan_smartcc_step_sensor">SmartCC step sensor(pedometerALG):</string>
-    <string name="scan_hsc_step_sensor">HSC system step sensor(hsystemassist):</string>
-    <string name="scan_sensor_19">Android step counter(sensortype 19):</string>
-    <string name="scan_sensor_18">Android step detector(sensortype 18):</string>
-    <string name="scan_sensor_1">Android accelerometer(sensortype 1):</string>
-    <string name="scan_sensor_4">Android gyroscope(sensortype 4):</string>
+    <string name="scan_smartcc_step_sensor">SmartCC step sensor (pedometerALG):</string>
+    <string name="scan_hsc_step_sensor">HSC system step sensor (hsystemassist):</string>
+    <string name="scan_sensor_19">Android step counter (sensortype 19):</string>
+    <string name="scan_sensor_18">Android step detector (sensortype 18):</string>
+    <string name="scan_sensor_1">Android accelerometer (sensortype 1):</string>
+    <string name="scan_sensor_4">Android gyroscope (sensortype 4):</string>
     <string name="scan_heart_sensor">Scanning heart sensor...</string>
-    <string name="scan_sensor_21">Android heart rate sensor(sensortype 21):</string>
-    <string name="scan_sensor_65599">ZT heart rate sensor(sensortype 65599):</string>
-    <string name="scan_sensor_65596">ZT blood oxygen sensor(sensortype 65596):</string>
-    <string name="scan_sensor_65598">ZT blood pressure sensor(sensortype 65598):</string>
+    <string name="scan_sensor_21">Android heart rate sensor (sensortype 21):</string>
+    <string name="scan_sensor_65599">ZT heart rate sensor (sensortype 65599):</string>
+    <string name="scan_sensor_65596">ZT blood oxygen sensor (sensortype 65596):</string>
+    <string name="scan_sensor_65598">ZT blood pressure sensor (sensortype 65598):</string>
     <string name="scan_system_signature">Scanning system signature...</string>
     <string name="scan_sensor_bd6122">BD6122:</string>
     <string name="scan_sensor_gh3018">GH3018:</string>
@@ -142,7 +147,21 @@
     <string name="scan_sensor_generic">GENERIC:</string>
     <string name="scan_sensor_fake">FAKE:</string>
     <string name="scan_sensor_generic2">GENERIC check 2:</string>
+    <string name="auto_config_found_unsupported">Hardware found in your device is currently unsupported by the app but can be supported, please send the log to app developer @ailife_betterhealth</string>
+    <string name="auto_config_nothing_found">Unable to determine optimal setting for the app, your device may not be supported</string>
+    <string name="auto_config_step_suggestion">Suggested step sensor:</string>
+    <string name="auto_config_heart_suggestion">Suggested heart sensor:</string>
+    <string name="step_sensor_1">smartcc pedometer</string>
+    <string name="step_sensor_2">hsystemassist</string>
+    <string name="step_sensor_3">sensor type 19</string>
+    <string name="step_sensor_4">emulated in app</string>
+    <string name="heart_sensor_1">sensor type 65599</string>
+    <string name="heart_sensor_2">sensor type 21 (new HSC)</string>
+    <string name="heart_sensor_3">sensor type 21 (other)</string>
+    <string name="heart_sensor_4">fake</string>
     <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
+    <string name="btn_auto_config">one-click\nautomatic configuration</string>
+    <string name="btn_copy_log">copy log</string>
 
     <!-- menu -->
     <string name="menu_pass">PASS</string>

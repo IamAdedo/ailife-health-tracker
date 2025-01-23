@@ -2,7 +2,6 @@ package com.ailife.betterhealth;
 
 import static android.content.ContentValues.TAG;
 
-import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
@@ -12,7 +11,6 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
-import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 import android.os.Handler;
@@ -27,6 +25,18 @@ import java.util.List;
 import java.util.Random;
 
 public class HWlayer {
+
+    public static final String SMARTCC = "1";
+    public static final String HSYSTEMASSIST = "2";
+    public static final String SENSOR19 = "3";
+    public static final String FAKESTEP = "4";
+    public static final String SENSOR65599 = "1";
+    public static final String SENSOR21HSC = "2";
+    public static final String SENSOR21 = "3";
+    public static final String FAKEHEART = "4";
+
+
+
     static SharedPreferences sp = null;
     static SensorManager sensorManager = null;
     static Sensor stepcounter = null;
@@ -59,15 +69,19 @@ public class HWlayer {
 
 
     public static int steps() {
-        switch (sp.getString("settingStepSensor", "1")) {
+        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
 
-            case "1":   //smartcc pedometer
-                return PEDOMETERALG.getSteps();
-            case "2":   //hsystemassist
+            case SMARTCC:   //smartcc pedometer
+                try {
+                    return PEDOMETERALG.getGsensorSteps();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            case HSYSTEMASSIST:   //hsystemassist
                 return hscstep.getStep();
-            case "3":
+            case SENSOR19:
                 return steps;
-            case "4":
+            case FAKESTEP:
                 return PedometerService.getStep();
             default:
                 return 0;
@@ -84,7 +98,7 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
-        if(sp.getString("settingHeartSensor", "1").equals("4")){
+        if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             fakeval=65;
             Random Random = new Random(steps());
             handler = new Handler();
@@ -113,7 +127,7 @@ public class HWlayer {
             runnable.run();
             return true;
         }
-        OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_HeartRate : sp.getString("settingHeartSensor", "1").equals("2") ? MeasureType.Measure_HeartRate_HSC_NORMAL : MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
+        OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", SENSOR65599).equals(SENSOR65599) ? MeasureType.Measure_HeartRate : sp.getString("settingHeartSensor", SENSOR65599).equals(SENSOR21HSC) ? MeasureType.Measure_HeartRate_HSC_NORMAL : MeasureType.Measure_HeartRate_Compatibility, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
                 if (i > 0) {
@@ -148,7 +162,7 @@ public class HWlayer {
                         OpticalSensorManager.getInstance().stop();
                     }
                 }else{
-                    if(sp.getString("settingHeartSensor", "1").equals("1")){
+                    if(sp.getString("settingHeartSensor", SENSOR65599).equals(SENSOR65599)){
                         return;
                     }
                     errorcount++;
@@ -185,7 +199,7 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
-        if(sp.getString("settingHeartSensor", "1").equals("4")){
+        if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             fakeval=95;
             Random Random = new Random(steps());
             handler2 = new Handler();
@@ -214,7 +228,7 @@ public class HWlayer {
             runnable2.run();
             return true;
         }
-        OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", "1").equals("1") ? MeasureType.Measure_BloodOxygen :  MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {
+        OpticalSensorManager.getInstance().start(context, sp.getString("settingHeartSensor", SENSOR65599).equals(SENSOR65599) ? MeasureType.Measure_BloodOxygen :  MeasureType.Measure_BloodOxygen_HSC_NORMAL, new HealthMeasureListener() {
             @Override
             public void onError(int i) {
                 if (i > 0) {
@@ -249,7 +263,7 @@ public class HWlayer {
                         OpticalSensorManager.getInstance().stop();
                     }
                 }else{
-                    if(sp.getString("settingHeartSensor", "1").equals("1")){
+                    if(sp.getString("settingHeartSensor", SENSOR65599).equals(SENSOR65599)){
                         return;
                     }
                     errorcount++;
@@ -285,7 +299,7 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
-        if(sp.getString("settingHeartSensor", "1").equals("4")){
+        if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             handler = new Handler();
             runnable = new Runnable(){
                 @Override
@@ -357,7 +371,7 @@ public class HWlayer {
     }
 
     public static void stop() {
-        if(sp.getString("settingHeartSensor", "1").equals("4")){
+        if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             handler.removeCallbacksAndMessages(null);
             return;
         }
@@ -369,6 +383,25 @@ public class HWlayer {
             sp = PreferenceManager.getDefaultSharedPreferences(context);
         }
         if(sp.getBoolean("appOpened", false)){
+            if(!sp.getBoolean("crashViewed", false)&&sp.getBoolean("willCrash", false)){
+                sp.edit().putBoolean("crashViewed", true).apply();
+                AlertDialog.Builder builder = new AlertDialog.Builder(context);
+                builder.setTitle(context.getString(R.string.auto_config_dialog_title))
+                        .setMessage(context.getString(R.string.auto_config_dialog_crash))
+                        .setCancelable(true)
+                        .setPositiveButton(context.getString(R.string.auto_config_dialog_yes), new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                Intent intent = new Intent(context, AutoConfigActivity.class);
+                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                context.startActivity(intent);
+                            }
+                        }).setNegativeButton(context.getString(R.string.auto_config_dialog_no), new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                            }
+                        }).show();
+            }
             return;
         }else{
             AlertDialog.Builder builder = new AlertDialog.Builder(context);
@@ -395,13 +428,18 @@ public class HWlayer {
 
     private static int initCheckStep(Context context) {
 
-        switch (sp.getString("settingStepSensor", "1")) {
+        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
 
-            case "1":   //smartcc pedometer
-                return PEDOMETERALG.enable();
-            case "2":   //hsystemassist
+            case SMARTCC:   //smartcc pedometer
+                try{
+                    return PEDOMETERALG.gsensorOpen();
+                }catch (Exception e){
+                    e.printStackTrace();
+                    return 0;
+                }
+            case HSYSTEMASSIST:
                 return hscstep.init(context) ? 1 : 0;
-            case "3":
+            case SENSOR19:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
@@ -422,7 +460,7 @@ public class HWlayer {
                 }, stepcounter, 3);
                 Log.d(TAG, "onCompatibilitySensorChanged: registered");
                 return 1;
-            case "4":
+            case FAKESTEP:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
@@ -441,14 +479,14 @@ public class HWlayer {
 
     private static boolean checkHeart(Context context) {
         Sensor sensor = null;
-        switch (sp.getString("settingHeartSensor", "1")) {
-            case "1":
+        switch (sp.getString("settingHeartSensor", SENSOR65599)) {
+            case SENSOR65599:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
                 sensor = sensorManager.getDefaultSensor(65599);
                 return sensor != null;
-            case "2":
+            case SENSOR21HSC:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
@@ -463,13 +501,13 @@ public class HWlayer {
 
                  */
                 return sensor != null;
-            case "3":
+            case SENSOR21:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
                 sensor = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
                 return sensor != null;
-            case "4":
+            case FAKEHEART:
                 return true;
             default:
                 return false;
@@ -478,14 +516,14 @@ public class HWlayer {
 
     private static boolean checkOxygen(Context context){
         Sensor sensor = null;
-        switch (sp.getString("settingHeartSensor", "1")) {
-            case "1":
+        switch (sp.getString("settingHeartSensor", SENSOR65599)) {
+            case SENSOR65599:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
                 sensor = sensorManager.getDefaultSensor(65596);
                 return sensor != null;
-            case "2":
+            case SENSOR21HSC:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
@@ -520,9 +558,9 @@ public class HWlayer {
                 }else{
                     return false;
                 }
-            case "3":
+            case SENSOR21:
                 return false;
-            case "4":
+            case FAKEHEART:
                 return true;
             default:
                 return false;
@@ -531,18 +569,18 @@ public class HWlayer {
 
     private static boolean checkPressure(Context context){
         Sensor sensor = null;
-        switch (sp.getString("settingHeartSensor", "1")) {
-            case "1":
+        switch (sp.getString("settingHeartSensor", SENSOR65599)) {
+            case SENSOR65599:
                 if (sensorManager == null){
                     sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
                 }
                 sensor = sensorManager.getDefaultSensor(65598);
                 return sensor != null;
-            case "2":
+            case SENSOR21HSC:
                 return false;
-            case "3":
+            case SENSOR21:
                 return false;
-            case "4":
+            case FAKEHEART:
                 return true;
             default:
                 return false;

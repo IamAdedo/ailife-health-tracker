@@ -8,7 +8,7 @@
             android:title="@string/step_sensor_source"
             android:entries="@array/step_type_entries"
             android:entryValues="@array/step_type_entryValues"
-            android:defaultValue="1"
+            android:defaultValue="2"
             app:useSimpleSummaryProvider="true"/>
         <ListPreference
             android:key="settingHeartSensor"

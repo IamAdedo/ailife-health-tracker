@@ -84,7 +84,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onStop() {
         super.onStop();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        if(sp.getString("settingStepSensor", "1").equals("4")){
+        if(sp.getString("settingStepSensor", HWlayer.HSYSTEMASSIST).equals(HWlayer.FAKESTEP)){
             Log.d(getTag(), "onPreferenceTreeClick: trying to start service");
             if(!PedometerService.isRunning) {
                 getContext().startService(new Intent(getContext(), PedometerService.class));

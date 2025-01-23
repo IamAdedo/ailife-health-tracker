@@ -20,7 +20,7 @@ public class BootUpReceiver extends BroadcastReceiver {
             if (sp.getBoolean("settingBackgroundEnabled", false)) {
                 context.startService(new Intent(context, SensorService.class));
             }
-            if (sp.getString("settingStepSensor", "1").equals("4")) {
+            if (sp.getString("settingStepSensor", HWlayer.HSYSTEMASSIST).equals(HWlayer.FAKESTEP)) {
                 if (!PedometerService.isRunning) {
                     context.startService(new Intent(context, PedometerService.class));
                 }

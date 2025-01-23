@@ -1,23 +1,34 @@
 package com.ailife.betterhealth;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Bundle;
+import android.text.Html;
+import android.view.View;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.preference.PreferenceManager;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
+import java.util.ArrayList;
 import java.util.Objects;
 
 public class AutoConfigActivity extends AppCompatActivity {
     TextView textView;
+    Button autoConfig;
+    Button copyLog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,87 +41,319 @@ public class AutoConfigActivity extends AppCompatActivity {
             return insets;
         });
         textView = (TextView) findViewById(R.id.textView);
+        autoConfig = (Button) findViewById(R.id.autoConfig);
+        copyLog = (Button) findViewById(R.id.copyLog);
         SensorManager sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         StringBuilder output = new StringBuilder();
+
+        ArrayList<String> step = new ArrayList<>();
+        ArrayList<String> heart = new ArrayList<>();
+        boolean foundUnsupported = false;
+
+        output.append(getString(R.string.auto_config_main_title));
+        output.append("\n\n");
+        output.append(getString(R.string.auto_config_device_model));
+        if(Objects.equals(SystemProperties.get("ro.dw.custom.model", ""), "")){
+            output.append(SystemProperties.get("ro.product.model",""));
+        }else{
+            output.append(SystemProperties.get("ro.dw.custom.model",""));
+        }
+        output.append("\n");
+        output.append(getString(R.string.auto_config_build_number));
+        output.append(SystemProperties.get("ro.build.display.id",""));
+        output.append("\n\n");
+
         output.append(getString(R.string.scan_step_sensor));
         output.append("\n");
         output.append(getString(R.string.scan_smartcc_step_sensor));
-        output.append(PEDOMETERALG.enable()>0 ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sp.getBoolean("crashViewed", false)){
+            output.append(getString(R.string.auto_config_fail));
+        }else {
+            sp.edit().putBoolean("willCrash", true).apply();
+            try {
+                if(PEDOMETERALG.gsensorOpen() > 0){
+                    output.append(getString(R.string.auto_config_pass));
+                    step.add(HWlayer.SMARTCC);
+                }else{
+                    output.append(getString(R.string.auto_config_fail));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            sp.edit().putBoolean("willCrash", false).apply();
+        }
         output.append("\n");
         output.append(getString(R.string.scan_hsc_step_sensor));
-        output.append(hscstep.init(this) ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(hscstep.init(this)){
+            output.append(getString(R.string.auto_config_pass));
+            step.add(HWlayer.HSYSTEMASSIST);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         output.append(getString(R.string.scan_sensor_19));
-        output.append(sensor != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor != null){
+            output.append(getString(R.string.auto_config_pass));
+            step.add(HWlayer.SENSOR19);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor2 = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR);
         output.append(getString(R.string.scan_sensor_18));
-        output.append(sensor2 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor2 != null){
+            output.append(getString(R.string.auto_config_pass));
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor3 = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         output.append(getString(R.string.scan_sensor_1));
-        output.append(sensor3 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor3 != null){
+            step.add(HWlayer.FAKESTEP);
+            output.append(getString(R.string.auto_config_pass));
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor4 = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
         output.append(getString(R.string.scan_sensor_4));
-        output.append(sensor4 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor4 != null){
+            output.append(getString(R.string.auto_config_pass));
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
         output.append(getString(R.string.scan_heart_sensor));
         output.append("\n");
         Sensor sensor5 = sensorManager.getDefaultSensor(Sensor.TYPE_HEART_RATE);
         output.append(getString(R.string.scan_sensor_21));
-        output.append(sensor5 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor5 != null){
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR21);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor6 = sensorManager.getDefaultSensor(65599);
         output.append(getString(R.string.scan_sensor_65599));
-        output.append(sensor6 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor6 != null){
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR65599);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor7 = sensorManager.getDefaultSensor(65596);
         output.append(getString(R.string.scan_sensor_65596));
-        output.append(sensor7 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor7 != null){
+            output.append(getString(R.string.auto_config_pass));
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         Sensor sensor8 = sensorManager.getDefaultSensor(65598);
         output.append(getString(R.string.scan_sensor_65598));
-        output.append(sensor8 != null ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(sensor8 != null){
+            output.append(getString(R.string.auto_config_pass));
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
         output.append(getString(R.string.scan_system_signature));
         output.append("\n");
         String model = SystemProperties.get("heartraue.model.name", "");
         output.append(getString(R.string.scan_sensor_bd6122));
-        output.append(SystemProperties.getBoolean("heartraue.bd6122", false) ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(SystemProperties.getBoolean("heartraue.bd6122", false)){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_gh3018));
-        output.append(SystemProperties.getBoolean("heartraue.gh3018", false) || model.contains("3018") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(SystemProperties.getBoolean("heartraue.gh3018", false) || model.contains("3018")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_8009));
-        output.append(SystemProperties.getBoolean("persist.sys.heartraue.8009", false) ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(SystemProperties.getBoolean("persist.sys.heartraue.8009", false)){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_3300));
-        output.append(SystemProperties.getBoolean("heartraue.3300", false) || model.contains("3300") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(SystemProperties.getBoolean("heartraue.3300", false) || model.contains("3300")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_bd1820));
-        output.append(model.contains("1820") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(model.contains("1820")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_hx3602));
-        output.append(model.contains("3602") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(model.contains("3602")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_1662));
-        output.append(model.contains("1662") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(model.contains("1662")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_fake));
-        output.append(SystemProperties.getBoolean("persist.sys.heartraue.fake", false) ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(SystemProperties.getBoolean("persist.sys.heartraue.fake", false)){
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.FAKEHEART);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_generic));
-        output.append(model.contains("NORMAL") || model.contains("3602") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(model.contains("NORMAL") || model.contains("3602")){
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR21HSC);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n");
         output.append(getString(R.string.scan_sensor_generic2));
-        output.append(Objects.equals(SystemProperties.get("persist.sys.heartrate_test_mode", "0"), "1") ? getString(R.string.auto_config_pass) : getString(R.string.auto_config_fail));
+        if(Objects.equals(SystemProperties.get("persist.sys.heartrate_test_mode", "0"), "1")){
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR21HSC);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
+
+        if(foundUnsupported){
+            output.append(getString(R.string.auto_config_found_unsupported));
+        }
+        output.append("\n");
+
+        String stepSensor = null;
+        String heartSensor = null;
+
+        if(step.contains(HWlayer.HSYSTEMASSIST)){
+            stepSensor = HWlayer.HSYSTEMASSIST;
+        }else if(step.contains(HWlayer.SENSOR19)){
+            stepSensor = HWlayer.SENSOR19;
+        }else if(step.contains(HWlayer.SMARTCC)){
+            stepSensor = HWlayer.SMARTCC;
+        }else if(step.contains(HWlayer.FAKESTEP)){
+            stepSensor = HWlayer.FAKESTEP;
+        }
+        if(heart.contains(HWlayer.SENSOR65599)){
+            heartSensor = HWlayer.SENSOR65599;
+        }else if(heart.contains(HWlayer.SENSOR21)){
+            if(heart.contains(HWlayer.SENSOR21HSC)){
+                heartSensor = HWlayer.SENSOR21HSC;
+            }else{
+                heartSensor = HWlayer.SENSOR21;
+            }
+        }
+
+        if(stepSensor == null || heartSensor == null){
+            output.append(getString(R.string.auto_config_nothing_found));
+            output.append("\n");
+        }
+
+        if(stepSensor != null){
+            output.append(getString(R.string.auto_config_step_suggestion));
+            switch (stepSensor){
+                case HWlayer.SMARTCC:
+                    output.append(getString(R.string.step_sensor_1));
+                    break;
+                case HWlayer.HSYSTEMASSIST:
+                    output.append(getString(R.string.step_sensor_2));
+                    break;
+                case HWlayer.SENSOR19:
+                    output.append(getString(R.string.step_sensor_3));
+                    break;
+                case HWlayer.FAKESTEP:
+                    output.append(getString(R.string.step_sensor_4));
+                    break;
+            }
+            output.append("\n");
+        }
+
+        if(heartSensor != null){
+            output.append(getString(R.string.auto_config_heart_suggestion));
+            switch (heartSensor){
+                case HWlayer.SENSOR65599:
+                    output.append(getString(R.string.heart_sensor_1));
+                    break;
+                case HWlayer.SENSOR21HSC:
+                    output.append(getString(R.string.heart_sensor_2));
+                    break;
+                case HWlayer.SENSOR21:
+                    output.append(getString(R.string.heart_sensor_3));
+                    break;
+                case HWlayer.FAKEHEART:
+                    output.append(getString(R.string.heart_sensor_4));
+                    break;
+
+            }
+            output.append("\n");
+        }
+
+        if(heartSensor != null && stepSensor != null) {
+            String finalStepSensor = stepSensor;
+            String finalHeartSensor = heartSensor;
+            autoConfig.setVisibility(View.VISIBLE);
+            autoConfig.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    sp.edit().putString("settingStepSensor", finalStepSensor).apply();
+                    sp.edit().putString("settingHeartSensor", finalHeartSensor).apply();
+                    finish();
+                }
+            });
+        }
+
+        String copy = output.toString();
+        copy = copy.replace(getString(R.string.auto_config_pass),"PASS");
+        copy = copy.replace(getString(R.string.auto_config_fail),"FAIL");
+
+        String finalCopy = copy;
+        copyLog.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = ClipData.newPlainText("log", finalCopy);
+                clipboard.setPrimaryClip(clip);
+                Toast.makeText(AutoConfigActivity.this, AutoConfigActivity.this.getString(R.string.clipboard), Toast.LENGTH_SHORT).show();
+            }
+        });
+
+
+
+        output.append("\n");
         output.append(getString(R.string.auto_config_reminder));
 
-
-        textView.setText(output.toString());
+        String out = output.toString();
+        out = out.replace("\n","<br>");
+        textView.setText(Html.fromHtml(out, Html.FROM_HTML_MODE_LEGACY));
 
 
     }
