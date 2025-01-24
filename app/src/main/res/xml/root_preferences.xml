@@ -120,6 +120,11 @@
         <Preference
             android:title="@string/open_log_file"
             android:key="openlogfile"/>
+        <SwitchPreferenceCompat
+            android:key="settingDebugService"
+            android:title="@string/service_debug_notification"
+            android:summary="@string/service_debug_notification_dec"
+            android:defaultValue="false"/>
 
 
 </PreferenceScreen>

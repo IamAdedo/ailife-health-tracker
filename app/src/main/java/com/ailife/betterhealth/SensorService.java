@@ -29,6 +29,7 @@ import org.json.JSONObject;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TimeZone;
@@ -47,6 +48,7 @@ public class SensorService extends Service {
     int heartrate;
     int oxygen;
     boolean finished=true;
+    StringBuilder debugInfo;
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
@@ -62,13 +64,17 @@ public class SensorService extends Service {
         mRunnable = new Runnable(){
             @Override
             public void run() {
+                debugInfo = new StringBuilder();
                 if(finished) {
                     BatteryManager batteryManager = (BatteryManager) getApplicationContext().getSystemService(Context.BATTERY_SERVICE);
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                     if(sp.getBoolean("settingChargingDetection", false)&&
                             batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_DISCHARGING&&
                             batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_UNKNOWN) {
-                        builder.setContentText(getText(R.string.notification_charging));
+                        builder.setContentTitle(getText(R.string.notification_charging));
+                        if(sp.getBoolean("settingDebugService", false)){
+                            builder.setContentText(getString(R.string.debug_charging)+batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS));
+                        }
                         NotificationManager notificationManager = getSystemService(NotificationManager.class);
                         notificationManager.notify(1, builder.build());
                     }else {
@@ -89,6 +95,15 @@ public class SensorService extends Service {
                                     steps = currentsteps - previoussteps;
                                 }
                             }
+                            debugInfo.append(getString(R.string.debug_raw_steps));
+                            debugInfo.append(currentsteps);
+                            debugInfo.append(", ");
+                            debugInfo.append(getString(R.string.debug_prev_steps));
+                            debugInfo.append(previoussteps);
+                            debugInfo.append(", ");
+                            debugInfo.append(getString(R.string.debug_steps));
+                            debugInfo.append(steps);
+                            debugInfo.append(", ");
                             previoussteps = currentsteps;
 
                         }
@@ -101,6 +116,8 @@ public class SensorService extends Service {
                             setFinished();
                         }
                     }
+                }else{
+                    debugInfo.append("previous task is not finished");
                 }
                 //------------------loop-----------------//
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -196,6 +213,14 @@ public class SensorService extends Service {
 
     private void setFinished(){
         Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+        debugInfo.append(getString(R.string.debug_time));
+        Calendar calendar = Calendar.getInstance();
+        debugInfo.append(calendar.get(Calendar.HOUR_OF_DAY));
+        debugInfo.append(":");
+        debugInfo.append(calendar.get(Calendar.MINUTE));
+        debugInfo.append(":");
+        debugInfo.append(calendar.get(Calendar.SECOND));
+        Log.d("debug", debugInfo.toString());
         updateNotification();
         updateWidget();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -290,6 +315,10 @@ public class SensorService extends Service {
             notification.append(oxygen);
         }
         builder.setContentTitle(notification);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        if(sp.getBoolean("settingDebugService", false)){
+            builder.setContentText(debugInfo.toString());
+        }
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
         notificationManager.notify(1, builder.build());
     }

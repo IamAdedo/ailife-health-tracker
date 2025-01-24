@@ -38,6 +38,9 @@
     <string name="dev_link" translatable="false">"https://youtube.com/@AILIFEYT"</string>
     <string name="copy_sensor_info">Copy sensor info</string>
     <string name="open_log_file">Open log file</string>
+    <string name="service_debug_notification">Show debug information</string>
+    <string name="service_debug_notification_dec">show useful debug information in the background service notification</string>
+
 
     <!-- tabs -->
     <string name="settings">Settings</string>
@@ -71,6 +74,11 @@
     <string name="heart_warning_title">Heart rate warning</string>
     <string name="heart_warning_high">your heart rate is too high:</string>
     <string name="heart_warning_low">your heart rate is too low:</string>
+    <string name="debug_charging">Battery charging status:</string>
+    <string name="debug_raw_steps">Raw steps:</string>
+    <string name="debug_prev_steps">Previous steps:</string>
+    <string name="debug_steps">Taken steps:</string>
+    <string name="debug_time">Last measurement time:</string>
 
 
     <!-- sensor page -->
@@ -120,8 +128,7 @@
     <string name="auto_config_dialog_no">no thanks</string>
     <string name="auto_config_pass">&lt;font color=#00FF00&gt;PASS&lt;/font&gt;</string>
     <string name="auto_config_fail">&lt;font color=#FF0000&gt;FAIL&lt;/font&gt;</string>
-
-    <string name="auto_config_main_title">AILIFE BetterHealth Hardware Scanner</string>
+    <string name="auto_config_main_title">&lt;font color=#FF00FF&gt;AILIFE BetterHealth Hardware Scanner&lt;/font&gt;</string>
     <string name="auto_config_device_model">Device model:</string>
     <string name="auto_config_build_number">Build number:</string>
     <string name="scan_step_sensor">Scanning step sensor...</string>
@@ -147,10 +154,10 @@
     <string name="scan_sensor_generic">GENERIC:</string>
     <string name="scan_sensor_fake">FAKE:</string>
     <string name="scan_sensor_generic2">GENERIC check 2:</string>
-    <string name="auto_config_found_unsupported">Hardware found in your device is currently unsupported by the app but can be supported, please send the log to app developer @ailife_betterhealth</string>
-    <string name="auto_config_nothing_found">Unable to determine optimal setting for the app, your device may not be supported</string>
-    <string name="auto_config_step_suggestion">Suggested step sensor:</string>
-    <string name="auto_config_heart_suggestion">Suggested heart sensor:</string>
+    <string name="auto_config_found_unsupported">&lt;font color=#FF0000&gt;Hardware found in your device is currently unsupported by the app but can be supported, please send the log to app developer @ailife_betterhealth&lt;/font&gt;</string>
+    <string name="auto_config_nothing_found">&lt;font color=#FF0000&gt;Unable to determine optimal setting for the app, your device may not be supported&lt;/font&gt;</string>
+    <string name="auto_config_step_suggestion">&lt;font color=#00FF00&gt;Suggested step sensor:&lt;/font&gt;</string>
+    <string name="auto_config_heart_suggestion">&lt;font color=#00FF00&gt;Suggested heart sensor:&lt;/font&gt;</string>
     <string name="step_sensor_1">smartcc pedometer</string>
     <string name="step_sensor_2">hsystemassist</string>
     <string name="step_sensor_3">sensor type 19</string>
