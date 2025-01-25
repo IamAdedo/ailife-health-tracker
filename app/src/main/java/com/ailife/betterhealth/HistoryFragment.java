@@ -25,17 +25,23 @@ import android.widget.Toast;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.IAxisValueFormatter;
+import com.github.mikephil.charting.formatter.ValueFormatter;
 
 public class HistoryFragment extends Fragment {
     TextView totalstep;
@@ -402,7 +408,16 @@ public class HistoryFragment extends Fragment {
         rightAxis.setEnabled(false);
 
         XAxis xaxis = hrchart.getXAxis();
-        xaxis.setEnabled(false);
+        xaxis.setEnabled(true);
+        xaxis.setValueFormatter(new ValueFormatter() {
+
+            private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+            @Override
+            public String getFormattedValue(float value) {
+
+                return mFormat.format(new Date((long)(starttime+value)*1000L));
+            }
+        });
 
 
         hrchart.invalidate();
@@ -438,7 +453,16 @@ public class HistoryFragment extends Fragment {
         rightAxis2.setEnabled(false);
 
         XAxis xaxis2 = oxygenchart.getXAxis();
-        xaxis2.setEnabled(false);
+        xaxis2.setEnabled(true);
+        xaxis2.setValueFormatter(new ValueFormatter() {
+
+            private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+            @Override
+            public String getFormattedValue(float value) {
+
+                return mFormat.format(new Date((long)(starttime+value)*1000L));
+            }
+        });
         oxygenchart.invalidate();
 
 
@@ -472,7 +496,16 @@ public class HistoryFragment extends Fragment {
         rightAxis3.setEnabled(false);
 
         XAxis xaxis3 = stepchart.getXAxis();
-        xaxis3.setEnabled(false);
+        xaxis3.setEnabled(true);
+        xaxis3.setValueFormatter(new ValueFormatter() {
+
+            private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+            @Override
+            public String getFormattedValue(float value) {
+
+                return mFormat.format(new Date((long)(starttime+value)*1000L));
+            }
+        });
         stepchart.invalidate();
     }
 
