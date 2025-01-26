@@ -96,6 +96,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_19));
         if(sensor != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor.getVendor());
+            output.append(",");
+            output.append(sensor.getName());
+            output.append(")");
             step.add(HWlayer.SENSOR19);
         }else{
             output.append(getString(R.string.auto_config_fail));
@@ -105,6 +110,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_18));
         if(sensor2 != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor2.getVendor());
+            output.append(",");
+            output.append(sensor2.getName());
+            output.append(")");
         }else{
             output.append(getString(R.string.auto_config_fail));
         }
@@ -112,8 +122,13 @@ public class AutoConfigActivity extends AppCompatActivity {
         Sensor sensor3 = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         output.append(getString(R.string.scan_sensor_1));
         if(sensor3 != null){
-            step.add(HWlayer.FAKESTEP);
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor3.getVendor());
+            output.append(",");
+            output.append(sensor3.getName());
+            output.append(")");
+            step.add(HWlayer.FAKESTEP);
         }else{
             output.append(getString(R.string.auto_config_fail));
         }
@@ -122,6 +137,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_4));
         if(sensor4 != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor4.getVendor());
+            output.append(",");
+            output.append(sensor4.getName());
+            output.append(")");
         }else{
             output.append(getString(R.string.auto_config_fail));
         }
@@ -132,6 +152,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_21));
         if(sensor5 != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor5.getVendor());
+            output.append(",");
+            output.append(sensor5.getName());
+            output.append(")");
             heart.add(HWlayer.SENSOR21);
         }else{
             output.append(getString(R.string.auto_config_fail));
@@ -141,6 +166,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_65599));
         if(sensor6 != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor6.getVendor());
+            output.append(",");
+            output.append(sensor6.getName());
+            output.append(")");
             heart.add(HWlayer.SENSOR65599);
         }else{
             output.append(getString(R.string.auto_config_fail));
@@ -150,6 +180,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_65596));
         if(sensor7 != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor7.getVendor());
+            output.append(",");
+            output.append(sensor7.getName());
+            output.append(")");
         }else{
             output.append(getString(R.string.auto_config_fail));
         }
@@ -158,6 +193,11 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_65598));
         if(sensor8 != null){
             output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor8.getVendor());
+            output.append(",");
+            output.append(sensor8.getName());
+            output.append(")");
         }else{
             output.append(getString(R.string.auto_config_fail));
         }
