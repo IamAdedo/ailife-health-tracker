@@ -222,6 +222,9 @@ public class HistoryFragment extends Fragment {
         datemode = calendar2.getTimeInMillis()/1000;
 
         updatePage();
+
+
+
         return rootView;
     }
 
@@ -265,6 +268,12 @@ public class HistoryFragment extends Fragment {
             nodata.setVisibility(View.VISIBLE);
             view.setVisibility(View.GONE);
         }
+
+        SleepProcessor sleepProcessor = new SleepProcessor(getContext(), arraylist);
+        sleepProcessor.findSleepTime();
+        SimpleDateFormat mFormat = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
+
+        totalstep.setText(mFormat.format(new Date(sleepProcessor.getSleepTime()*1000L))+", "+mFormat.format(new Date(sleepProcessor.getWakeTime()*1000L)));
     }
 
 
