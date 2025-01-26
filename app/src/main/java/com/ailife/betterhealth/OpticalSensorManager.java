@@ -186,6 +186,7 @@ public class OpticalSensorManager {
         if (healthMeasureListener != null) {
             healthMeasureListener.onstop();
         }
+        this.healthMeasureListener = null;
     }
     public static OpticalSensorManager getInstance() {
         if (opticalSensorManager == null) {

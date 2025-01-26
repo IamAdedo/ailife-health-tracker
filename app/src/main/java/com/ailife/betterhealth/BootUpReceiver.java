@@ -10,22 +10,25 @@ import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
+import java.util.Objects;
 import java.util.Random;
 
 public class BootUpReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if(sp.getBoolean("settingStartOnBoot", false)) {
-            if (sp.getBoolean("settingBackgroundEnabled", false)) {
-                context.startService(new Intent(context, SensorService.class));
-            }
-            if (sp.getString("settingStepSensor", HWlayer.HSYSTEMASSIST).equals(HWlayer.FAKESTEP)) {
-                if (!PedometerService.isRunning) {
-                    context.startService(new Intent(context, PedometerService.class));
+        if(Objects.requireNonNull(intent.getAction()).equalsIgnoreCase("android.intent.action.BOOT_COMPLETED")) {
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+            if (sp.getBoolean("settingStartOnBoot", false)) {
+                if (sp.getBoolean("settingBackgroundEnabled", false)) {
+                    context.startService(new Intent(context, SensorService.class));
                 }
+                if (sp.getString("settingStepSensor", HWlayer.HSYSTEMASSIST).equals(HWlayer.FAKESTEP)) {
+                    if (!PedometerService.isRunning) {
+                        context.startService(new Intent(context, PedometerService.class));
+                    }
+                }
+                Toast.makeText(context, context.getText(R.string.autostart), Toast.LENGTH_SHORT).show();
             }
-            Toast.makeText(context, context.getText(R.string.autostart), Toast.LENGTH_SHORT).show();
         }
     }
 }
