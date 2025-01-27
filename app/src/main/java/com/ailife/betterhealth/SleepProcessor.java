@@ -1,0 +1,159 @@
+package com.ailife.betterhealth;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import androidx.preference.PreferenceManager;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+
+public class SleepProcessor {
+    private static final String TAG = "SleepProcessor";
+    private ArrayList<JSONObject> fullData;
+    private Context context;
+    private long sleepTime;
+    private long wakeTime;
+    private long lightSleep;
+    private long deepSleep;
+    private long remSleep;
+    private long awake;
+    private ArrayList<JSONObject> result;
+
+    public static int AWAKE = 0;
+    public static int REM_SLEEP = 1;
+    public static int LIGHT_SLEEP = 2;
+    public static int DEEP_SLEEP = 3;
+
+
+
+    public static int sleepInterruptStepThreshold = 20;
+    public static int sleepStepThreshold = 1;
+    public static int maxAwakeTime = 15;
+    public static int deepSleepHeartTreshold = 10;
+    public static int awakeHeartTreshold = 100;
+
+
+
+    public SleepProcessor(Context context, ArrayList<JSONObject> fullData) {
+        this.fullData = fullData;
+        this.context = context;
+        for (int i = 0; i < fullData.size(); i++) {
+            try {
+                if (fullData.get(i).getInt("heartrate")==0) {
+                    fullData.remove(i);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "filterNoHeartRate: " + e.getMessage());
+            }
+        }
+    }
+
+    public boolean findSleepTime() throws JSONException {
+        long maxstart=0;
+        long maxstop=0;
+        long start=0;
+        int awakeTime=0;
+        int stopID = 0;
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+        int logInterval = Integer.parseInt(sp.getString("settingLogInterval", "15"));
+        for (int i = 0; i < fullData.size(); i++) {
+            int stepPerMin = 0;
+            long time;
+            stepPerMin = fullData.get(i).getInt("steps") / logInterval;
+            time = fullData.get(i).getLong("unix");
+            if (stepPerMin > sleepStepThreshold) {
+                if(stepPerMin > sleepInterruptStepThreshold){
+                    if(time - start > maxstop - maxstart){
+                        maxstart = start;
+                        maxstop = time;
+                        start = 0;
+                    }
+                }else{
+                    if(awakeTime==0){
+                        stopID = i;
+                    }
+                    awakeTime+=logInterval;
+                    if(awakeTime>maxAwakeTime) {
+                        if (fullData.get(stopID).getLong("unix") - start > maxstop - maxstart) {
+                            maxstart = start;
+                            maxstop = fullData.get(stopID).getLong("unix");
+                            start = 0;
+                        }
+                    }
+                }
+    
+            }else {
+                awakeTime -= logInterval;
+                if (awakeTime < 0){
+                    awakeTime = 0;
+                }
+                if (start == 0) {
+                    start = time;
+                }
+            }
+        }
+        if(maxstart!=0 && maxstop!=0){
+            sleepTime = maxstart;
+            wakeTime = maxstop;
+            if(wakeTime-sleepTime>3600){
+                return true;
+            }else{
+                return false;
+            }
+        }else if(start!=0){
+            sleepTime = start;
+            wakeTime = fullData.get(fullData.size()-1).getLong("unix");
+            if(wakeTime-sleepTime>3600){
+                return true;
+            }else{
+                return false;
+            }
+
+        }
+        return false;
+    }
+
+    public void doClassification() throws JSONException {
+        this.result = new ArrayList<>();
+        int lowestHeart = 255;
+        int highestHeart = 0;
+        for (int i = 0; i < fullData.size(); i++) {
+            if (fullData.get(i).getInt("heartrate") > highestHeart) {
+                highestHeart = fullData.get(i).getInt("heartrate");
+            }
+            if (fullData.get(i).getInt("heartrate") < lowestHeart) {
+                lowestHeart = fullData.get(i).getInt("heartrate");
+            }
+        }
+        int lightSleepRemTreshold = (highestHeart - (lowestHeart + deepSleepHeartTreshold)) / 2;
+        for (int i = 0; i < fullData.size(); i++) {
+            JSONObject jsonobj = new JSONObject();
+            jsonobj.put("unix", fullData.get(i).getLong("unix"));
+            int heartNow = fullData.get(i).getInt("heartrate");
+            int stepNow = fullData.get(i).getInt("steps");
+            jsonobj.put("heartrate", heartNow);
+            if(heartNow<=lowestHeart + deepSleepHeartTreshold){
+                jsonobj.put("class", DEEP_SLEEP);
+            }else if(stepNow>sleepInterruptStepThreshold || heartNow>awakeHeartTreshold){
+                jsonobj.put("class", AWAKE);
+            }else if(heartNow<lightSleepRemTreshold){
+                jsonobj.put("class", LIGHT_SLEEP);
+            }else {
+                jsonobj.put("class", REM_SLEEP);
+            }
+            this.result.add(jsonobj);
+        }
+    }
+
+    public long getSleepTime(){
+        return sleepTime;
+    }
+
+    public long getWakeTime(){
+        return wakeTime;
+    }
+}
