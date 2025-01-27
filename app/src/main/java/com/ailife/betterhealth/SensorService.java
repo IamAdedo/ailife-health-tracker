@@ -41,6 +41,8 @@ public class SensorService extends Service {
     NotificationCompat.Builder builder;
     Runnable mRunnable;
     Handler m_Handler;
+    Runnable measureRunnable;
+    Handler measureHandler;
     int errorcount;
     int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
     int steps;
@@ -60,6 +62,13 @@ public class SensorService extends Service {
         Log.d(TAG,"foreground service started");
         createNotificationChannel();
         startForeground(1, getNotification());
+        measureHandler = new Handler();
+        measureRunnable = new Runnable(){
+            @Override
+            public void run() {
+                measureBloodOxygen();
+            }
+        };
         m_Handler = new Handler();
         mRunnable = new Runnable(){
             @Override
@@ -134,6 +143,7 @@ public class SensorService extends Service {
         HWlayer.stop();
         HWlayer.stop();
         HWlayer.stop();
+        measureHandler.removeCallbacksAndMessages(null);
         Log.d(TAG,"foreground service stopped");
     }
 
@@ -164,7 +174,7 @@ public class SensorService extends Service {
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                 Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
                 if (modes.contains("bloodoxygen")) {
-                    measureBloodOxygen();
+                    measureHandler.postDelayed(measureRunnable, 500);
                 }else{
                     setFinished();
                 }

@@ -38,6 +38,7 @@ public class OpticalSensorManager {
     private int firstValue = 0;
     private int secondValue = 0;
     private boolean isMeasuring = false;
+    private boolean isStarted = false;
     private MeasureType measureType = MeasureType.Measure_HeartRate;
     private final Handler mHandler = new Handler(Looper.getMainLooper(), new Handler.Callback() { // from class: com.dw.oxygen.OpticalSensorManager$$ExternalSyntheticLambda0
         @Override // android.os.Handler.Callback
@@ -133,6 +134,7 @@ public class OpticalSensorManager {
             this.stop();
         }
         Log.d(TAG, "manager start");
+        this.isStarted = true;
         this.context = context;
         this.isMeasuring = false;
         this.healthMeasureListener = healthMeausureListener;
@@ -188,6 +190,7 @@ public class OpticalSensorManager {
         }
         this.healthMeasureListener = null;
     }
+
     public static OpticalSensorManager getInstance() {
         if (opticalSensorManager == null) {
             synchronized (OpticalSensorManager.class) {
