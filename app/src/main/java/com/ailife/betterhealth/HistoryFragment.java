@@ -63,6 +63,7 @@ public class HistoryFragment extends Fragment {
     LineChart hrchart;
     LineChart stepchart;
     LineChart oxygenchart;
+    LineChart sleepchart;
 
     ArrayList<JSONObject> arraylist ;
     int totalsteps = 0;
@@ -100,6 +101,7 @@ public class HistoryFragment extends Fragment {
         hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
         stepchart = (LineChart) rootView.findViewById(R.id.stepchart);
         oxygenchart = (LineChart) rootView.findViewById(R.id.oxygenchart);
+        sleepchart = (LineChart) rootView.findViewById(R.id.sleepchart);
         nodata = (TextView) rootView.findViewById(R.id.noData);
         view = (ScrollView) rootView.findViewById(R.id.scrollView);
 
@@ -268,13 +270,18 @@ public class HistoryFragment extends Fragment {
             nodata.setVisibility(View.VISIBLE);
             view.setVisibility(View.GONE);
         }
-        /*
+
         SleepProcessor sleepProcessor = new SleepProcessor(getContext(), arraylist);
-        sleepProcessor.findSleepTime();
+        try {
+            sleepProcessor.findSleepTime();
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
         SimpleDateFormat mFormat = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
 
         totalstep.setText(mFormat.format(new Date(sleepProcessor.getSleepTime()*1000L))+", "+mFormat.format(new Date(sleepProcessor.getWakeTime()*1000L)));
-    */
+
+        showSleepData();
     }
 
 
@@ -518,6 +525,110 @@ public class HistoryFragment extends Fragment {
             }
         });
         stepchart.invalidate();
+    }
+
+    private void showSleepData(){
+        sleepchart.setVisibility(View.VISIBLE);
+        SleepProcessor sleepProcessor = new SleepProcessor(getContext(), arraylist);
+        try {
+            if(!sleepProcessor.findSleepTime()){
+                return;
+            }
+            sleepProcessor.doClassification();
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        ArrayList<JSONObject> processedList = sleepProcessor.getResult();
+
+        ArrayList<Entry> awakeEntry = new ArrayList<>();
+        ArrayList<Entry> remEntry = new ArrayList<>();
+        ArrayList<Entry> lightEntry = new ArrayList<>();
+        ArrayList<Entry> deepEntry = new ArrayList<>();
+        long startTime = 0;
+        try {
+            startTime = processedList.get(0).getLong("unix");
+            for (JSONObject object : processedList) {
+                long t = object.getLong("unix") - startTime;
+                awakeEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.DEEP_SLEEP ? 10 : 0));
+            }
+        }catch (JSONException e){
+            e.printStackTrace();
+        }
+
+        sleepchart.getDescription().setEnabled(false);
+        sleepchart.setTouchEnabled(false);
+        sleepchart.setDragEnabled(false);
+        sleepchart.setScaleEnabled(false);
+        sleepchart.setPinchZoom(false);
+        sleepchart.setDrawGridBackground(false);
+        sleepchart.setMaxHighlightDistance(300);
+
+        LineDataSet awake = new LineDataSet(awakeEntry, getString(R.string.awake));
+        awake.setMode(LineDataSet.Mode.LINEAR);
+        awake.setDrawFilled(true);
+        awake.setDrawCircles(false);
+        awake.setFillAlpha(255);
+        awake.setLineWidth(0.2f);
+        awake.setFillColor(Color.rgb(255, 230, 0));
+        awake.setColor(Color.rgb(255, 230, 0));
+
+        LineDataSet rem = new LineDataSet(remEntry, getString(R.string.rem));
+        rem.setMode(LineDataSet.Mode.LINEAR);
+        rem.setDrawFilled(true);
+        rem.setDrawCircles(false);
+        rem.setFillAlpha(255);
+        awake.setLineWidth(0.2f);
+        rem.setFillColor(Color.rgb(0, 255, 160));
+        rem.setColor(Color.rgb(0, 255, 160));
+
+        LineDataSet light = new LineDataSet(lightEntry, getString(R.string.light_sleep));
+        light.setMode(LineDataSet.Mode.LINEAR);
+        light.setDrawFilled(true);
+        light.setDrawCircles(false);
+        light.setFillAlpha(255);
+        awake.setLineWidth(0.2f);
+        light.setFillColor(Color.rgb(0, 230, 255));
+        light.setColor(Color.rgb(0, 230, 255));
+
+        LineDataSet deep = new LineDataSet(deepEntry, getString(R.string.deep_sleep));
+        deep.setMode(LineDataSet.Mode.LINEAR);
+        deep.setDrawFilled(true);
+        deep.setDrawCircles(false);
+        deep.setFillAlpha(255);
+        awake.setLineWidth(0.2f);
+        deep.setFillColor(Color.rgb(128, 0, 255));
+        deep.setColor(Color.rgb(128, 0, 255));
+
+        LineData lineData = new LineData(awake, rem, light, deep);
+        sleepchart.setData(lineData);
+        YAxis leftAxis4 = sleepchart.getAxisLeft();
+        leftAxis4.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
+        leftAxis4.setTextColor(Color.BLACK);
+        leftAxis4.setDrawGridLines(true);
+        leftAxis4.setGranularityEnabled(true);
+        leftAxis4.setAxisMinimum(0f);
+
+        sleepchart.getAxisRight().setEnabled(false);
+
+        XAxis xaxis4 = sleepchart.getXAxis();
+        xaxis4.setEnabled(true);
+        long finalStartTime = startTime;
+        xaxis4.setValueFormatter(new ValueFormatter() {
+
+            private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+            @Override
+            public String getFormattedValue(float value) {
+
+                return mFormat.format(new Date((long)(finalStartTime +value)*1000L));
+            }
+        });
+        sleepchart.invalidate();
+
     }
 
     private void showWarning(String title, String message){

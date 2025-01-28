@@ -95,6 +95,13 @@
             android:defaultValue="1"
             app:useSimpleSummaryProvider="true"/>
     <PreferenceCategory
+        android:title="@string/category_sleep"/>
+        <SwitchPreferenceCompat
+            android:key="settingStartOnBoot"
+            android:title="@string/sleep_detection_en"
+            android:defaultValue="false"
+            android:summary="@string/sleep_detection_en_dec"/>
+    <PreferenceCategory
         android:title="@string/category_ota"/>
         <SwitchPreferenceCompat
             android:key="settingAutoUpdateEnabled"

@@ -137,6 +137,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_below="@+id/steplabel"/>
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/sleepchart"
+                android:layout_width="match_parent"
+                android:layout_height="100dp"
+                android:layout_below="@+id/stepchart"
+                android:visibility="gone"/>
         </RelativeLayout>
     </ScrollView>
     <TextView

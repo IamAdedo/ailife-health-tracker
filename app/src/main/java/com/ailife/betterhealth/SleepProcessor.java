@@ -100,6 +100,7 @@ public class SleepProcessor {
             sleepTime = maxstart;
             wakeTime = maxstop;
             if(wakeTime-sleepTime>3600){
+                removeAwake();
                 return true;
             }else{
                 return false;
@@ -108,6 +109,7 @@ public class SleepProcessor {
             sleepTime = start;
             wakeTime = fullData.get(fullData.size()-1).getLong("unix");
             if(wakeTime-sleepTime>3600){
+                removeAwake();
                 return true;
             }else{
                 return false;
@@ -115,6 +117,27 @@ public class SleepProcessor {
 
         }
         return false;
+    }
+
+    private void removeAwake(){
+        try {
+            for (int i = 0; i < fullData.size(); i++) {
+                if (fullData.get(0).getLong("unix") < sleepTime) {
+                    fullData.remove(0);
+                } else {
+                    break;
+                }
+            }
+            for (int i = 0; i < fullData.size(); i++) {
+                if (fullData.get(fullData.size() - 1).getLong("unix") > wakeTime) {
+                    fullData.remove(fullData.size() - 1);
+                } else {
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void doClassification() throws JSONException {
@@ -147,6 +170,10 @@ public class SleepProcessor {
             }
             this.result.add(jsonobj);
         }
+    }
+
+    public ArrayList<JSONObject> getResult(){
+        return this.result;
     }
 
     public long getSleepTime(){
