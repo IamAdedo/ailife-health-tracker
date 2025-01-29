@@ -167,7 +167,7 @@ public class HWlayer {
                     }
                     errorcount++;
                     Log.d(TAG, "on compatibility sensor error" + errorcount);
-                    if (errorcount > 30) {
+                    if (errorcount > 20) {
                         Log.d(TAG, "watch is not worn, give up.");
                         OpticalSensorManager.getInstance().stop();
                         callBack.onGiveUp();
@@ -268,7 +268,7 @@ public class HWlayer {
                     }
                     errorcount++;
                     Log.d(TAG, "on compatibility sensor error" + errorcount);
-                    if (errorcount > 50) {
+                    if (errorcount > 20) {
                         Log.d(TAG, "watch is not worn, give up.");
                         OpticalSensorManager.getInstance().stop();
                         callBack.onGiveUp();

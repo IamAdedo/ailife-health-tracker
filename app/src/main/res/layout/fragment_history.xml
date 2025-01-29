@@ -137,12 +137,66 @@
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_below="@+id/steplabel"/>
-            <com.github.mikephil.charting.charts.LineChart
-                android:id="@+id/sleepchart"
+            <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="100dp"
+                android:layout_height="wrap_content"
+                android:id="@+id/sleepLayout"
                 android:layout_below="@+id/stepchart"
-                android:visibility="gone"/>
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sleep_title"
+                    android:id="@+id/sleeplabel"
+                    android:layout_centerHorizontal="true"
+                    android:textColor="#8000FF"
+                    android:textSize="20sp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/sleeplabel"
+                    android:id="@+id/sleeptime"
+                    android:layout_centerHorizontal="true"
+                    android:textColor="#000000"
+                    android:textSize="15sp"/>
+                <com.github.mikephil.charting.charts.LineChart
+                    android:id="@+id/sleepchart"
+                    android:layout_width="match_parent"
+                    android:layout_height="100dp"
+                    android:layout_below="@+id/sleeptime"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/sleepchart"
+                    android:id="@+id/tvAwake"
+                    android:layout_centerHorizontal="true"
+                    android:textColor="#000000"
+                    android:textSize="15sp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/tvAwake"
+                    android:id="@+id/tvRem"
+                    android:layout_centerHorizontal="true"
+                    android:textColor="#000000"
+                    android:textSize="15sp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/tvRem"
+                    android:id="@+id/tvLight"
+                    android:layout_centerHorizontal="true"
+                    android:textColor="#000000"
+                    android:textSize="15sp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/tvLight"
+                    android:id="@+id/tvDeep"
+                    android:layout_centerHorizontal="true"
+                    android:textColor="#000000"
+                    android:textSize="15sp"/>
+            </RelativeLayout>
         </RelativeLayout>
     </ScrollView>
     <TextView

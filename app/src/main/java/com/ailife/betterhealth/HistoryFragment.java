@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
+import android.text.Layout;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -51,8 +52,14 @@ public class HistoryFragment extends Fragment {
     TextView oxygenavg;
     TextView summary;
     TextView nodata;
+    TextView tvsleepTime;
+    TextView tvawake;
+    TextView tvrem;
+    TextView tvlight;
+    TextView tvdeep;
 
     View view;
+    View sleepView;
 
     Button btype;
     Button btime;
@@ -96,6 +103,11 @@ public class HistoryFragment extends Fragment {
         heartrateavg = (TextView) rootView.findViewById(R.id.hrsummerize);
         oxygenavg = (TextView) rootView.findViewById(R.id.oxygensummerize);
         summary = (TextView) rootView.findViewById(R.id.summerize);
+        tvsleepTime = (TextView) rootView.findViewById(R.id.sleeptime);
+        tvawake = (TextView) rootView.findViewById(R.id.tvAwake);
+        tvrem = (TextView) rootView.findViewById(R.id.tvRem);
+        tvlight = (TextView) rootView.findViewById(R.id.tvLight);
+        tvdeep = (TextView) rootView.findViewById(R.id.tvDeep);
         btype = (Button) rootView.findViewById(R.id.btn_history_type);
         btime = (Button) rootView.findViewById(R.id.btn_history_time);
         hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
@@ -104,6 +116,7 @@ public class HistoryFragment extends Fragment {
         sleepchart = (LineChart) rootView.findViewById(R.id.sleepchart);
         nodata = (TextView) rootView.findViewById(R.id.noData);
         view = (ScrollView) rootView.findViewById(R.id.scrollView);
+        sleepView = (View) rootView.findViewById(R.id.sleepLayout);
 
         PopupMenu modeMenu = new PopupMenu(rootView.getContext(),btype);
         modeMenu.getMenuInflater().inflate(R.menu.history_mode_menu, modeMenu.getMenu());
@@ -271,15 +284,7 @@ public class HistoryFragment extends Fragment {
             view.setVisibility(View.GONE);
         }
 
-        SleepProcessor sleepProcessor = new SleepProcessor(getContext(), arraylist);
-        try {
-            sleepProcessor.findSleepTime();
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        SimpleDateFormat mFormat = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
 
-        totalstep.setText(mFormat.format(new Date(sleepProcessor.getSleepTime()*1000L))+", "+mFormat.format(new Date(sleepProcessor.getWakeTime()*1000L)));
 
         showSleepData();
     }
@@ -528,7 +533,7 @@ public class HistoryFragment extends Fragment {
     }
 
     private void showSleepData(){
-        sleepchart.setVisibility(View.VISIBLE);
+        sleepView.setVisibility(View.VISIBLE);
         SleepProcessor sleepProcessor = new SleepProcessor(getContext(), arraylist);
         try {
             if(!sleepProcessor.findSleepTime()){
@@ -540,6 +545,58 @@ public class HistoryFragment extends Fragment {
             return;
         }
 
+        SimpleDateFormat format = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
+        long sleepTime = sleepProcessor.getSleepTime()*1000L;
+        long wakeTime = sleepProcessor.getWakeTime()*1000L;
+        long duration = (wakeTime - sleepTime) / 60000L;
+        StringBuilder str = new StringBuilder();
+        str.append(format.format(new Date(sleepTime)));
+        str.append(" ~ ");
+        str.append(format.format(new Date(wakeTime)));
+        str.append(" (");
+        str.append(duration/60);
+        str.append("H");
+        str.append(duration%60);
+        str.append("m)");
+        tvsleepTime.setText(str.toString());
+        StringBuilder str2 = new StringBuilder();
+        int awakemin = (int) (sleepProcessor.getAwakeTime()/60);
+        str2.append(getText(R.string.awake));
+        str2.append(":  ");
+        str2.append(awakemin/60);
+        str2.append("H");
+        str2.append(awakemin%60);
+        str2.append("m");
+        tvawake.setText(str2.toString());
+        StringBuilder str3 = new StringBuilder();
+        int remmin = (int) (sleepProcessor.getRemTime()/60);
+        str3.append(getText(R.string.rem));
+        str3.append(":  ");
+        str3.append(remmin/60);
+        str3.append("H");
+        str3.append(remmin%60);
+        str3.append("m");
+        tvrem.setText(str3.toString());
+        StringBuilder str4 = new StringBuilder();
+        int lightmin = (int) (sleepProcessor.getLightTime()/60);
+        str4.append(getText(R.string.light_sleep));
+        str4.append(":  ");
+        str4.append(lightmin/60);
+        str4.append("H");
+        str4.append(lightmin%60);
+        str4.append("m");
+        tvlight.setText(str4.toString());
+        StringBuilder str5 = new StringBuilder();
+        int deepmin = (int) (sleepProcessor.getDeepTime()/60);
+        str5.append(getText(R.string.deep_sleep));
+        str5.append(":  ");
+        str5.append(deepmin/60);
+        str5.append("H");
+        str5.append(deepmin%60);
+        str5.append("m");
+        tvdeep.setText(str5.toString());
+
+
         ArrayList<JSONObject> processedList = sleepProcessor.getResult();
 
         ArrayList<Entry> awakeEntry = new ArrayList<>();
@@ -549,12 +606,23 @@ public class HistoryFragment extends Fragment {
         long startTime = 0;
         try {
             startTime = processedList.get(0).getLong("unix");
-            for (JSONObject object : processedList) {
+            for (int i = 1; i < processedList.size()-1; i++) {
+                JSONObject object = processedList.get(i);
                 long t = object.getLong("unix") - startTime;
-                awakeEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.AWAKE ? 10 : 0));
-                remEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.REM_SLEEP ? 10 : 0));
-                lightEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.LIGHT_SLEEP ? 10 : 0));
-                deepEntry.add(new Entry(t, object.getInt("class")==SleepProcessor.DEEP_SLEEP ? 10 : 0));
+                long tprev = object.getLong("unix")-((object.getLong("unix") - processedList.get(i-1).getLong("unix"))/2)-startTime;
+                long tnext = object.getLong("unix")-((object.getLong("unix") - processedList.get(i+1).getLong("unix"))/2)-startTime;
+                awakeEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
+                awakeEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
+                awakeEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
             }
         }catch (JSONException e){
             e.printStackTrace();
@@ -573,7 +641,7 @@ public class HistoryFragment extends Fragment {
         awake.setDrawFilled(true);
         awake.setDrawCircles(false);
         awake.setFillAlpha(255);
-        awake.setLineWidth(0.2f);
+        awake.setLineWidth(0f);
         awake.setFillColor(Color.rgb(255, 230, 0));
         awake.setColor(Color.rgb(255, 230, 0));
 
@@ -582,16 +650,16 @@ public class HistoryFragment extends Fragment {
         rem.setDrawFilled(true);
         rem.setDrawCircles(false);
         rem.setFillAlpha(255);
-        awake.setLineWidth(0.2f);
-        rem.setFillColor(Color.rgb(0, 255, 160));
-        rem.setColor(Color.rgb(0, 255, 160));
+        awake.setLineWidth(0f);
+        rem.setFillColor(Color.rgb(0, 200, 0));
+        rem.setColor(Color.rgb(0, 200, 0));
 
         LineDataSet light = new LineDataSet(lightEntry, getString(R.string.light_sleep));
         light.setMode(LineDataSet.Mode.LINEAR);
         light.setDrawFilled(true);
         light.setDrawCircles(false);
         light.setFillAlpha(255);
-        awake.setLineWidth(0.2f);
+        awake.setLineWidth(0f);
         light.setFillColor(Color.rgb(0, 230, 255));
         light.setColor(Color.rgb(0, 230, 255));
 
@@ -600,19 +668,13 @@ public class HistoryFragment extends Fragment {
         deep.setDrawFilled(true);
         deep.setDrawCircles(false);
         deep.setFillAlpha(255);
-        awake.setLineWidth(0.2f);
+        awake.setLineWidth(0f);
         deep.setFillColor(Color.rgb(128, 0, 255));
         deep.setColor(Color.rgb(128, 0, 255));
 
         LineData lineData = new LineData(awake, rem, light, deep);
         sleepchart.setData(lineData);
-        YAxis leftAxis4 = sleepchart.getAxisLeft();
-        leftAxis4.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
-        leftAxis4.setTextColor(Color.BLACK);
-        leftAxis4.setDrawGridLines(true);
-        leftAxis4.setGranularityEnabled(true);
-        leftAxis4.setAxisMinimum(0f);
-
+        sleepchart.getAxisLeft().setEnabled(false);
         sleepchart.getAxisRight().setEnabled(false);
 
         XAxis xaxis4 = sleepchart.getXAxis();

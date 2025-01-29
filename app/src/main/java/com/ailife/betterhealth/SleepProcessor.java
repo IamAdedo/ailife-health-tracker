@@ -142,6 +142,10 @@ public class SleepProcessor {
 
     public void doClassification() throws JSONException {
         this.result = new ArrayList<>();
+        awake = 0;
+        remSleep = 0;
+        lightSleep = 0;
+        deepSleep = 0;
         int lowestHeart = 255;
         int highestHeart = 0;
         for (int i = 0; i < fullData.size(); i++) {
@@ -152,23 +156,30 @@ public class SleepProcessor {
                 lowestHeart = fullData.get(i).getInt("heartrate");
             }
         }
-        int lightSleepRemTreshold = (highestHeart - (lowestHeart + deepSleepHeartTreshold)) / 2;
+        int lightSleepRemTreshold = (int) (((float) (highestHeart - (lowestHeart + deepSleepHeartTreshold)) / 2 * 0.7f)+(lowestHeart + deepSleepHeartTreshold));
+        long prevTime = fullData.get(0).getLong("unix");
         for (int i = 0; i < fullData.size(); i++) {
             JSONObject jsonobj = new JSONObject();
             jsonobj.put("unix", fullData.get(i).getLong("unix"));
             int heartNow = fullData.get(i).getInt("heartrate");
             int stepNow = fullData.get(i).getInt("steps");
+            int timeNow = fullData.get(i).getInt("unix");
             jsonobj.put("heartrate", heartNow);
             if(heartNow<=lowestHeart + deepSleepHeartTreshold){
                 jsonobj.put("class", DEEP_SLEEP);
+                deepSleep += timeNow - prevTime;
             }else if(stepNow>sleepInterruptStepThreshold || heartNow>awakeHeartTreshold){
                 jsonobj.put("class", AWAKE);
+                awake += timeNow - prevTime;
             }else if(heartNow<lightSleepRemTreshold){
                 jsonobj.put("class", LIGHT_SLEEP);
+                lightSleep += timeNow - prevTime;
             }else {
                 jsonobj.put("class", REM_SLEEP);
+                remSleep += timeNow - prevTime;
             }
             this.result.add(jsonobj);
+            prevTime = timeNow;
         }
     }
 
@@ -183,4 +194,21 @@ public class SleepProcessor {
     public long getWakeTime(){
         return wakeTime;
     }
+
+    public long getAwakeTime(){
+        return awake;
+    }
+
+    public long getRemTime(){
+        return remSleep;
+    }
+
+    public long getLightTime(){
+        return lightSleep;
+    }
+
+    public long getDeepTime(){
+        return deepSleep;
+    }
+
 }

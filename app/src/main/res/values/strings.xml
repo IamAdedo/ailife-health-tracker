@@ -101,6 +101,7 @@
     <string name="heartrate_title">Heart rate</string>
     <string name="bloodoxygen_title">Blood oxygen</string>
     <string name="step_title">Steps</string>
+    <string name="sleep_title">Sleep</string>
     <string name="total_step">Total steps:</string>
     <string name="total_energy">Approximate total energy used (Kcal):</string>
     <string name="total_distance">Approximate total distance (Km):</string>
