@@ -30,11 +30,12 @@ public class SleepProcessor {
 
 
 
-    public static int sleepInterruptStepThreshold = 20;
-    public static int sleepStepThreshold = 1;
-    public static int maxAwakeTime = 15;
-    public static int deepSleepHeartTreshold = 10;
-    public static int awakeHeartTreshold = 100;
+    public static int sleepInterruptStepThreshold = 20; //end sleep session instantly after step per minute reach this
+    public static int sleepStepThreshold = 1;   //step per minute to consider awake
+    public static int maxAwakeTime = 15;    //minute awake to end sleep session
+    public static int deepSleepHeartTreshold = 10;  //heartrate < (lowest heart rate of the night + this number) = deep sleep
+    public static int awakeHeartThreshold = 100;    //heart rate higher then this value = awake
+    public static double lightSleepRemThreshold = 0.7f;    //between highest heart rate and deep sleep threshold what percentage to consider REM
 
 
 
@@ -56,6 +57,7 @@ public class SleepProcessor {
         long maxstart=0;
         long maxstop=0;
         long start=0;
+        long prevTime =  fullData.get(0).getLong("unix");
         int awakeTime=0;
         int stopID = 0;
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
@@ -65,24 +67,31 @@ public class SleepProcessor {
             long time;
             stepPerMin = fullData.get(i).getInt("steps") / logInterval;
             time = fullData.get(i).getLong("unix");
-            if (stepPerMin > sleepStepThreshold) {
+            if(time-prevTime > 3600){
+                if(prevTime - start > maxstop - maxstart && start != 0){
+                    maxstart = start;
+                    maxstop = prevTime;
+                }
+                start = 0;
+            }else if (stepPerMin > sleepStepThreshold) {
                 if(stepPerMin > sleepInterruptStepThreshold){
-                    if(time - start > maxstop - maxstart){
+                    if(time - start > maxstop - maxstart && start != 0){
                         maxstart = start;
                         maxstop = time;
-                        start = 0;
                     }
+                    start = 0;
                 }else{
                     if(awakeTime==0){
                         stopID = i;
                     }
                     awakeTime+=logInterval;
                     if(awakeTime>maxAwakeTime) {
-                        if (fullData.get(stopID).getLong("unix") - start > maxstop - maxstart) {
+                        if (fullData.get(stopID).getLong("unix") - start > maxstop - maxstart && start != 0) {
                             maxstart = start;
                             maxstop = fullData.get(stopID).getLong("unix");
-                            start = 0;
                         }
+                        start = 0;
+                        awakeTime = 0;
                     }
                 }
     
@@ -95,6 +104,7 @@ public class SleepProcessor {
                     start = time;
                 }
             }
+            prevTime = time;
         }
         if(maxstart!=0 && maxstop!=0){
             sleepTime = maxstart;
@@ -156,7 +166,7 @@ public class SleepProcessor {
                 lowestHeart = fullData.get(i).getInt("heartrate");
             }
         }
-        int lightSleepRemTreshold = (int) (((float) (highestHeart - (lowestHeart + deepSleepHeartTreshold)) / 2 * 0.7f)+(lowestHeart + deepSleepHeartTreshold));
+        int lightSleepRemTreshold = (int) (((float) (highestHeart - (lowestHeart + deepSleepHeartTreshold)) / 2 * lightSleepRemThreshold)+(lowestHeart + deepSleepHeartTreshold));
         long prevTime = fullData.get(0).getLong("unix");
         for (int i = 0; i < fullData.size(); i++) {
             JSONObject jsonobj = new JSONObject();
@@ -168,7 +178,7 @@ public class SleepProcessor {
             if(heartNow<=lowestHeart + deepSleepHeartTreshold){
                 jsonobj.put("class", DEEP_SLEEP);
                 deepSleep += timeNow - prevTime;
-            }else if(stepNow>sleepInterruptStepThreshold || heartNow>awakeHeartTreshold){
+            }else if(stepNow>sleepInterruptStepThreshold || heartNow> awakeHeartThreshold){
                 jsonobj.put("class", AWAKE);
                 awake += timeNow - prevTime;
             }else if(heartNow<lightSleepRemTreshold){
@@ -209,6 +219,14 @@ public class SleepProcessor {
 
     public long getDeepTime(){
         return deepSleep;
+    }
+
+    public void setSleepTime(Long sleepTime){
+        this.sleepTime = sleepTime;
+    }
+
+    public void setWakeTime(Long wakeTime){
+        this.wakeTime = wakeTime;
     }
 
 }

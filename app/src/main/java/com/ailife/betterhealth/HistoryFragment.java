@@ -635,7 +635,6 @@ public class HistoryFragment extends Fragment {
         sleepchart.setPinchZoom(false);
         sleepchart.setDrawGridBackground(false);
         sleepchart.setMaxHighlightDistance(300);
-
         LineDataSet awake = new LineDataSet(awakeEntry, getString(R.string.awake));
         awake.setMode(LineDataSet.Mode.LINEAR);
         awake.setDrawFilled(true);
@@ -672,7 +671,7 @@ public class HistoryFragment extends Fragment {
         deep.setFillColor(Color.rgb(128, 0, 255));
         deep.setColor(Color.rgb(128, 0, 255));
 
-        LineData lineData = new LineData(awake, rem, light, deep);
+        LineData lineData = new LineData(deep, light, rem, awake);
         sleepchart.setData(lineData);
         sleepchart.getAxisLeft().setEnabled(false);
         sleepchart.getAxisRight().setEnabled(false);

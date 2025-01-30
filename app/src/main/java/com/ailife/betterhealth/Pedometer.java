@@ -42,7 +42,7 @@ public class Pedometer implements SensorEventListener {
     //上次传感器的值
     float gravityOld = 0;
     //动态阈值需要动态的数据，这个值用于这些动态数据的阈值
-    final float InitialValue = (float) 2.0;
+    final float InitialValue = (float) 1.3;
     //初始阈值
     float ThreadValue = (float) 2.0;
     //波峰波谷时间差
