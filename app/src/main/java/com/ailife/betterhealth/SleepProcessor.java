@@ -30,11 +30,11 @@ public class SleepProcessor {
 
 
 
-    public static int sleepInterruptStepThreshold = 20; //end sleep session instantly after step per minute reach this
+    public static int sleepInterruptStepThreshold = 15; //end sleep session instantly after step per minute reach this
     public static int sleepStepThreshold = 1;   //step per minute to consider awake
-    public static int maxAwakeTime = 15;    //minute awake to end sleep session
+    public static int maxAwakeTime = 12;    //minute awake to end sleep session
     public static int deepSleepHeartTreshold = 10;  //heartrate < (lowest heart rate of the night + this number) = deep sleep
-    public static int awakeHeartThreshold = 100;    //heart rate higher then this value = awake
+    public static int awakeHeartThreshold = 90;    //heart rate higher then this value = awake
     public static double lightSleepRemThreshold = 0.7f;    //between highest heart rate and deep sleep threshold what percentage to consider REM
 
 
