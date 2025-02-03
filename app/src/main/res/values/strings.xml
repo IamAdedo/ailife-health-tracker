@@ -34,6 +34,8 @@
     <string name="gender">Gender</string>
     <string name="sleep_detection_en">Enable sleep detection</string>
     <string name="sleep_detection_en_dec">Try to do detect your sleep/awake time and categorize different sleep stages from the log data. Hint: use lower measurement interval like 3 minute will produce better result at the expense of battery life. This feature is still in beta, because this is an open source app no data can be used for training, the accuracy is not as good as RTOS systems, no medical advice is given in this mode.</string>
+    <string name="day_start_time">Middle of the day</string>
+    <string name="day_start_time_dec">please input a time (HH:mm) when you will be awake so the sleep detect algorithm can segment the data for processing</string>
     <string name="auto_update">Check update automatically</string>
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>
@@ -115,6 +117,8 @@
     <string name="rem">REM</string>
     <string name="light_sleep">Light sleep</string>
     <string name="deep_sleep">Deep sleep</string>
+    <string name="sleep_data_unavailable">Unable to find sleep time today, please make sure you are wearing the watch when sleeping, and increase the measurement interval</string>
+    <string name="sleep_wrong_mode">Only available in "date" mode</string>
 
 
     <string name="error_dialog_title">Error</string>

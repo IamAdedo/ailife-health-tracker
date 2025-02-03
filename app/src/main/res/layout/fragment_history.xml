@@ -137,6 +137,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_below="@+id/steplabel"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sleep_data_unavailable"
+                android:id="@+id/sleep_unavailable"
+                android:textSize="20sp"
+                android:textColor="#8000FF"
+                android:layout_below="@+id/stepchart"
+                android:layout_centerHorizontal="true"
+                android:visibility="gone"/>
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

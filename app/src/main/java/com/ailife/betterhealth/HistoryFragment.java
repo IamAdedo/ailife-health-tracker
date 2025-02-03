@@ -4,6 +4,7 @@ import android.app.DatePickerDialog;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AlertDialog;
@@ -27,6 +28,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -57,6 +61,7 @@ public class HistoryFragment extends Fragment {
     TextView tvrem;
     TextView tvlight;
     TextView tvdeep;
+    TextView tvsleepUnavail;
 
     View view;
     View sleepView;
@@ -108,6 +113,7 @@ public class HistoryFragment extends Fragment {
         tvrem = (TextView) rootView.findViewById(R.id.tvRem);
         tvlight = (TextView) rootView.findViewById(R.id.tvLight);
         tvdeep = (TextView) rootView.findViewById(R.id.tvDeep);
+        tvsleepUnavail = (TextView) rootView.findViewById(R.id.sleep_unavailable);
         btype = (Button) rootView.findViewById(R.id.btn_history_type);
         btime = (Button) rootView.findViewById(R.id.btn_history_time);
         hrchart = (LineChart) rootView.findViewById(R.id.heartchart);
@@ -285,8 +291,11 @@ public class HistoryFragment extends Fragment {
         }
 
 
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+        if(sp.getBoolean("settingSleepDetect", false)){
+            showSleepData();
+        }
 
-        showSleepData();
     }
 
 
@@ -532,67 +541,103 @@ public class HistoryFragment extends Fragment {
         stepchart.invalidate();
     }
 
-    private void showSleepData(){
-        sleepView.setVisibility(View.VISIBLE);
-        SleepProcessor sleepProcessor = new SleepProcessor(getContext(), arraylist);
-        try {
-            if(!sleepProcessor.findSleepTime()){
-                return;
-            }
-            sleepProcessor.doClassification();
-        } catch (JSONException e) {
-            e.printStackTrace();
+    private void showSleepData() {
+        if (historymode == 1) {
+            tvsleepUnavail.setVisibility(View.VISIBLE);
+            tvsleepUnavail.setText(getString(R.string.sleep_wrong_mode));
+            sleepView.setVisibility(View.GONE);
             return;
         }
+        boolean dataAvailable = true;
+
+        ArrayList<JSONObject> sleepArray = new ArrayList<>();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+        String dayStart = sp.getString("settingDayStart", "15:00");
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            LocalTime localTime = LocalTime.parse(dayStart, DateTimeFormatter.ofPattern("HH:mm"));
+            int hour = localTime.get(ChronoField.CLOCK_HOUR_OF_DAY);
+            int minute = localTime.get(ChronoField.MINUTE_OF_HOUR);
+            Calendar calendar = Calendar.getInstance();
+            calendar.set(datemodeyear, datemodemonth, datemodeday, hour, minute, 0);
+            calendar.set(Calendar.MILLISECOND, 0);
+            long sleepStop = calendar.getTimeInMillis()/1000;
+            long sleepStart = sleepStop - 86400;
+            sleepArray = Logger.getInstance().readLog(getContext(), sleepStart, sleepStop);
+        }
+
+        SleepProcessor sleepProcessor = null;
+        if (sleepArray.isEmpty()) {
+            dataAvailable = false;
+        } else {
+            sleepProcessor = new SleepProcessor(getContext(), sleepArray);
+            try {
+                if (!sleepProcessor.findSleepTime()) {
+                    dataAvailable = false;
+                }
+                sleepProcessor.doClassification();
+            } catch (JSONException e) {
+                e.printStackTrace();
+                dataAvailable = false;
+            }
+        }
+        if (!dataAvailable) {
+            tvsleepUnavail.setVisibility(View.VISIBLE);
+            tvsleepUnavail.setText(getString(R.string.sleep_data_unavailable));
+            sleepView.setVisibility(View.GONE);
+            return;
+        }
+        tvsleepUnavail.setVisibility(View.GONE);
+        sleepView.setVisibility(View.VISIBLE);
+
 
         SimpleDateFormat format = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
-        long sleepTime = sleepProcessor.getSleepTime()*1000L;
-        long wakeTime = sleepProcessor.getWakeTime()*1000L;
+        long sleepTime = sleepProcessor.getSleepTime() * 1000L;
+        long wakeTime = sleepProcessor.getWakeTime() * 1000L;
         long duration = (wakeTime - sleepTime) / 60000L;
         StringBuilder str = new StringBuilder();
         str.append(format.format(new Date(sleepTime)));
         str.append(" ~ ");
         str.append(format.format(new Date(wakeTime)));
         str.append(" (");
-        str.append(duration/60);
+        str.append(duration / 60);
         str.append("H");
-        str.append(duration%60);
+        str.append(duration % 60);
         str.append("m)");
         tvsleepTime.setText(str.toString());
         StringBuilder str2 = new StringBuilder();
-        int awakemin = (int) (sleepProcessor.getAwakeTime()/60);
+        int awakemin = (int) (sleepProcessor.getAwakeTime() / 60);
         str2.append(getText(R.string.awake));
         str2.append(":  ");
-        str2.append(awakemin/60);
+        str2.append(awakemin / 60);
         str2.append("H");
-        str2.append(awakemin%60);
+        str2.append(awakemin % 60);
         str2.append("m");
         tvawake.setText(str2.toString());
         StringBuilder str3 = new StringBuilder();
-        int remmin = (int) (sleepProcessor.getRemTime()/60);
+        int remmin = (int) (sleepProcessor.getRemTime() / 60);
         str3.append(getText(R.string.rem));
         str3.append(":  ");
-        str3.append(remmin/60);
+        str3.append(remmin / 60);
         str3.append("H");
-        str3.append(remmin%60);
+        str3.append(remmin % 60);
         str3.append("m");
         tvrem.setText(str3.toString());
         StringBuilder str4 = new StringBuilder();
-        int lightmin = (int) (sleepProcessor.getLightTime()/60);
+        int lightmin = (int) (sleepProcessor.getLightTime() / 60);
         str4.append(getText(R.string.light_sleep));
         str4.append(":  ");
-        str4.append(lightmin/60);
+        str4.append(lightmin / 60);
         str4.append("H");
-        str4.append(lightmin%60);
+        str4.append(lightmin % 60);
         str4.append("m");
         tvlight.setText(str4.toString());
         StringBuilder str5 = new StringBuilder();
-        int deepmin = (int) (sleepProcessor.getDeepTime()/60);
+        int deepmin = (int) (sleepProcessor.getDeepTime() / 60);
         str5.append(getText(R.string.deep_sleep));
         str5.append(":  ");
-        str5.append(deepmin/60);
+        str5.append(deepmin / 60);
         str5.append("H");
-        str5.append(deepmin%60);
+        str5.append(deepmin % 60);
         str5.append("m");
         tvdeep.setText(str5.toString());
 
@@ -606,11 +651,11 @@ public class HistoryFragment extends Fragment {
         long startTime = 0;
         try {
             startTime = processedList.get(0).getLong("unix");
-            for (int i = 1; i < processedList.size()-1; i++) {
+            for (int i = 1; i < processedList.size() - 1; i++) {
                 JSONObject object = processedList.get(i);
                 long t = object.getLong("unix") - startTime;
-                long tprev = object.getLong("unix")-((object.getLong("unix") - processedList.get(i-1).getLong("unix"))/2)-startTime;
-                long tnext = object.getLong("unix")-((object.getLong("unix") - processedList.get(i+1).getLong("unix"))/2)-startTime;
+                long tprev = object.getLong("unix") - ((object.getLong("unix") - processedList.get(i - 1).getLong("unix")) / 2) - startTime;
+                long tnext = object.getLong("unix") - ((object.getLong("unix") - processedList.get(i + 1).getLong("unix")) / 2) - startTime;
                 awakeEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
                 remEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
                 lightEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
@@ -624,7 +669,7 @@ public class HistoryFragment extends Fragment {
                 lightEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
                 deepEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
             }
-        }catch (JSONException e){
+        } catch (JSONException e) {
             e.printStackTrace();
         }
 
@@ -682,10 +727,11 @@ public class HistoryFragment extends Fragment {
         xaxis4.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+
             @Override
             public String getFormattedValue(float value) {
 
-                return mFormat.format(new Date((long)(finalStartTime +value)*1000L));
+                return mFormat.format(new Date((long) (finalStartTime + value) * 1000L));
             }
         });
         sleepchart.invalidate();

@@ -36,6 +36,7 @@ public class SleepProcessor {
     public static int deepSleepHeartTreshold = 10;  //heartrate < (lowest heart rate of the night + this number) = deep sleep
     public static int awakeHeartThreshold = 90;    //heart rate higher then this value = awake
     public static double lightSleepRemThreshold = 0.7f;    //between highest heart rate and deep sleep threshold what percentage to consider REM
+    public static int minSleepTime = 4*3600;    //minimum sleep time in seconds to consider data viable
 
 
 
@@ -109,7 +110,7 @@ public class SleepProcessor {
         if(maxstart!=0 && maxstop!=0){
             sleepTime = maxstart;
             wakeTime = maxstop;
-            if(wakeTime-sleepTime>3600){
+            if(wakeTime-sleepTime>minSleepTime){
                 removeAwake();
                 return true;
             }else{
@@ -118,7 +119,7 @@ public class SleepProcessor {
         }else if(start!=0){
             sleepTime = start;
             wakeTime = fullData.get(fullData.size()-1).getLong("unix");
-            if(wakeTime-sleepTime>3600){
+            if(wakeTime-sleepTime>minSleepTime){
                 removeAwake();
                 return true;
             }else{

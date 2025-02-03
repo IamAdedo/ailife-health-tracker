@@ -97,10 +97,15 @@
     <PreferenceCategory
         android:title="@string/category_sleep"/>
         <SwitchPreferenceCompat
-            android:key="settingStartOnBoot"
+            android:key="settingSleepDetect"
             android:title="@string/sleep_detection_en"
             android:defaultValue="false"
             android:summary="@string/sleep_detection_en_dec"/>
+        <EditTextPreference
+            android:key="settingDayStart"
+            android:title="@string/day_start_time"
+            android:defaultValue="15:00"
+            android:summary="@string/day_start_time_dec"/>
     <PreferenceCategory
         android:title="@string/category_ota"/>
         <SwitchPreferenceCompat
