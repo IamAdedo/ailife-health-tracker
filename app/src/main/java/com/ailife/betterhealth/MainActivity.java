@@ -1,6 +1,7 @@
 package com.ailife.betterhealth;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
@@ -38,6 +39,16 @@ public class MainActivity extends AppCompatActivity {
         tabLayout = findViewById(R.id.tab);
         myViewPagerAdapter = new MyViewPagerAdapter(this);
         viewpager.setAdapter(myViewPagerAdapter);
+
+        if(sp.getString("settingTheme", "0").equals("1")) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        }else if(sp.getString("settingTheme", "0").equals("2")){
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        }else if(sp.getString("settingTheme", "0").equals("3")){
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY);
+        }else{
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        }
 
         viewpager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override

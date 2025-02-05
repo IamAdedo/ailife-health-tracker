@@ -43,10 +43,10 @@
 
         <item name="dialogTheme">@style/AppCompatDialog</item>
         <item name="alertDialogTheme">@style/AppCompatAlert</item>
-    </style>
+</style>
 
 
-    <!-- Generic Dialog Theme -->
+<!-- Generic Dialog Theme -->
     <style name="AppCompatDialog" parent="Theme.AppCompat.Dialog">
         <!-- Used for the title and text -->
         <item name="android:textColorPrimary">@color/colorText</item>
@@ -56,20 +56,22 @@
         <item name="colorAccent">@color/colorAccent</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="android:editTextBackground">@color/colorBackgroundButton</item>
     </style>
 
     <!-- Alert Dialog Theme -->
     <style name="AppCompatAlert" parent="Theme.AppCompat.Dialog.Alert">
         <!-- Used for the title and text -->
+        <item name="android:textColor">@color/colorText</item>
         <item name="android:textColorPrimary">@color/colorText</item>
+        <item name="android:textColorSecondary">@color/colorText</item>
+        <item name="android:textColorTertiary">@color/colorText</item>
+        <item name="textColorAlertDialogListItem">@color/colorText</item>
         <!-- Used for the background -->
         <item name="android:background">@color/colorBackgroundButton</item>
         <!-- Used for the buttons -->
         <item name="colorAccent">@color/colorAccent</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="android:editTextBackground">@color/colorBackgroundButton</item>
         <item name="android:windowIsFloating">true</item>
     </style>
 

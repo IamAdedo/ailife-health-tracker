@@ -70,6 +70,16 @@
             android:defaultValue="50"
             android:dependency="settingHeartRateWarning"
             app:useSimpleSummaryProvider="true"/>
+
+    <PreferenceCategory
+        android:title="@string/category_ui"/>
+        <ListPreference
+            android:key="settingTheme"
+            android:title="@string/app_theme"
+            android:entries="@array/theme_entries"
+            android:entryValues="@array/theme_entryValues"
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true"/>
     <PreferenceCategory
         android:title="@string/category_body"/>
         <EditTextPreference
@@ -105,7 +115,8 @@
             android:key="settingDayStart"
             android:title="@string/day_start_time"
             android:defaultValue="15:00"
-            android:summary="@string/day_start_time_dec"/>
+            android:summary="@string/day_start_time_dec"
+            android:dependency="settingSleepDetect"/>
     <PreferenceCategory
         android:title="@string/category_ota"/>
         <SwitchPreferenceCompat

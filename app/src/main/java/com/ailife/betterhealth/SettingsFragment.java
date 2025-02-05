@@ -1,5 +1,7 @@
 package com.ailife.betterhealth;
 
+import static androidx.core.app.ActivityCompat.recreate;
+
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -15,6 +17,7 @@ import android.widget.BaseAdapter;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
@@ -34,6 +37,28 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
         Preference pref = findPreference("version");
         pref.setSummary(pInfo.versionName);
+
+        final Preference theme = findPreference("settingTheme");
+        if(theme != null) {
+            theme.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final String value = (String) newVal;
+                    if(value.equals("1")) {
+                        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+                    }else if(value.equals("2")){
+                        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+                    }else if(value.equals("3")){
+                        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY);
+                    }else{
+                        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                    }
+                    recreate(getActivity());
+                    return true;
+                }
+
+            });
+        }
 
     }
 

@@ -11,6 +11,7 @@
     <string name="category_about">About</string>
     <string name="category_debug">Debug</string>
     <string name="category_hardware">Hardware</string>
+    <string name="category_ui">User interface</string>
     <string name="category_body">Body specifications</string>
     <string name="category_sleep">Sleep detection (BETA)</string>
     <string name="step_sensor_source">step sensor source</string>
@@ -28,6 +29,7 @@
     <string name="heartrate_warning_dec">send a notification when heart rate is abnormal</string>
     <string name="heartrate_high">Heart rate upper limit</string>
     <string name="heartrate_low">Heart rate lower limit</string>
+    <string name="app_theme">App theme</string>
     <string name="height">Height</string>
     <string name="weight">Weight</string>
     <string name="age">Age</string>
