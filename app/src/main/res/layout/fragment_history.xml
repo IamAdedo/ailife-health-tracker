@@ -3,23 +3,29 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".HistoryFragment">
+    tools:context=".HistoryFragment"
+    android:theme="@style/AppTheme">
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:id="@+id/titleLayout"
-        android:layout_centerHorizontal="true">
+        android:layout_centerHorizontal="true"
+        android:layout_margin="5dp">
         <Button
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="20sp"
-            android:id="@+id/btn_history_type"/>
+            android:id="@+id/btn_history_type"
+            android:background="@color/colorBackgroundButton"
+            android:layout_marginRight="10dp"/>
         <Button
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textSize="20sp"
-            android:id="@+id/btn_history_time"/>
+            android:id="@+id/btn_history_time"
+            android:background="@color/colorBackgroundButton"
+            android:layout_marginRight="10dp"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -27,8 +33,7 @@
             android:text="@string/main_title"
             android:id="@+id/title"
             android:textSize="30sp"
-            android:textColor="@color/black"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
     </LinearLayout>
     <ScrollView
         android:layout_width="match_parent"
@@ -47,7 +52,6 @@
                 android:id="@+id/stepsummerize"
                 android:layout_alignParentTop="true"
                 android:layout_centerHorizontal="true"
-                android:textColor="#000000"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
@@ -56,7 +60,6 @@
                 android:id="@+id/energysummerize"
                 android:layout_below="@id/stepsummerize"
                 android:layout_centerHorizontal="true"
-                android:textColor="#000000"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
@@ -65,7 +68,6 @@
                 android:id="@+id/distancesummerize"
                 android:layout_below="@id/energysummerize"
                 android:layout_centerHorizontal="true"
-                android:textColor="#000000"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
@@ -74,7 +76,6 @@
                 android:layout_below="@id/distancesummerize"
                 android:id="@+id/hrsummerize"
                 android:layout_centerInParent="true"
-                android:textColor="#000000"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
@@ -83,7 +84,6 @@
                 android:layout_below="@id/hrsummerize"
                 android:id="@+id/oxygensummerize"
                 android:layout_centerInParent="true"
-                android:textColor="#000000"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
@@ -92,7 +92,6 @@
                 android:layout_below="@id/oxygensummerize"
                 android:id="@+id/summerize"
                 android:layout_centerInParent="true"
-                android:textColor="#000000"
                 android:textSize="10sp"
                 android:layout_centerHorizontal="true"/>
             <TextView
@@ -108,7 +107,7 @@
                 android:id="@+id/heartchart"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
-                android:layout_below="@+id/hrlabel"/>
+                android:layout_below="@+id/hrlabel" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -167,7 +166,6 @@
                     android:layout_below="@id/sleeplabel"
                     android:id="@+id/sleeptime"
                     android:layout_centerHorizontal="true"
-                    android:textColor="#000000"
                     android:textSize="15sp"/>
                 <com.github.mikephil.charting.charts.LineChart
                     android:id="@+id/sleepchart"
@@ -180,7 +178,6 @@
                     android:layout_below="@id/sleepchart"
                     android:id="@+id/tvAwake"
                     android:layout_centerHorizontal="true"
-                    android:textColor="#000000"
                     android:textSize="15sp"/>
                 <TextView
                     android:layout_width="wrap_content"
@@ -188,7 +185,6 @@
                     android:layout_below="@id/tvAwake"
                     android:id="@+id/tvRem"
                     android:layout_centerHorizontal="true"
-                    android:textColor="#000000"
                     android:textSize="15sp"/>
                 <TextView
                     android:layout_width="wrap_content"
@@ -196,7 +192,6 @@
                     android:layout_below="@id/tvRem"
                     android:id="@+id/tvLight"
                     android:layout_centerHorizontal="true"
-                    android:textColor="#000000"
                     android:textSize="15sp"/>
                 <TextView
                     android:layout_width="wrap_content"
@@ -204,7 +199,6 @@
                     android:layout_below="@id/tvLight"
                     android:id="@+id/tvDeep"
                     android:layout_centerHorizontal="true"
-                    android:textColor="#000000"
                     android:textSize="15sp"/>
             </RelativeLayout>
         </RelativeLayout>
@@ -215,7 +209,6 @@
         android:text="@string/no_data"
         android:layout_centerInParent="true"
         android:textSize="40sp"
-        android:textColor="@color/black"
         android:id="@+id/noData"
         android:visibility="gone"/>
 

@@ -12,4 +12,15 @@
     <color name="light_blue_200">#FF81D4FA</color>
     <color name="light_blue_600">#FF039BE5</color>
     <color name="light_blue_900">#FF01579B</color>
+
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorAccent">#007472</color>
+    <color name="colorBackground">#000000</color>
+    <color name="colorBackgroundButton">#404040</color>
+    <color name="colorText">#FFFFFF</color>
+    <color name="colorTextSecondary">#999999</color>
+    <color name="colorTextHint">#777777</color>
+    <color name="colorTextDisabled">#555555</color>
+
 </resources>

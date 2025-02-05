@@ -95,4 +95,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             }
         }
     }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getActivity().getTheme().applyStyle(R.style.AppTheme, true);
+    }
 }

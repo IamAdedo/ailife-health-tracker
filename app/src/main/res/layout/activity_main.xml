@@ -3,19 +3,26 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.ailife.betterhealth.MainActivity">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context="com.ailife.betterhealth.MainActivity"
+    android:theme="@style/activityTheme">
     <androidx.viewpager2.widget.ViewPager2
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:id="@+id/viewpager"
-        android:layout_above="@id/tab"/>
+        android:layout_above="@id/tab"
+        android:background="@color/colorBackground"/>
 
 
     <com.google.android.material.tabs.TabLayout
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
         android:layout_alignParentBottom="true"
-        android:background="@color/teal_200"
+        android:background="@color/colorBackground"
+        app:tabTextColor="@color/colorText"
+        app:tabIndicatorColor="@color/colorPrimary"
+        app:tabSelectedTextColor="@color/colorPrimary"
+        app:tabIndicatorHeight="5dp"
         android:id="@+id/tab">
 
         <com.google.android.material.tabs.TabItem

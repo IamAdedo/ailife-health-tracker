@@ -372,7 +372,9 @@ public class HWlayer {
 
     public static void stop() {
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
-            handler.removeCallbacksAndMessages(null);
+            if(handler != null) {
+                handler.removeCallbacksAndMessages(null);
+            }
             return;
         }
         OpticalSensorManager.getInstance().stop();

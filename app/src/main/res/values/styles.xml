@@ -2,11 +2,12 @@
 
     <style name="Widget.BetterHealthTracker.AppWidget.Container" parent="android:Widget">
         <item name="android:id">@android:id/background</item>
-        <item name="android:background">?android:attr/colorBackground</item>
+        <item name="android:background">@color/colorBackground</item>
     </style>
 
     <style name="Widget.BetterHealthTracker.AppWidget.InnerView" parent="android:Widget">
-        <item name="android:background">?android:attr/colorBackground</item>
-        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:background">@color/colorBackground</item>
+        <item name="android:textColor">@color/colorText</item>
     </style>
+
 </resources>

@@ -1,7 +1,7 @@
 <resources>
 
     <!-- generic -->
-    <string name="app_name" translatable="false">better health tracker</string>
+    <string name="app_name">Better Health Tracker</string>
     <string name="clipboard">copied to clipboard</string>
 
 

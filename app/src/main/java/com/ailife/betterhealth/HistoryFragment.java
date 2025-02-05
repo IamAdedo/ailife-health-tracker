@@ -8,10 +8,12 @@ import android.os.Build;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
 import android.text.Layout;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -124,7 +126,7 @@ public class HistoryFragment extends Fragment {
         view = (ScrollView) rootView.findViewById(R.id.scrollView);
         sleepView = (View) rootView.findViewById(R.id.sleepLayout);
 
-        PopupMenu modeMenu = new PopupMenu(rootView.getContext(),btype);
+        PopupMenu modeMenu = new PopupMenu(rootView.getContext(), btype);
         modeMenu.getMenuInflater().inflate(R.menu.history_mode_menu, modeMenu.getMenu());
         modeMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
@@ -139,7 +141,6 @@ public class HistoryFragment extends Fragment {
                 return true;
             }
         });
-
         PopupMenu timeMenu = new PopupMenu(rootView.getContext(),btype);
         timeMenu.getMenuInflater().inflate(R.menu.history_times_menu, timeMenu.getMenu());
         timeMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
@@ -207,7 +208,7 @@ public class HistoryFragment extends Fragment {
             public void onClick(View view) {
                 if(historymode==0) {
                     Calendar calender = Calendar.getInstance();
-                    DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(), new DatePickerDialog.OnDateSetListener() {
+                    DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(), R.style.AppCompatDialog, new DatePickerDialog.OnDateSetListener() {
                         @Override
                         public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
                             Calendar calendar2 = Calendar.getInstance();
@@ -424,6 +425,7 @@ public class HistoryFragment extends Fragment {
         hrdataSet.setFillAlpha(255);
         hrdataSet.setFillColor(Color.rgb(255, 0, 0));
         hrdataSet.setColor(Color.rgb(255, 0, 0));
+        hrdataSet.setValueTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         LineData lineData = new LineData(hrdataSet);
         hrchart.setData(lineData);
         Legend l = hrchart.getLegend();
@@ -431,7 +433,7 @@ public class HistoryFragment extends Fragment {
 
         YAxis leftAxis = hrchart.getAxisLeft();
         leftAxis.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
-        leftAxis.setTextColor(Color.BLACK);
+        leftAxis.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         leftAxis.setDrawGridLines(true);
         leftAxis.setGranularityEnabled(true);
         leftAxis.setAxisMinimum(40f);
@@ -441,6 +443,7 @@ public class HistoryFragment extends Fragment {
 
         XAxis xaxis = hrchart.getXAxis();
         xaxis.setEnabled(true);
+        xaxis.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         xaxis.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
@@ -470,13 +473,14 @@ public class HistoryFragment extends Fragment {
         oxygendataSet.setFillAlpha(255);
         oxygendataSet.setFillColor(Color.rgb(0, 0, 255));
         oxygendataSet.setColor(Color.rgb(0, 0, 255));
+        oxygendataSet.setValueTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         LineData oxygenlineData = new LineData(oxygendataSet);
         oxygenchart.setData(oxygenlineData);
         Legend l2 = oxygenchart.getLegend();
         l2.setEnabled(false);
         YAxis leftAxis2 = oxygenchart.getAxisLeft();
         leftAxis2.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
-        leftAxis2.setTextColor(Color.BLACK);
+        leftAxis2.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         leftAxis2.setDrawGridLines(true);
         leftAxis2.setGranularityEnabled(true);
         leftAxis2.setAxisMinimum(80f);
@@ -486,6 +490,7 @@ public class HistoryFragment extends Fragment {
 
         XAxis xaxis2 = oxygenchart.getXAxis();
         xaxis2.setEnabled(true);
+        xaxis2.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         xaxis2.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
@@ -513,13 +518,14 @@ public class HistoryFragment extends Fragment {
         stepdataset.setFillAlpha(255);
         stepdataset.setFillColor(Color.rgb(0, 255, 0));
         stepdataset.setColor(Color.rgb(0, 255, 0));
+        stepdataset.setValueTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         LineData steplinedata = new LineData(stepdataset);
         stepchart.setData(steplinedata);
         Legend l3 = stepchart.getLegend();
         l3.setEnabled(false);
         YAxis leftAxis3 = stepchart.getAxisLeft();
         leftAxis3.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
-        leftAxis3.setTextColor(Color.BLACK);
+        leftAxis3.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         leftAxis3.setDrawGridLines(true);
         leftAxis3.setGranularityEnabled(true);
         leftAxis3.setAxisMinimum(0f);
@@ -529,6 +535,7 @@ public class HistoryFragment extends Fragment {
 
         XAxis xaxis3 = stepchart.getXAxis();
         xaxis3.setEnabled(true);
+        xaxis3.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         xaxis3.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
@@ -720,9 +727,11 @@ public class HistoryFragment extends Fragment {
         sleepchart.setData(lineData);
         sleepchart.getAxisLeft().setEnabled(false);
         sleepchart.getAxisRight().setEnabled(false);
+        sleepchart.getLegend().setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
 
         XAxis xaxis4 = sleepchart.getXAxis();
         xaxis4.setEnabled(true);
+        xaxis4.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
         long finalStartTime = startTime;
         xaxis4.setValueFormatter(new ValueFormatter() {
 
