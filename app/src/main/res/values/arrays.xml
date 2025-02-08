@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="log_type_entries">
-        <item>"Steps"</item>
-        <item>"Heart rate"</item>
-        <item>"Blood oxygen"</item>
+        <item>@string/log_type_steps</item>
+        <item>@string/log_type_hr</item>
+        <item>@string/log_type_oxygen</item>
     </string-array>
     <array name="log_type_entryValues">
         <item>steps</item>
@@ -14,14 +14,14 @@
         <item>steps</item>
     </array>
     <string-array name="log_interval_entries">
-        <item>"1 minute (excessive battery drain)"</item>
-        <item>"3 minute (excessive battery drain)"</item>
-        <item>"5 minute"</item>
-        <item>"10 minute"</item>
-        <item>"15 minute (recommended)"</item>
-        <item>"20 minute"</item>
-        <item>"30 minute"</item>
-        <item>"60 minute"</item>
+        <item>@string/log_interval_1</item>
+        <item>@string/log_interval_3</item>
+        <item>@string/log_interval_5</item>
+        <item>@string/log_interval_10</item>
+        <item>@string/log_interval_15</item>
+        <item>@string/log_interval_20</item>
+        <item>@string/log_interval_30</item>
+        <item>@string/log_interval_60</item>
     </string-array>
     <string-array name="log_interval_entryValues">
         <item>1</item>
@@ -34,10 +34,10 @@
         <item>60</item>
     </string-array>
     <string-array name="step_type_entries">
-        <item>"smartCC pedometer"</item>
-        <item>"hsystemassist"</item>
-        <item>"sensor type 19"</item>
-        <item>"emulated in app"</item>
+        <item>@string/step_type_smartcc</item>
+        <item>@string/step_type_hsc</item>
+        <item>@string/step_type_19</item>
+        <item>@string/step_type_fake</item>
     </string-array>
     <string-array name="step_type_entryValues">
         <item>1</item>
@@ -46,10 +46,10 @@
         <item>4</item>
     </string-array>
     <string-array name="heart_type_entries">
-        <item>"sensor type 65599"</item>
-        <item>"sensor type 21 (new HSC)"</item>
-        <item>"sensor type 21 (other)"</item>
-        <item>"fake"</item>
+        <item>@string/heart_type_65599</item>
+        <item>@string/heart_type_hsc</item>
+        <item>@string/heart_type_21</item>
+        <item>@string/heart_type_fake</item>
     </string-array>
     <string-array name="heart_type_entryValues">
         <item>1</item>
@@ -58,9 +58,9 @@
         <item>4</item>
     </string-array>
     <string-array name="gender_entries">
-        <item>"other"</item>
-        <item>"male"</item>
-        <item>"female"</item>
+        <item>@string/gender_none</item>
+        <item>@string/gender_male</item>
+        <item>@string/gender_female</item>
     </string-array>
     <string-array name="gender_entryValues">
         <item>0</item>
@@ -68,16 +68,37 @@
         <item>2</item>
     </string-array>
     <string-array name="theme_entries">
-        <item>"Dark"</item>
-        <item>"Light"</item>
-        <item>"System"</item>
-        <item>"Battery"</item>
+        <item>@string/theme_dark</item>
+        <item>@string/theme_light</item>
+        <item>@string/theme_system</item>
+        <item>@string/theme_battery</item>
     </string-array>
     <string-array name="theme_entryValues">
         <item>0</item>
         <item>1</item>
         <item>2</item>
         <item>3</item>
+    </string-array>
+    <string-array name="widget_entries">
+        <item>@string/widget_show_steps</item>
+        <item>@string/widget_show_distance</item>
+        <item>@string/widget_show_energy</item>
+        <item>@string/widget_show_heart</item>
+        <item>@string/widget_show_oxygen</item>
+    </string-array>
+    <string-array name="widget_entryValues">
+        <item>steps</item>
+        <item>distance</item>
+        <item>energy</item>
+        <item>heart</item>
+        <item>oxygen</item>
+    </string-array>
+    <string-array name="widget_default">
+        <item>steps</item>
+        <item>distance</item>
+        <item>energy</item>
+        <item>heart</item>
+        <item>oxygen</item>
     </string-array>
 
 

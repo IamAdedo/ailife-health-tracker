@@ -373,27 +373,9 @@ public class HistoryFragment extends Fragment {
 
     private void calculatemisc(){
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        int height = Integer.parseInt(sp.getString("settingHeight", "180"));
-        int weight = Integer.parseInt(sp.getString("settingWeight", "65"));
-        int age = Integer.parseInt(sp.getString("settingAge", "25"));
-        int gender = Integer.parseInt(sp.getString("settingGender", "0"));
-        double stepLength;
-        switch (gender){
-            case 1:
-                stepLength = height * 0.415;
-                break;
-            case 2:
-                stepLength = height * 0.413;
-                break;
-            default:
-                stepLength = height * 0.414;
-                break;
-        }
 
-        double distance = stepLength * totalsteps / 100000;
-        double energyperkm = weight * 0.5;
-        double energy = distance * energyperkm;
-
+        double distance = BodyManager.getStepDistance(getContext(), totalsteps);
+        double energy = BodyManager.getStepCalories(getContext(), totalsteps);
 
         totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
         totaldistance.setText(getString(R.string.total_distance) + " " + String.format("%.3f", distance));

@@ -62,6 +62,7 @@ public class SystemProperties {
 
         }
     }
+
     public static void setWroot(String key, String def) {
         run("su -c \"" + "setprop " + key + " " + def + "\"");
     }

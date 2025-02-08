@@ -89,7 +89,7 @@ public class PedometerService extends Service {
         builder = new NotificationCompat.Builder(this, "2")
                 .setContentTitle(getApplicationContext().getString(R.string.pedometer_notification_title))
                 .setContentText(getApplicationContext().getString(R.string.pedometer_notification_description))
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {

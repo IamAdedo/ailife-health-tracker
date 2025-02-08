@@ -12,6 +12,7 @@
     <string name="category_debug">Debug</string>
     <string name="category_hardware">Hardware</string>
     <string name="category_ui">User interface</string>
+    <string name="category_widget">Widget</string>
     <string name="category_body">Body specifications</string>
     <string name="category_sleep">Sleep detection (BETA)</string>
     <string name="step_sensor_source">step sensor source</string>
@@ -30,6 +31,8 @@
     <string name="heartrate_high">Heart rate upper limit</string>
     <string name="heartrate_low">Heart rate lower limit</string>
     <string name="app_theme">App theme</string>
+    <string name="widget_show">Data to show in widget</string>
+    <string name="widget_text_size">Widget text size</string>
     <string name="height">Height</string>
     <string name="weight">Weight</string>
     <string name="age">Age</string>
@@ -68,9 +71,9 @@
 
     <!-- notification -->
     <string name="notification_waiting_data">logging your health data</string>
-    <string name="notification_step" translatable="false">step:</string>
-    <string name="notification_hr" translatable="false"> HR:</string>
-    <string name="notification_oxygen" translatable="false"> O2:</string>
+    <string name="notification_step">step:</string>
+    <string name="notification_hr"> HR:</string>
+    <string name="notification_oxygen"> O2:</string>
     <string name="notification_charging">device is charging</string>
     <string name="pedometer_notification_title">Better Health Tracker Pedometer is using battery</string>
     <string name="pedometer_notification_description">long press me to remove this notification</string>
@@ -119,7 +122,7 @@
     <string name="rem">REM</string>
     <string name="light_sleep">Light sleep</string>
     <string name="deep_sleep">Deep sleep</string>
-    <string name="sleep_data_unavailable">Unable to find sleep time today, please make sure you are wearing the watch when sleeping, and increase the measurement interval</string>
+    <string name="sleep_data_unavailable">Unable to find sleep time today, please make sure you are wearing the watch when sleeping, and decrease the measurement interval</string>
     <string name="sleep_wrong_mode">Only available in "date" mode</string>
 
 
@@ -131,6 +134,8 @@
     <!-- widget -->
     <string name="waiting_data">Waiting for data</string>
     <string name="widget_step">step:</string>
+    <string name="widget_distance">distance:</string>
+    <string name="widget_energy">energy:</string>
     <string name="widget_heart">heart:</string>
     <string name="widget_oxygen">oxygen:</string>
 
@@ -141,9 +146,9 @@
     <string name="auto_config_dialog_crash">Sorry, seems like the app crashed in previous launch, do you want to view the result now</string>
     <string name="auto_config_dialog_yes">sure</string>
     <string name="auto_config_dialog_no">no thanks</string>
-    <string name="auto_config_pass">&lt;font color=#00FF00&gt;PASS&lt;/font&gt;</string>
-    <string name="auto_config_fail">&lt;font color=#FF0000&gt;FAIL&lt;/font&gt;</string>
-    <string name="auto_config_main_title">&lt;font color=#FF00FF&gt;AILIFE BetterHealth Hardware Scanner&lt;/font&gt;</string>
+    <string name="auto_config_pass" translatable="false">&lt;font color=#00FF00&gt;PASS&lt;/font&gt;</string>
+    <string name="auto_config_fail" translatable="false">&lt;font color=#FF0000&gt;FAIL&lt;/font&gt;</string>
+    <string name="auto_config_main_title" translatable="false">&lt;font color=#FF00FF&gt;AILIFE BetterHealth Hardware Scanner&lt;/font&gt;</string>
     <string name="auto_config_device_model">Device model:</string>
     <string name="auto_config_build_number">Build number:</string>
     <string name="scan_step_sensor">Scanning step sensor...</string>
@@ -213,5 +218,44 @@
     <string name="menu_22h">22 Hour</string>
     <string name="menu_23h">23 Hour</string>
     <string name="menu_24h">24 Hour</string>
+
+    <!-- array -->
+    <string name="log_type_steps">Steps</string>
+    <string name="log_type_hr">Heart rate</string>
+    <string name="log_type_oxygen">Blood oxygen</string>
+
+    <string name="log_interval_1">1 minute (excessive battery drain)</string>
+    <string name="log_interval_3">3 minute (excessive battery drain)</string>
+    <string name="log_interval_5">5 minute</string>
+    <string name="log_interval_10">10 minute</string>
+    <string name="log_interval_15">"15 minute (recommended)"</string>
+    <string name="log_interval_20">20 minute</string>
+    <string name="log_interval_30">30 minute</string>
+    <string name="log_interval_60">60 minute</string>
+
+    <string name="step_type_smartcc">smartCC pedometer</string>
+    <string name="step_type_hsc">hsystemassist</string>
+    <string name="step_type_19">sensor type 19</string>
+    <string name="step_type_fake">emulated in app</string>
+
+    <string name="heart_type_65599">sensor type 65599</string>
+    <string name="heart_type_hsc">sensor type 21 (new HSC)</string>
+    <string name="heart_type_21">sensor type 21 (other)</string>
+    <string name="heart_type_fake">fake</string>
+
+    <string name="gender_none">other</string>
+    <string name="gender_male">male</string>
+    <string name="gender_female">female</string>
+
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="theme_battery">Battery</string>
+
+    <string name="widget_show_steps">Steps</string>
+    <string name="widget_show_distance">Distance</string>
+    <string name="widget_show_energy">Calories</string>
+    <string name="widget_show_heart">Heart rate</string>
+    <string name="widget_show_oxygen">Blood oxygen</string>
 
 </resources>

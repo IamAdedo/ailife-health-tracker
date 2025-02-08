@@ -29,6 +29,7 @@ import org.json.JSONObject;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
@@ -89,7 +90,7 @@ public class SensorService extends Service {
                     }else {
                         finished = false;
                         steps = oxygen = heartrate = 0;
-                        Set<String> modes = sp.getStringSet("settingLogType", new HashSet<>());
+                        Set<String> modes = sp.getStringSet("settingLogType", new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
                         //------------------step-----------------//
                         if (modes.contains("steps")) {
                             int currentsteps = HWlayer.steps();
@@ -172,7 +173,7 @@ public class SensorService extends Service {
             @Override
             public void onStop() {
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>());
+                Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
                 if (modes.contains("bloodoxygen")) {
                     measureHandler.postDelayed(measureRunnable, 500);
                 }else{
@@ -239,7 +240,7 @@ public class SensorService extends Service {
                 Log.d("heart", heartrate+"high");
                 NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), "5")
-                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+                        .setSmallIcon(R.drawable.ic_notification)
                         .setContentTitle(getString(R.string.heart_warning_title))
                         .setContentText(getString(R.string.heart_warning_high)+heartrate)
                         .setPriority(NotificationCompat.PRIORITY_MAX);
@@ -248,7 +249,7 @@ public class SensorService extends Service {
                 Log.d("heart", heartrate+"low");
                 NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                 NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), "5")
-                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+                        .setSmallIcon(R.drawable.ic_notification)
                         .setContentTitle(getString(R.string.heart_warning_title))
                         .setContentText(getString(R.string.heart_warning_low)+heartrate)
                         .setPriority(NotificationCompat.PRIORITY_MAX);
@@ -287,7 +288,7 @@ public class SensorService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
                 builder = new NotificationCompat.Builder(this, "1")
                 .setContentTitle(getApplicationContext().getString(R.string.notification_waiting_data))
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentIntent(pendingIntent)
                 .setOngoing(true);
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {

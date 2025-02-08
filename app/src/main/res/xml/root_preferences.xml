@@ -81,6 +81,21 @@
             android:defaultValue="0"
             app:useSimpleSummaryProvider="true"/>
     <PreferenceCategory
+        android:title="@string/category_widget"/>
+        <MultiSelectListPreference
+            android:key="settingWidget"
+            android:title="@string/widget_show"
+            android:entries="@array/widget_entries"
+            android:entryValues="@array/widget_entryValues"
+            android:defaultValue="@array/widget_default"
+            app:useSimpleSummaryProvider="true"/>
+        <SeekBarPreference
+            android:key="settingWidgetTextSize"
+            android:title="@string/widget_text_size"
+            android:max="40"
+            android:defaultValue="20"
+            app:useSimpleSummaryProvider="true"/>
+    <PreferenceCategory
         android:title="@string/category_body"/>
         <EditTextPreference
             android:key="settingHeight"
