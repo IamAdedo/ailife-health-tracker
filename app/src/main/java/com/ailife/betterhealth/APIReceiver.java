@@ -51,7 +51,6 @@ public class APIReceiver extends BroadcastReceiver {
             Intent broadcast;
             if(extras==null){
                 broadcast = new Intent(DATA_REPLY_ACTION);
-                broadcast.setPackage(PACKAGE_NAME);
                 broadcast.putExtra(ERROR, ERROR_WRONG_EXTRA);
             }else {
                 broadcast = getdata(context, extras);
