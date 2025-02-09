@@ -142,6 +142,18 @@
             android:title="@string/update_now"
             android:key="checkUpdateNow"/>
     <PreferenceCategory
+        android:title="@string/category_api"/>
+        <SwitchPreferenceCompat
+            android:key="settingSensorApi"
+            android:title="@string/sensor_api_en"
+            android:summary="@string/sensor_api_en_dec"
+            android:defaultValue="false"/>
+        <SwitchPreferenceCompat
+            android:key="settingSettingApi"
+            android:title="@string/setting_api_en"
+            android:summary="@string/setting_api_en_dec"
+            android:defaultValue="false"/>
+    <PreferenceCategory
         android:title="@string/category_about"/>
         <Preference
             android:title="@string/version"

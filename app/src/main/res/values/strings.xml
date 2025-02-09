@@ -15,6 +15,7 @@
     <string name="category_widget">Widget</string>
     <string name="category_body">Body specifications</string>
     <string name="category_sleep">Sleep detection (BETA)</string>
+    <string name="category_api">Third party API</string>
     <string name="step_sensor_source">step sensor source</string>
     <string name="heart_sensor_source">heart sensor source</string>
     <string name="open_sensor_auto_config">Hardware scanner</string>
@@ -41,6 +42,10 @@
     <string name="sleep_detection_en_dec">Try to do detect your sleep/awake time and categorize different sleep stages from the log data. Hint: use lower measurement interval like 3 minute will produce better result at the expense of battery life. This feature is still in beta, because this is an open source app no data can be used for training, the accuracy is not as good as RTOS systems, no medical advice is given in this mode.</string>
     <string name="day_start_time">Middle of the day</string>
     <string name="day_start_time_dec">please input a time (HH:mm) when you will be awake so the sleep detect algorithm can segment the data for processing</string>
+    <string name="sensor_api_en">GET_DATA_API</string>
+    <string name="sensor_api_en_dec">allow third party app to use the sensor and get history data</string>
+    <string name="setting_api_en">SETTING_API</string>
+    <string name="setting_api_en_dec">allow third party app to change the settings</string>
     <string name="auto_update">Check update automatically</string>
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>
@@ -173,7 +178,7 @@
     <string name="scan_sensor_1662">BD1662:</string>
     <string name="scan_sensor_generic">GENERIC:</string>
     <string name="scan_sensor_fake">FAKE:</string>
-    <string name="scan_sensor_generic2">GENERIC check 2:</string>
+    <string name="scan_sensor_generic2">GENERIC blood oxygen mode:</string>
     <string name="auto_config_found_unsupported">&lt;font color=#FF0000&gt;Hardware found in your device is currently unsupported by the app but can be supported, please send the log to app developer @ailife_betterhealth&lt;/font&gt;</string>
     <string name="auto_config_nothing_found">&lt;font color=#FF0000&gt;Unable to determine optimal setting for the app, your device may not be supported&lt;/font&gt;</string>
     <string name="auto_config_step_suggestion">&lt;font color=#00FF00&gt;Suggested step sensor:&lt;/font&gt;</string>

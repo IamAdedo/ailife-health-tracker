@@ -272,7 +272,6 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_generic));
         if(model.contains("NORMAL") || model.contains("3602")){
             output.append(getString(R.string.auto_config_pass));
-            heart.add(HWlayer.SENSOR21HSC);
         }else{
             output.append(getString(R.string.auto_config_fail));
         }
