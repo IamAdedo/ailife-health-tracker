@@ -11,6 +11,8 @@
         It needs to be 8dp or less than the value of appWidgetRadius
         -->
         <item name="appWidgetInnerRadius">8dp</item>
+        <item name="android:background">@color/colorBackground</item>
+        <item name="android:textColor">@color/colorText</item>
     </style>
 
     <style name="Theme.BetterHealthTracker.AppWidgetContainer" parent="Theme.BetterHealthTracker.AppWidgetContainerParent">

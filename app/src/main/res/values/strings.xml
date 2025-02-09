@@ -78,8 +78,8 @@
     <string name="pedometer_notification_title">Better Health Tracker Pedometer is using battery</string>
     <string name="pedometer_notification_description">long press me to remove this notification</string>
     <string name="autostart">autostart successful</string>
-    <string name="step_sensor_failed">Step sensor is not working correctly, please configure in settings</string>
-    <string name="heart_sensor_failed">Heart rate sensor is not working correctly, please configure in settings</string>
+    <string name="step_sensor_failed">Step sensor is malfunctioning, please check your settings</string>
+    <string name="heart_sensor_failed">Heart rate sensor is malfunctioning, please check your settings</string>
     <string name="sensor_not_support">action not supported by your sensor</string>
     <string name="heart_warning_title">Heart rate warning</string>
     <string name="heart_warning_high">your heart rate is too high:</string>
@@ -128,7 +128,7 @@
 
     <string name="error_dialog_title">Error</string>
     <string name="error_future_date_selected">Unfortunately, this app do not have the capability to predict the future yet, please select a valid date.</string>
-    <string name="app_widget_description">This is an app widget description</string>
+
 
 
     <!-- widget -->
@@ -138,7 +138,7 @@
     <string name="widget_energy">energy:</string>
     <string name="widget_heart">heart:</string>
     <string name="widget_oxygen">oxygen:</string>
-
+    <string name="app_widget_description">Health data</string>
 
     <!-- auto config -->
     <string name="auto_config_dialog_title">HI there!</string>
