@@ -51,6 +51,7 @@ public class SensorService extends Service {
     int heartrate;
     int oxygen;
     boolean finished=true;
+    static boolean isRunning = false;
     StringBuilder debugInfo;
     @Nullable
     @Override
@@ -63,6 +64,7 @@ public class SensorService extends Service {
         Log.d(TAG,"foreground service started");
         createNotificationChannel();
         startForeground(1, getNotification());
+        isRunning = true;
         measureHandler = new Handler();
         measureRunnable = new Runnable(){
             @Override
@@ -75,7 +77,7 @@ public class SensorService extends Service {
             @Override
             public void run() {
                 debugInfo = new StringBuilder();
-                if(finished) {
+                if(finished && !HWlayer.isBusy()) {
                     BatteryManager batteryManager = (BatteryManager) getApplicationContext().getSystemService(Context.BATTERY_SERVICE);
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                     if(sp.getBoolean("settingChargingDetection", false)&&
@@ -146,6 +148,7 @@ public class SensorService extends Service {
         HWlayer.stop();
         measureHandler.removeCallbacksAndMessages(null);
         Log.d(TAG,"foreground service stopped");
+        isRunning = false;
     }
 
     private void measureHeartRate(){
@@ -333,6 +336,7 @@ public class SensorService extends Service {
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
         notificationManager.notify(1, builder.build());
     }
+
     private void updateWidget(){
         Intent intent = new Intent(this, Widget.class);
         intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
@@ -340,5 +344,9 @@ public class SensorService extends Service {
                 .getAppWidgetIds(new ComponentName(getApplication(), Widget.class));
         intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
         sendBroadcast(intent);
+    }
+
+    public static boolean isRunning(){
+        return isRunning;
     }
 }

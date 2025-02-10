@@ -82,6 +82,8 @@
     <string name="notification_charging">device is charging</string>
     <string name="pedometer_notification_title">Better Health Tracker Pedometer is using battery</string>
     <string name="pedometer_notification_description">long press me to remove this notification</string>
+    <string name="api_notification_title">Another app is using sensor</string>
+    <string name="api_popup">An app got access to health data</string>
     <string name="autostart">autostart successful</string>
     <string name="step_sensor_failed">Step sensor is malfunctioning, please check your settings</string>
     <string name="heart_sensor_failed">Heart rate sensor is malfunctioning, please check your settings</string>

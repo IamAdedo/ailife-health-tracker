@@ -41,11 +41,13 @@ public class HWlayer {
     static SensorManager sensorManager = null;
     static Sensor stepcounter = null;
     static int steps;
+    static boolean busy = false;
 
     static int errorcount;
     static int val1;
     static int val2;
     static int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
+    static heartCallBack gCallBack;
 
     static Handler handler;
     static Handler handler2;
@@ -98,7 +100,9 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
+        busy = true;
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
+            gCallBack = callBack;
             fakeval=65;
             Random Random = new Random(steps());
             handler = new Handler();
@@ -120,6 +124,8 @@ public class HWlayer {
                         callBack.onStableVal(fakeval,0);
                         callBack.onStop();
                         handler.removeCallbacksAndMessages(null);
+                        gCallBack = null;
+                        busy = false;
                     }
                     errorcount++;
                 }
@@ -183,6 +189,7 @@ public class HWlayer {
             @Override
             public void onstop() {
                 callBack.onStop();
+                busy = false;
             }
         });
 
@@ -199,7 +206,9 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
+        busy = true;
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
+            gCallBack = callBack;
             fakeval=95;
             Random Random = new Random(steps());
             handler2 = new Handler();
@@ -221,6 +230,8 @@ public class HWlayer {
                         callBack.onStableVal(fakeval,0);
                         callBack.onStop();
                         handler2.removeCallbacksAndMessages(null);
+                        gCallBack = null;
+                        busy = false;
                     }
                     errorcount++;
                 }
@@ -284,6 +295,7 @@ public class HWlayer {
             @Override
             public void onstop() {
                 callBack.onStop();
+                busy = false;
             }
         });
 
@@ -299,7 +311,9 @@ public class HWlayer {
         for (int j = 0; j <= 10; j++) {
             buffer[j] = 0;
         }
+        busy = true;
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
+            gCallBack = callBack;
             handler = new Handler();
             runnable = new Runnable(){
                 @Override
@@ -312,6 +326,8 @@ public class HWlayer {
                         callBack.onStableVal(113,75);
                         callBack.onStop();
                         handler.removeCallbacksAndMessages(null);
+                        gCallBack = null;
+                        busy = false;
                     }
                     errorcount++;
                 }
@@ -364,6 +380,7 @@ public class HWlayer {
             @Override
             public void onstop() {
                 callBack.onStop();
+                busy = false;
             }
         });
 
@@ -374,10 +391,19 @@ public class HWlayer {
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             if(handler != null) {
                 handler.removeCallbacksAndMessages(null);
+                if(gCallBack != null){
+                    gCallBack.onStop();
+                    gCallBack = null;
+                }
             }
             return;
         }
         OpticalSensorManager.getInstance().stop();
+        busy = false;
+    }
+
+    public static boolean isBusy(){
+        return busy;
     }
 
     public static void checkAutoConfig(Context context){
