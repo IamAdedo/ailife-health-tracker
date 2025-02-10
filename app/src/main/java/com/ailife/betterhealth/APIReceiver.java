@@ -55,8 +55,8 @@ public class APIReceiver extends BroadcastReceiver {
             }else {
                 broadcast = getdata(context, extras);
             }
-            Toast.makeText(context, "An app got access to health data", Toast.LENGTH_SHORT).show();
             context.sendBroadcast(broadcast);
+            Toast.makeText(context, "An app got access to health data", Toast.LENGTH_SHORT).show();
 
         }
     }
@@ -65,7 +65,6 @@ public class APIReceiver extends BroadcastReceiver {
 
     private Intent getdata(Context context, Bundle extra){
         Intent intent = new Intent(DATA_REPLY_ACTION);
-        intent.setPackage(PACKAGE_NAME);
         intent.putExtra(ERROR, ERROR_NONE);
         intent.putExtra(DATA, extra.getString(DATA));
 

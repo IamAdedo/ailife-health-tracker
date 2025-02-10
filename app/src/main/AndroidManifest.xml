@@ -83,13 +83,18 @@
             </intent-filter>
         </receiver>
 
-        <receiver android:name=".APIReceiver"
+        <receiver
+            android:name=".APIReceiver"
             android:label="APIReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.ailife.betterhealth.GET_DATA_API" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="com.ailife.betterhealth.SETTING_API" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
 
