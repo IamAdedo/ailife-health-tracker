@@ -141,7 +141,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 getContext().stopService(new Intent(getContext(), PedometerService.class));
             }
         }
-        getContext().unregisterReceiver(receiver);
+        if(receiver != null) {
+            getContext().unregisterReceiver(receiver);
+            receiver = null;
+        }
     }
 
     @Override

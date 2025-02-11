@@ -199,7 +199,7 @@ public class OTAManager {
 
     }
     private void updateDialog(String changelog){
-        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.AppCompatAlert);
         Looper.prepare();
         builder.setTitle(context.getString(R.string.update_dialog_title))
                 .setMessage(changelog)
