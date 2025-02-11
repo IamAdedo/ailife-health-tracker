@@ -1,5 +1,7 @@
 package com.ailife.betterhealth;
 
+import static com.ailife.betterhealth.APIReceiver.ERROR_HARDWARE;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -22,31 +24,6 @@ public class APIService extends Service {
     NotificationCompat.Builder builder;
     static boolean isRunning = false;
 
-    private final String PACKAGE_NAME = "com.ailife.betterhealth";
-    private final String DATA_GET_ACTION = "com.ailife.betterhealth.GET_DATA_API";
-    private final String DATA = "DATA";
-    private final String DATA_STEP = "STEP";
-    private final String DATA_DISTANCE = "DISTANCE";
-    private final String DATA_CALORIE = "CALORIE";
-    private final String DATA_HR = "HR";
-    private final String DATA_OXYGEN = "OXYGEN";
-    private final String TYPE = "TYPE";
-    private final String TYPE_RAW = "RAW";
-    private final String TYPE_TODAY = "TODAY";
-    private final String TYPE_LAST = "LAST";
-    private final String TYPE_AUTO = "AUTO";
-    private final String TYPE_NOW = "NOW";
-    private final String TYPE_IMMEDIATELY = "IMMEDIATELY";
-    private final String DATA_REPLY_ACTION = "com.ailife.betterhealth.DATA_REPLY";
-    private final String ERROR = "ERROR";
-    private final String ERROR_NONE = "NONE";
-    private final String ERROR_PERMISSION_DENIED = "PERMISSION_DENIED";
-    private final String ERROR_WRONG_EXTRA = "WRONG_EXTRA";
-    private final String ERROR_HARDWARE = "HARDWARE";
-    private final String ERROR_BUSY = "BUSY";
-    private final String ERROR_NOT_WEARING = "FALL";
-    private final String RESULT = "RESULT";
-
     private static final String TAG = "APIService";
 
     @Nullable
@@ -61,15 +38,15 @@ public class APIService extends Service {
         Log.d(TAG,"API service started");
         createNotificationChannel();
         startForeground(3, getNotification());
-        Toast.makeText(getApplicationContext(), getString(R.string.api_popup), Toast.LENGTH_SHORT).show();
+        Toast.makeText(getApplicationContext(), getString(R.string.data_api_popup), Toast.LENGTH_SHORT).show();
         isRunning = true;
         if(HWlayer.isBusy()){
-            Intent i = new Intent(DATA_REPLY_ACTION);
-            i.putExtra(ERROR, ERROR_BUSY);
+            Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
+            i.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_BUSY);
             if (sp.getInt("apiMeasureType", 0) == 0) {
-                i.putExtra(DATA, DATA_HR);
+                i.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
             }else {
-                i.putExtra(DATA, DATA_OXYGEN);
+                i.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
             }
             sendBroadcast(i);
             stopSelf();
@@ -111,10 +88,10 @@ public class APIService extends Service {
 
             @Override
             public void onStableVal(int i, int j) {
-                Intent it = new Intent(DATA_REPLY_ACTION);
-                it.putExtra(DATA, DATA_HR);
-                it.putExtra(ERROR, ERROR_NONE);
-                it.putExtra(RESULT, i);
+                Intent it = new Intent(APIReceiver.DATA_REPLY_ACTION);
+                it.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
+                it.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_NONE);
+                it.putExtra(APIReceiver.RESULT, i);
                 sendBroadcast(it);
                 stopSelf();
             }
@@ -126,17 +103,17 @@ public class APIService extends Service {
 
             @Override
             public void onGiveUp() {
-                Intent i = new Intent(DATA_REPLY_ACTION);
-                i.putExtra(DATA, DATA_HR);
-                i.putExtra(ERROR, ERROR_NOT_WEARING);
+                Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
+                i.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
+                i.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_NOT_WEARING);
                 sendBroadcast(i);
                 stopSelf();
             }
         });
         if(!working){
-            Intent i = new Intent(DATA_REPLY_ACTION);
-            i.putExtra(DATA, DATA_HR);
-            i.putExtra(ERROR, ERROR_HARDWARE);
+            Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
+            i.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
+            i.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_HARDWARE);
             sendBroadcast(i);
             stopSelf();
         }
@@ -161,10 +138,10 @@ public class APIService extends Service {
 
             @Override
             public void onStableVal(int i, int j) {
-                Intent it = new Intent(DATA_REPLY_ACTION);
-                it.putExtra(DATA, DATA_OXYGEN);
-                it.putExtra(ERROR, ERROR_NONE);
-                it.putExtra(RESULT, i);
+                Intent it = new Intent(APIReceiver.DATA_REPLY_ACTION);
+                it.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
+                it.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_NONE);
+                it.putExtra(APIReceiver.RESULT, i);
                 sendBroadcast(it);
                 stopSelf();
             }
@@ -176,17 +153,17 @@ public class APIService extends Service {
 
             @Override
             public void onGiveUp() {
-                Intent i = new Intent(DATA_REPLY_ACTION);
-                i.putExtra(DATA, DATA_OXYGEN);
-                i.putExtra(ERROR, ERROR_NOT_WEARING);
+                Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
+                i.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
+                i.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_NOT_WEARING);
                 sendBroadcast(i);
                 stopSelf();
             }
         });
         if(!working){
-            Intent i = new Intent(DATA_REPLY_ACTION);
-            i.putExtra(DATA, DATA_OXYGEN);
-            i.putExtra(ERROR, ERROR_HARDWARE);
+            Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
+            i.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
+            i.putExtra(APIReceiver.ERROR, ERROR_HARDWARE);
             sendBroadcast(i);
             stopSelf();
         }

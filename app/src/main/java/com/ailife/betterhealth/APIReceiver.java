@@ -16,36 +16,55 @@ import org.json.JSONObject;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TimeZone;
 
 public class APIReceiver extends BroadcastReceiver {
 
-    private final String PACKAGE_NAME = "com.ailife.betterhealth";
-    private final String DATA_GET_ACTION = "com.ailife.betterhealth.GET_DATA_API";
-    private final String DATA = "DATA";
-    private final String DATA_STEP = "STEP";
-    private final String DATA_DISTANCE = "DISTANCE";
-    private final String DATA_CALORIE = "CALORIE";
-    private final String DATA_HR = "HR";
-    private final String DATA_OXYGEN = "OXYGEN";
-    private final String TYPE = "TYPE";
-    private final String TYPE_RAW = "RAW";
-    private final String TYPE_TODAY = "TODAY";
-    private final String TYPE_LAST = "LAST";
-    private final String TYPE_AUTO = "AUTO";
-    private final String TYPE_NOW = "NOW";
-    private final String TYPE_IMMEDIATELY = "IMMEDIATELY";
-    private final String DATA_REPLY_ACTION = "com.ailife.betterhealth.DATA_REPLY";
-    private final String ERROR = "ERROR";
-    private final String ERROR_NONE = "NONE";
-    private final String ERROR_PERMISSION_DENIED = "PERMISSION_DENIED";
-    private final String ERROR_WRONG_EXTRA = "WRONG_EXTRA";
-    private final String ERROR_HARDWARE = "HARDWARE";
-    private final String ERROR_BUSY = "BUSY";
-    private final String ERROR_NOT_WEARING = "FALL";
-    private final String RESULT = "RESULT";
-
+    public static final String PACKAGE_NAME = "com.ailife.betterhealth";
+    public static final String DATA_GET_ACTION = "com.ailife.betterhealth.GET_DATA_API";
+    public static final String DATA = "DATA";
+    public static final String DATA_STEP = "STEP";
+    public static final String DATA_DISTANCE = "DISTANCE";
+    public static final String DATA_CALORIE = "CALORIE";
+    public static final String DATA_HR = "HR";
+    public static final String DATA_OXYGEN = "OXYGEN";
+    public static final String TYPE = "TYPE";
+    public static final String TYPE_RAW = "RAW";
+    public static final String TYPE_TODAY = "TODAY";
+    public static final String TYPE_LAST = "LAST";
+    public static final String TYPE_AUTO = "AUTO";
+    public static final String TYPE_NOW = "NOW";
+    public static final String TYPE_IMMEDIATELY = "IMMEDIATELY";
+    public static final String DATA_REPLY_ACTION = "com.ailife.betterhealth.DATA_REPLY";
+    public static final String ERROR = "ERROR";
+    public static final String ERROR_NONE = "NONE";
+    public static final String ERROR_PERMISSION_DENIED = "PERMISSION_DENIED";
+    public static final String ERROR_WRONG_EXTRA = "WRONG_EXTRA";
+    public static final String ERROR_HARDWARE = "HARDWARE";
+    public static final String ERROR_BUSY = "BUSY";
+    public static final String ERROR_NOT_WEARING = "FALL";
+    public static final String RESULT = "RESULT";
+    public static final String SETTING_API_ACTION = "com.ailife.betterhealth.SETTING_API";
+    public static final String MODE = "MODE";
+    public static final String MODE_READ = "READ";
+    public static final String MODE_WRITE = "WRITE";
+    public static final String KEY = "KEY";
+    public static final String KEY_BACKGROUND_EN = "BACKGROUND";
+    public static final String KEY_TYPE = "TYPE";
+    public static final String KEY_INTERVAL = "INTERVAL";
+    public static final String KEY_HEIGHT = "HEIGHT";
+    public static final String KEY_WEIGHT = "WEIGHT";
+    public static final String KEY_AGE = "AGE";
+    public static final String KEY_GENDER = "GENDER";
+    public static final String VALUE = "VALUE";
+    public static final String VALUE_STEP = "STEP";
+    public static final String VALUE_HR = "HR";
+    public static final String VALUE_OXYGEN = "OXYGEN";
+    public static final String SETTING_REPLY_ACTION = "com.ailife.betterhealth.SETTING_REPLY";
 
 
 
@@ -64,8 +83,26 @@ public class APIReceiver extends BroadcastReceiver {
                 return;
             }
             context.sendBroadcast(broadcast);
-            Toast.makeText(context, context.getString(R.string.api_popup), Toast.LENGTH_SHORT).show();
+            if(Objects.equals(broadcast.getStringExtra(ERROR), ERROR_PERMISSION_DENIED)){
+                Toast.makeText(context, context.getString(R.string.data_api_popup_deny), Toast.LENGTH_SHORT).show();
+            }else {
+                Toast.makeText(context, context.getString(R.string.data_api_popup), Toast.LENGTH_SHORT).show();
+            }
 
+        }else if(Objects.equals(intent.getAction(), SETTING_API_ACTION)) {
+            Intent broadcast;
+            if(extras==null){
+                broadcast = new Intent(SETTING_REPLY_ACTION);
+                broadcast.putExtra(ERROR, ERROR_WRONG_EXTRA);
+            }else {
+                broadcast = handleSetting(context, extras);
+            }
+            context.sendBroadcast(broadcast);
+            if(Objects.equals(broadcast.getStringExtra(ERROR), ERROR_PERMISSION_DENIED)){
+                Toast.makeText(context, context.getString(R.string.setting_api_popup_deny), Toast.LENGTH_SHORT).show();
+            }else {
+                Toast.makeText(context, context.getString(R.string.setting_api_popup), Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
@@ -155,6 +192,114 @@ public class APIReceiver extends BroadcastReceiver {
         }
 
     }
+
+    private Intent handleSetting(Context context, Bundle extra){
+        Intent intent = new Intent(SETTING_REPLY_ACTION);
+        intent.putExtra(ERROR, ERROR_NONE);
+        intent.putExtra(KEY, extra.getString(KEY));
+        intent.putExtra(MODE, extra.getString(MODE));
+
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+
+
+
+        if(!sp.getBoolean("settingSettingApi", false)){
+            intent.putExtra(ERROR, ERROR_PERMISSION_DENIED);
+            return intent;
+        }
+        if(extra.getString(KEY)==null) {
+            intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+            return intent;
+        }
+        switch (Objects.requireNonNull(extra.getString(KEY))){
+            case KEY_BACKGROUND_EN:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    sp.edit().putBoolean("settingBackgroundEnabled", extra.getBoolean(VALUE)).apply();
+                }
+                intent.putExtra(VALUE, sp.getBoolean("settingBackgroundEnabled", false));
+                return intent;
+            case KEY_TYPE:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    HashSet<String> set = new HashSet<>();
+                    if(extra.getString(VALUE)==null){
+                        intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                        return intent;
+                    }
+                    if(extra.getString(VALUE).contains(VALUE_STEP)){
+                        set.add("steps");
+                    }
+                    if(extra.getString(VALUE).contains(VALUE_HR)){
+                        set.add("heartrate");
+                    }
+                    if(extra.getString(VALUE).contains(VALUE_OXYGEN)){
+                        set.add("bloodoxygen");
+                    }
+                    sp.edit().putStringSet("SettingLogType",set).apply();
+                }
+                StringBuilder str = new StringBuilder();
+                Set<String> set = sp.getStringSet("apiMeasureType", new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.log_type_default))));
+                if(set.contains("steps")){
+                    str.append(VALUE_STEP);
+                    str.append(",");
+                }
+                if(set.contains("heartrate")){
+                    str.append(VALUE_HR);
+                    str.append(",");
+                }
+                if(set.contains("bloodoxygen")){
+                    str.append(VALUE_OXYGEN);
+                    str.append(",");
+                }
+                intent.putExtra(VALUE, str.toString());
+                return intent;
+            case KEY_INTERVAL:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    if(extra.getInt(VALUE)==1 || extra.getInt(VALUE)==3 || extra.getInt(VALUE)==5 || extra.getInt(VALUE)==10 || extra.getInt(VALUE)==15 || extra.getInt(VALUE)==20 || extra.getInt(VALUE)==30 || extra.getInt(VALUE)==60) {
+                        sp.edit().putString("settingLogInterval", String.valueOf(extra.getInt(VALUE))).apply();
+                    }else{
+                        intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                        return intent;
+                    }
+                }
+                intent.putExtra(VALUE, sp.getString("settingLogInterval", "15"));
+                return intent;
+            case KEY_HEIGHT:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    sp.edit().putString("settingHeight", String.valueOf(extra.getInt(VALUE))).apply();
+                }
+                intent.putExtra(VALUE, sp.getString("settingHeight", "180"));
+                return intent;
+            case KEY_WEIGHT:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    sp.edit().putString("settingWeight", String.valueOf(extra.getInt(VALUE))).apply();
+                }
+                intent.putExtra(VALUE, sp.getString("settingWeight", "65"));
+                return intent;
+            case KEY_AGE:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    sp.edit().putString("settingAge", String.valueOf(extra.getInt(VALUE))).apply();
+                }
+                intent.putExtra(VALUE, sp.getString("settingAge", "25"));
+                return intent;
+            case KEY_GENDER:
+                if(Objects.equals(extra.getString(MODE), MODE_WRITE)){
+                    if(extra.getInt(VALUE)==0 || extra.getInt(VALUE)==1 || extra.getInt(VALUE)==2) {
+                        sp.edit().putString("settingGender", String.valueOf(extra.getInt(VALUE))).apply();
+                    }else{
+                        intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                        return intent;
+                    }
+                }
+                intent.putExtra(VALUE, sp.getString("settingGender", "1"));
+                return intent;
+
+            default:
+                intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                return intent;
+        }
+
+    }
+
 
     private int readTodayStep(Context context){
         int totalsteps = 0;

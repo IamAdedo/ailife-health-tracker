@@ -3,14 +3,17 @@ package com.ailife.betterhealth;
 import static androidx.core.app.ActivityCompat.recreate;
 
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.BaseAdapter;
@@ -24,8 +27,13 @@ import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 
 import java.util.List;
+import java.util.Objects;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
+
+
+    private BroadcastReceiver receiver;
+
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.root_preferences, rootKey);
@@ -58,6 +66,20 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 }
 
             });
+        }
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(APIReceiver.SETTING_REPLY_ACTION);
+
+        receiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                setPreferenceScreen(null);
+                addPreferencesFromResource(R.xml.root_preferences);
+
+            }
+        };
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getContext().registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         }
 
     }
@@ -119,6 +141,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 getContext().stopService(new Intent(getContext(), PedometerService.class));
             }
         }
+        getContext().unregisterReceiver(receiver);
     }
 
     @Override

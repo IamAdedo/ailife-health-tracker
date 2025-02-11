@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.ailife.betterhealth"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.ailife.betterhealth"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 33
-        versionName = "7.1"
+        targetSdk = 35
+        versionCode = 34
+        versionName = "7.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
