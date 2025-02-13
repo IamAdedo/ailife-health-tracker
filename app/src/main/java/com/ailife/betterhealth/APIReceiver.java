@@ -131,7 +131,7 @@ public class APIReceiver extends BroadcastReceiver {
         switch (Objects.requireNonNull(extra.getString(DATA))){
             case DATA_STEP:
                 if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
-                    intent.putExtra(RESULT, HWlayer.steps());
+                    intent.putExtra(RESULT, HWlayer.steps(context));
                     return intent;
                 }else if(Objects.equals(extra.getString(TYPE), TYPE_TODAY)){
                     intent.putExtra(RESULT, readTodayStep(context));
