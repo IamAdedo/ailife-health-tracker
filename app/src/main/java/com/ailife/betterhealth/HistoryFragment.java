@@ -256,10 +256,10 @@ public class HistoryFragment extends Fragment {
         oxygenchart.clear();
 
         if(historymode==0) {
-            btype.setText("Date");
+            btype.setText(getString(R.string.button_date));
             Calendar calender = Calendar.getInstance();
             if(datemodeyear==calender.get(Calendar.YEAR) && datemodemonth==calender.get(Calendar.MONTH) && datemodeday ==calender.get(Calendar.DAY_OF_MONTH)){
-                btime.setText("Today");
+                btime.setText(getString(R.string.button_today));
                 perfectStart = datemode;
                 perfectEnd = System.currentTimeMillis() / 1000L;
                 arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
@@ -271,8 +271,8 @@ public class HistoryFragment extends Fragment {
             }
 
         }else{
-            btype.setText("Pass");
-            btime.setText(timemode+" hour");
+            btype.setText(getString(R.string.button_pass));
+            btime.setText(timemode + getString(R.string.button_hour));
             perfectStart = (System.currentTimeMillis() / 1000L)-(3600L * timemode);
             perfectEnd = System.currentTimeMillis() / 1000L;
             arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);

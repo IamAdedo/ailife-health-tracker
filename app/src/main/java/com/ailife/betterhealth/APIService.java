@@ -65,7 +65,7 @@ public class APIService extends Service {
     @Override
     public void onDestroy(){
         super.onDestroy();
-        HWlayer.stop();
+        HWlayer.stop(this);
         isRunning = false;
     }
 

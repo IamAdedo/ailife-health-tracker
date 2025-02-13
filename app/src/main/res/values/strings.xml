@@ -115,6 +115,10 @@
 
     <!-- history page -->
     <string name="main_title">Data</string>
+    <string name="button_date">Date</string>
+    <string name="button_pass">Pass</string>
+    <string name="button_today">Today</string>
+    <string name="button_hour">Hour</string>
     <string name="heartrate_title">Heart rate</string>
     <string name="bloodoxygen_title">Blood oxygen</string>
     <string name="step_title">Steps</string>
@@ -156,9 +160,9 @@
     <string name="auto_config_dialog_crash">Sorry, seems like the app crashed in previous launch, do you want to view the result now</string>
     <string name="auto_config_dialog_yes">sure</string>
     <string name="auto_config_dialog_no">no thanks</string>
-    <string name="auto_config_pass" translatable="false">&lt;font color=#00FF00&gt;PASS&lt;/font&gt;</string>
-    <string name="auto_config_fail" translatable="false">&lt;font color=#FF0000&gt;FAIL&lt;/font&gt;</string>
-    <string name="auto_config_main_title" translatable="false">&lt;font color=#FF00FF&gt;AILIFE BetterHealth Hardware Scanner&lt;/font&gt;</string>
+    <string name="auto_config_pass">&lt;font color=#00FF00&gt;PASS&lt;/font&gt;</string>
+    <string name="auto_config_fail">&lt;font color=#FF0000&gt;FAIL&lt;/font&gt;</string>
+    <string name="auto_config_main_title">&lt;font color=#FF00FF&gt;AILIFE BetterHealth Hardware Scanner&lt;/font&gt;</string>
     <string name="auto_config_device_model">Device model:</string>
     <string name="auto_config_build_number">Build number:</string>
     <string name="scan_step_sensor">Scanning step sensor...</string>

@@ -169,14 +169,14 @@ public class SensorFragment extends Fragment {
             @Override
 
             public void onClick(View view) {
-                btpedometer.setText(HWlayer.steps()+" step");
+                btpedometer.setText(HWlayer.steps(getContext())+" step");
                 ;}
         });
         btstop.setOnClickListener(new View.OnClickListener() {
             @Override
 
             public void onClick(View view) {
-                HWlayer.stop();
+                HWlayer.stop(getContext());
                 ;}
         });
 

@@ -70,7 +70,10 @@ public class HWlayer {
     }
 
 
-    public static int steps() {
+    public static int steps(Context context) {
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
         switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
 
             case SMARTCC:   //smartcc pedometer
@@ -91,6 +94,9 @@ public class HWlayer {
     }
 
     public static boolean heartrate(Context context, heartCallBack callBack) {
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
         if(!checkHeart(context)){
             Log.e(TAG, "heartrate check failed");
             return false;
@@ -104,7 +110,7 @@ public class HWlayer {
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             gCallBack = callBack;
             fakeval=65;
-            Random Random = new Random(steps());
+            Random Random = new Random(System.currentTimeMillis());
             handler = new Handler();
             runnable = new Runnable(){
                 @Override
@@ -197,6 +203,9 @@ public class HWlayer {
     }
 
     public static boolean bloodoxygen(Context context, heartCallBack callBack) {
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
         if(!checkOxygen(context)){
             Log.e(TAG, "bloodoxygen check failed" );
             return false;
@@ -210,7 +219,7 @@ public class HWlayer {
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             gCallBack = callBack;
             fakeval=95;
-            Random Random = new Random(steps());
+            Random Random = new Random(System.currentTimeMillis());
             handler2 = new Handler();
             runnable2 = new Runnable(){
                 @Override
@@ -303,6 +312,9 @@ public class HWlayer {
     }
 
     public static boolean bloodpressure(Context context, heartCallBack callBack) {
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
         if(!checkPressure(context)){
             return false;
         }
@@ -387,7 +399,10 @@ public class HWlayer {
         return true;
     }
 
-    public static void stop() {
+    public static void stop(Context context) {
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             if(handler != null) {
                 handler.removeCallbacksAndMessages(null);

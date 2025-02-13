@@ -95,7 +95,7 @@ public class SensorService extends Service {
                         Set<String> modes = sp.getStringSet("settingLogType", new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
                         //------------------step-----------------//
                         if (modes.contains("steps")) {
-                            int currentsteps = HWlayer.steps();
+                            int currentsteps = HWlayer.steps(getApplicationContext());
                             if (previoussteps > 65535) {
                                 steps = 0;
                             } else {
@@ -143,9 +143,9 @@ public class SensorService extends Service {
     @Override
     public void onDestroy(){
         m_Handler.removeCallbacksAndMessages(null);
-        HWlayer.stop();
-        HWlayer.stop();
-        HWlayer.stop();
+        HWlayer.stop(this);
+        HWlayer.stop(this);
+        HWlayer.stop(this);
         measureHandler.removeCallbacksAndMessages(null);
         Log.d(TAG,"foreground service stopped");
         isRunning = false;

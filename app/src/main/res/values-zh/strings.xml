@@ -1,0 +1,273 @@
+<resources>
+
+    <!-- 通用 -->
+    <string name="app_name">健康追踪器</string>
+    <string name="clipboard">已复制到剪贴板</string>
+
+
+    <!-- 设置页面 -->
+    <string name="category_background">后台纪录</string>
+    <string name="category_ota">OTA更新</string>
+    <string name="category_about">关于</string>
+    <string name="category_debug">调试</string>
+    <string name="category_hardware">硬件</string>
+    <string name="category_ui">用户界面</string>
+    <string name="category_widget">小部件</string>
+    <string name="category_body">身体参数</string>
+    <string name="category_sleep">睡眠检测（测试版）</string>
+    <string name="category_api">第三方API</string>
+    <string name="step_sensor_source">步数传感器来源</string>
+    <string name="heart_sensor_source">心率传感器来源</string>
+    <string name="open_sensor_auto_config">硬件扫描器</string>
+    <string name="background_enable">启用后台纪录</string>
+    <string name="background_enable_dec">在后台记录健康数据，通知将显示最新数据</string>
+    <string name="log_type">记录数据类型</string>
+    <string name="log_interval">测量间隔</string>
+    <string name="detect_charging">充电时不测量</string>
+    <string name="detect_charging_dec">充电时可能产生随机数据，此选项可避免此问题</string>
+    <string name="auto_start">开机自启</string>
+    <string name="auto_start_dec">设备启动时自动运行后台测量和计步功能（非AOSP系统可能不兼容）</string>
+    <string name="heartrate_warning">异常心率提醒</string>
+    <string name="heartrate_warning_dec">心率异常时发送通知</string>
+    <string name="heartrate_high">心率上限</string>
+    <string name="heartrate_low">心率下限</string>
+    <string name="app_theme">应用主题</string>
+    <string name="widget_show">小部件显示数据类型</string>
+    <string name="widget_text_size">小部件文字大小</string>
+    <string name="height">身高</string>
+    <string name="weight">体重</string>
+    <string name="age">年龄</string>
+    <string name="gender">性别</string>
+    <string name="sleep_detection_en">启用睡眠检测</string>
+    <string name="sleep_detection_en_dec">尝试根据日志数据检测睡眠/清醒时间并分类睡眠阶段。提示：使用较短间隔（如3分钟）可提升准确性（耗电增加）。此功能为测试版，数据未用于训练，准确性低于RTOS系统，不提供医疗建议。</string>
+    <string name="day_start_time">日中时间</string>
+    <string name="day_start_time_dec">请输入您通常清醒的时间（HH:mm），供算法分割数据处理</string>
+    <string name="sensor_api_en">数据获取API</string>
+    <string name="sensor_api_en_dec">允许第三方应用使用传感器及历史数据</string>
+    <string name="setting_api_en">设置API</string>
+    <string name="setting_api_en_dec">允许第三方应用修改设置</string>
+    <string name="auto_update">自动检查更新</string>
+    <string name="update_now">立即检查更新</string>
+    <string name="version">版本号</string>
+    <string name="about_dev">关于开发者</string>
+    <string name="copy_sensor_info">复制传感器信息</string>
+    <string name="open_log_file">打开纪录档</string>
+    <string name="service_debug_notification">显示调试信息</string>
+    <string name="service_debug_notification_dec">在后台服务通知中显示调试信息</string>
+
+
+    <!-- 标签页 -->
+    <string name="settings">设置</string>
+    <string name="history">历史记录</string>
+    <string name="sensor">传感器</string>
+
+    <!-- OTA管理 -->
+    <string name="unknown_error">发生未知错误</string>
+    <string name="server_error">更新服务器异常，请稍后重试</string>
+    <string name="running_latest">当前已是最新版本</string>
+    <string name="update_dialog_title">发现新版本！</string>
+    <string name="update_dialog_yes">立即更新</string>
+    <string name="update_dialog_later">稍后提醒</string>
+    <string name="update_dialog_disable">不再提醒</string>
+    <string name="update_disable">已关闭自动更新检查</string>
+    <string name="download_title">下载中…</string>
+    <string name="download_description">正在下载OTA更新</string>
+
+    <!-- 通知 -->
+    <string name="notification_waiting_data">正在记录健康数据</string>
+    <string name="notification_step">步数：</string>
+    <string name="notification_hr">心率：</string>
+    <string name="notification_oxygen">血氧：</string>
+    <string name="notification_charging">设备正在充电</string>
+    <string name="pedometer_notification_title">健康追踪器计步功能正在使用电量</string>
+    <string name="pedometer_notification_description">长按可移除通知</string>
+    <string name="api_notification_title">其他应用正在使用传感器</string>
+    <string name="data_api_popup">应用已获取健康数据</string>
+    <string name="data_api_popup_deny">健康数据请求被拒绝</string>
+    <string name="setting_api_popup">应用已修改您的设置</string>
+    <string name="setting_api_popup_deny">设置修改请求被拒绝</string>
+    <string name="autostart">自启动成功</string>
+    <string name="step_sensor_failed">步数传感器异常，请检查设置</string>
+    <string name="heart_sensor_failed">心率传感器异常，请检查设置</string>
+    <string name="sensor_not_support">传感器不支持此操作</string>
+    <string name="heart_warning_title">心率警告</string>
+    <string name="heart_warning_high">您的心率过高：</string>
+    <string name="heart_warning_low">您的心率过低：</string>
+    <string name="debug_charging">充电状态：</string>
+    <string name="debug_raw_steps">原始步数：</string>
+    <string name="debug_prev_steps">先前步数：</string>
+    <string name="debug_steps">已走步数：</string>
+    <string name="debug_time">上次测量时间：</string>
+
+
+    <!-- 传感器页面 -->
+    <string name="button_step">计步</string>
+    <string name="button_hr">心率</string>
+    <string name="button_oxygen">血氧</string>
+    <string name="button_blood_pressure">血压</string>
+    <string name="button_stop">停止</string>
+    <string name="button_measuring">测量中…</string>
+    <string name="button_measuring_value">测量中：</string>
+    <string name="button_error">错误</string>
+    <string name="button_not_warm">请正确佩戴设备</string>
+
+
+    <!-- 历史记录页面 -->
+    <string name="main_title">数据</string>
+    <string name="button_date">日期</string>
+    <string name="button_pass">过去</string>
+    <string name="button_today">今天</string>
+    <string name="button_hour">小时</string>
+    <string name="heartrate_title">心率</string>
+    <string name="bloodoxygen_title">血氧</string>
+    <string name="step_title">步数</string>
+    <string name="sleep_title">睡眠</string>
+    <string name="total_step">总步数：</string>
+    <string name="total_energy">估算总消耗（千卡）：</string>
+    <string name="total_distance">估算总距离（千米）：</string>
+    <string name="average_heartrate">平均心率：</string>
+    <string name="average_bloodoxygen">平均血氧：</string>
+    <string name="data_entries">数据条目：</string>
+    <string name="valid_heart_rate">有效心率数：</string>
+    <string name="valid_blood_oxygen">有效血氧数：</string>
+    <string name="no_data">无可用数据</string>
+    <string name="awake">清醒</string>
+    <string name="rem">快速眼动</string>
+    <string name="light_sleep">浅睡</string>
+    <string name="deep_sleep">深睡</string>
+    <string name="sleep_data_unavailable">未检测到今日睡眠数据，请确保佩戴设备并缩短测量间隔</string>
+    <string name="sleep_wrong_mode">仅在“日期”模式下可用</string>
+
+
+    <string name="error_dialog_title">错误</string>
+    <string name="error_future_date_selected">抱歉，本应用暂不支持预测未来，请选择有效日期。</string>
+
+
+    <!-- widget -->
+    <string name="waiting_data">等待数据更新</string>
+    <string name="widget_step">步数：</string>
+    <string name="widget_distance">距离：</string>
+    <string name="widget_energy">卡路里：</string>
+    <string name="widget_heart">心率：</string>
+    <string name="widget_oxygen">血氧：</string>
+    <string name="app_widget_description">健康数据</string>
+
+
+    <!-- 自动配置 -->
+    <string name="auto_config_dialog_title">你好！</string>
+    <string name="auto_config_dialog_content">检测到您首次使用本应用，是否需要扫描设备硬件以提供设置建议？</string>
+    <string name="auto_config_dialog_crash">抱歉，应用上次启动时崩溃了，是否立即查看结果？</string>
+    <string name="auto_config_dialog_yes">确定</string>
+    <string name="auto_config_dialog_no">暂不需要</string>
+    <string name="auto_config_pass">&lt;font color=#00FF00&gt;通过&lt;/font&gt;</string>
+    <string name="auto_config_fail">&lt;font color=#FF0000&gt;失败&lt;/font&gt;</string>
+    <string name="auto_config_main_title">&lt;font color=#FF00FF&gt;AILIFE 健康硬件扫描器&lt;/font&gt;</string>
+    <string name="auto_config_device_model">设备型号：</string>
+    <string name="auto_config_build_number">系统版本：</string>
+    <string name="scan_step_sensor">扫描步数传感器…</string>
+    <string name="scan_smartcc_step_sensor">SmartCC 步数传感器（pedometerALG）：</string>
+    <string name="scan_hsc_step_sensor">HSC 系统步数传感器（hsystemassist）：</string>
+    <string name="scan_sensor_19">Android 计步器（sensortype 19）：</string>
+    <string name="scan_sensor_18">Android 步数检测（sensortype 18）：</string>
+    <string name="scan_sensor_1">Android 加速度计（sensortype 1）：</string>
+    <string name="scan_sensor_4">Android 陀螺仪（sensortype 4）：</string>
+    <string name="scan_heart_sensor">扫描心率传感器…</string>
+    <string name="scan_sensor_21">Android 心率传感器（sensortype 21）：</string>
+    <string name="scan_sensor_65599">ZT 心率传感器（sensortype 65599）：</string>
+    <string name="scan_sensor_65596">ZT 血氧传感器（sensortype 65596）：</string>
+    <string name="scan_sensor_65598">ZT 血压传感器（sensortype 65598）：</string>
+    <string name="scan_system_signature">扫描系统属性…</string>
+    <string name="scan_sensor_bd6122">BD6122：</string>
+    <string name="scan_sensor_gh3018">GH3018：</string>
+    <string name="scan_sensor_8009">HM8009：</string>
+    <string name="scan_sensor_3300">HRS3300：</string>
+    <string name="scan_sensor_bd1820">BD1820：</string>
+    <string name="scan_sensor_hx3602">HX3602：</string>
+    <string name="scan_sensor_1662">BD1662：</string>
+    <string name="scan_sensor_generic">通用传感器：</string>
+    <string name="scan_sensor_fake">假传感器：</string>
+    <string name="scan_sensor_generic2">通用血氧模式：</string>
+    <string name="auto_config_found_unsupported">&lt;font color=#FF0000&gt;检测到当前不支持的硬件，请联系开发者 @ailife_betterhealth 提交日志&lt;/font&gt;</string>
+    <string name="auto_config_nothing_found">&lt;font color=#FF0000&gt;无法确定最佳配置，您的设备可能不受支持&lt;/font&gt;</string>
+    <string name="auto_config_step_suggestion">&lt;font color=#00FF00&gt;推荐步数传感器：&lt;/font&gt;</string>
+    <string name="auto_config_heart_suggestion">&lt;font color=#00FF00&gt;推荐心率传感器：&lt;/font&gt;</string>
+    <string name="step_sensor_1">smartCC 计步</string>
+    <string name="step_sensor_2">hsystemassist</string>
+    <string name="step_sensor_3">传感器类型 19</string>
+    <string name="step_sensor_4">应用模拟</string>
+    <string name="heart_sensor_1">传感器类型 65599</string>
+    <string name="heart_sensor_2">传感器类型 21（新版 HSC）</string>
+    <string name="heart_sensor_3">传感器类型 21（其他）</string>
+    <string name="auto_config_reminder">请在设置页面根据上述结果配置传感器，并填写身体参数</string>
+    <string name="btn_auto_config">一键自动配置</string>
+    <string name="btn_copy_log">复制日志</string>
+
+    <!-- 菜单 -->
+    <string name="menu_pass">过去</string>
+    <string name="menu_date">日期</string>
+
+    <string name="menu_1h">1 小时</string>
+    <string name="menu_2h">2 小时</string>
+    <string name="menu_3h">3 小时</string>
+    <string name="menu_4h">4 小时</string>
+    <string name="menu_5h">5 小时</string>
+    <string name="menu_6h">6 小时</string>
+    <string name="menu_7h">7 小时</string>
+    <string name="menu_8h">8 小时</string>
+    <string name="menu_9h">9 小时</string>
+    <string name="menu_10h">10 小时</string>
+    <string name="menu_11h">11 小时</string>
+    <string name="menu_12h">12 小时</string>
+    <string name="menu_13h">13 小时</string>
+    <string name="menu_14h">14 小时</string>
+    <string name="menu_15h">15 小时</string>
+    <string name="menu_16h">16 小时</string>
+    <string name="menu_17h">17 小时</string>
+    <string name="menu_18h">18 小时</string>
+    <string name="menu_19h">19 小时</string>
+    <string name="menu_20h">20 小时</string>
+    <string name="menu_21h">21 小时</string>
+    <string name="menu_22h">22 小时</string>
+    <string name="menu_23h">23 小时</string>
+    <string name="menu_24h">24 小时</string>
+
+    <!-- 数组 -->
+    <string name="log_type_steps">步数</string>
+    <string name="log_type_hr">心率</string>
+    <string name="log_type_oxygen">血氧</string>
+
+    <string name="log_interval_1">1 分钟（极高耗电）</string>
+    <string name="log_interval_3">3 分钟（较高耗电）</string>
+    <string name="log_interval_5">5 分钟</string>
+    <string name="log_interval_10">10 分钟</string>
+    <string name="log_interval_15">15 分钟（推荐）</string>
+    <string name="log_interval_20">20 分钟</string>
+    <string name="log_interval_30">30 分钟</string>
+    <string name="log_interval_60">60 分钟</string>
+
+    <string name="step_type_smartcc">smartCC 计步</string>
+    <string name="step_type_hsc">hsystemassist</string>
+    <string name="step_type_19">传感器类型 19</string>
+    <string name="step_type_fake">应用内算法模拟</string>
+
+    <string name="heart_type_65599">传感器类型 65599</string>
+    <string name="heart_type_hsc">传感器类型 21（新版 HSC）</string>
+    <string name="heart_type_21">传感器类型 21（其他）</string>
+    <string name="heart_type_fake">随机数产生器</string>
+
+    <string name="gender_none">其他</string>
+    <string name="gender_male">男性</string>
+    <string name="gender_female">女性</string>
+
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_system">系统默认</string>
+    <string name="theme_battery">省电模式</string>
+
+    <string name="widget_show_steps">步数</string>
+    <string name="widget_show_distance">距离</string>
+    <string name="widget_show_energy">卡路里</string>
+    <string name="widget_show_heart">心率</string>
+    <string name="widget_show_oxygen">血氧</string>
+
+</resources>
