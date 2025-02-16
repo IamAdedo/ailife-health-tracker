@@ -93,6 +93,28 @@ public class HWlayer {
         }
     }
 
+    public static void resetSteps(Context context) {
+        if (sp == null) {
+            sp = PreferenceManager.getDefaultSharedPreferences(context);
+        }
+        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
+
+            case SMARTCC:   //smartcc pedometer
+                try {
+                    PEDOMETERALG.gsensorOpen();
+                    PEDOMETERALG.clearGsensorSteps();
+                    PEDOMETERALG.gsensorOpen();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                return;
+
+            case FAKESTEP:
+                PedometerService.resetStep();
+                return;
+        }
+    }
+
     public static boolean heartrate(Context context, heartCallBack callBack) {
         if (sp == null) {
             sp = PreferenceManager.getDefaultSharedPreferences(context);

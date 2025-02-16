@@ -55,7 +55,10 @@
     <string name="open_log_file">Open log file</string>
     <string name="service_debug_notification">Show debug information</string>
     <string name="service_debug_notification_dec">show useful debug information in the background service notification</string>
-
+    <string name="reset_sensor">Reset step counter</string>
+    <string name="reset_sensor_dec">Try to reset the step counter every day 12am, only work on some sensor</string>
+    <string name="slow_update_sensor">Slow update rate sensor</string>
+    <string name="slow_update_sensor_dec">use slower update rate for emulated in app step counter, enables other app to use the sensor together at the expense of accuracy, restart pedometer service to take effect</string>
 
     <!-- tabs -->
     <string name="settings">Settings</string>

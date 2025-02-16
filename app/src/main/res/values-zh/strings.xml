@@ -54,6 +54,10 @@
     <string name="open_log_file">打开纪录档</string>
     <string name="service_debug_notification">显示调试信息</string>
     <string name="service_debug_notification_dec">在后台服务通知中显示调试信息</string>
+    <string name="reset_sensor">复位步数传感器</string>
+    <string name="reset_sensor_dec">每日午夜12点自动复位步数传感器，仅适用部分传感器</string>
+    <string name="slow_update_sensor">降低传感器更新率</string>
+    <string name="slow_update_sensor_dec">在使用应用内模拟步数传感器时降低传感器刷新率，解决其他应用无法同时使用加速度计问题，可能减少步数精确度</string>
 
 
     <!-- 标签页 -->
@@ -198,6 +202,7 @@
     <string name="heart_sensor_1">传感器类型 65599</string>
     <string name="heart_sensor_2">传感器类型 21（新版 HSC）</string>
     <string name="heart_sensor_3">传感器类型 21（其他）</string>
+    <string name="heart_sensor_4">unused</string>
     <string name="auto_config_reminder">请在设置页面根据上述结果配置传感器，并填写身体参数</string>
     <string name="btn_auto_config">一键自动配置</string>
     <string name="btn_copy_log">复制日志</string>

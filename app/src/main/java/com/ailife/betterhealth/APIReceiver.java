@@ -369,7 +369,8 @@ public class APIReceiver extends BroadcastReceiver {
                     return i;
                 }else {
                     context.stopService(new Intent(context, SensorService.class));
-                    sp.edit().putInt("apiMeasureType",type);
+                    sp.edit().putInt("apiMeasureType",type).apply();
+                    sp.edit().putBoolean("apiResumeLogger",true).apply();
                     context.startService(new Intent(context, APIService.class));
                     return null;
                 }
@@ -378,7 +379,7 @@ public class APIReceiver extends BroadcastReceiver {
                 return i;
             }
         }else{
-            sp.edit().putInt("apiMeasureType",type);
+            sp.edit().putInt("apiMeasureType",type).apply();
             context.startService(new Intent(context, APIService.class));
             return null;
         }

@@ -64,6 +64,12 @@ public class PedometerService extends Service {
         return pedometer.getCurrentStep();
     }
 
+    public static void resetStep(){
+        if(pedometer != null) {
+            pedometer.setStep(0);
+        }
+    }
+
     public static boolean isRunning(){ return isRunning; }
 
 

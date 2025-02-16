@@ -2,7 +2,7 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory
-        android:title="@string/category_hardware"/>
+        android:title="@string/category_hardware">
         <ListPreference
             android:key="settingStepSensor"
             android:title="@string/step_sensor_source"
@@ -20,8 +20,10 @@
         <Preference
             android:title="@string/open_sensor_auto_config"
             android:key="openAutoConfig"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_background"/>
+        android:title="@string/category_background">
         <SwitchPreferenceCompat
             android:key="settingBackgroundEnabled"
             android:title="@string/background_enable"
@@ -70,9 +72,10 @@
             android:defaultValue="50"
             android:dependency="settingHeartRateWarning"
             app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
 
     <PreferenceCategory
-        android:title="@string/category_ui"/>
+        android:title="@string/category_ui">
         <ListPreference
             android:key="settingTheme"
             android:title="@string/app_theme"
@@ -80,8 +83,10 @@
             android:entryValues="@array/theme_entryValues"
             android:defaultValue="0"
             app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_widget"/>
+        android:title="@string/category_widget">
         <MultiSelectListPreference
             android:key="settingWidget"
             android:title="@string/widget_show"
@@ -95,8 +100,10 @@
             android:max="40"
             android:defaultValue="20"
             app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_body"/>
+        android:title="@string/category_body">
         <EditTextPreference
             android:key="settingHeight"
             android:title="@string/height"
@@ -119,8 +126,10 @@
             android:entryValues="@array/gender_entryValues"
             android:defaultValue="1"
             app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_sleep"/>
+        android:title="@string/category_sleep">
         <SwitchPreferenceCompat
             android:key="settingSleepDetect"
             android:title="@string/sleep_detection_en"
@@ -132,8 +141,10 @@
             android:defaultValue="15:00"
             android:summary="@string/day_start_time_dec"
             android:dependency="settingSleepDetect"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_ota"/>
+        android:title="@string/category_ota">
         <SwitchPreferenceCompat
             android:key="settingAutoUpdateEnabled"
             android:title="@string/auto_update"
@@ -141,8 +152,10 @@
         <Preference
             android:title="@string/update_now"
             android:key="checkUpdateNow"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_api"/>
+        android:title="@string/category_api">
         <SwitchPreferenceCompat
             android:key="settingSensorApi"
             android:title="@string/sensor_api_en"
@@ -153,8 +166,10 @@
             android:title="@string/setting_api_en"
             android:summary="@string/setting_api_en_dec"
             android:defaultValue="false"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_about"/>
+        android:title="@string/category_about">
         <Preference
             android:title="@string/version"
             android:key="version"/>
@@ -162,8 +177,10 @@
             android:title="@string/about_dev"
             android:key="aboutdev"
             android:summary="AI LIFE"/>
+    </PreferenceCategory>
+
     <PreferenceCategory
-        android:title="@string/category_debug"/>
+        android:title="@string/category_debug">
         <Preference
             android:title="@string/copy_sensor_info"
             android:key="copysensorlist"/>
@@ -175,6 +192,18 @@
             android:title="@string/service_debug_notification"
             android:summary="@string/service_debug_notification_dec"
             android:defaultValue="false"/>
+        <SwitchPreferenceCompat
+            android:key="settingResetSensor"
+            android:title="@string/reset_sensor"
+            android:summary="@string/reset_sensor_dec"
+            android:defaultValue="false"/>
+        <SwitchPreferenceCompat
+            android:key="settingSlowUpdateSensor"
+            android:title="@string/slow_update_sensor"
+            android:summary="@string/slow_update_sensor_dec"
+            android:defaultValue="false"/>
+    </PreferenceCategory>
+
 
 
 </PreferenceScreen>

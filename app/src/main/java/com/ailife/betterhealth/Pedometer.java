@@ -3,11 +3,14 @@ package com.ailife.betterhealth;
 //https://github.com/jiahongfei/TodayStepCounter
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.os.PowerManager;
+
+import androidx.preference.PreferenceManager;
 
 
 public class Pedometer implements SensorEventListener {
@@ -64,7 +67,7 @@ public class Pedometer implements SensorEventListener {
 
     public void init(Context context, PedometerCallBack callBack){
         this.callBack = callBack;
-
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         if (powerManager != null) {
             PowerManager.WakeLock newWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "betterHealth::pedometer");
@@ -76,7 +79,11 @@ public class Pedometer implements SensorEventListener {
         if (sensor == null) {
             return;
         }
-        mSensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_FASTEST);
+        if(sp.getBoolean("settingSlowUpdateSensor", false)){
+            mSensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME);
+        }else{
+            mSensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_FASTEST);
+        }
     }
 
     public void stop(){
@@ -259,6 +266,10 @@ public class Pedometer implements SensorEventListener {
 
     public int getCurrentStep() {
         return mCount;
+    }
+
+    public void setStep(int step){
+        this.mCount = step;
     }
 
 }

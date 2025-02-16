@@ -29,6 +29,9 @@ public class BootUpReceiver extends BroadcastReceiver {
                 }
                 Toast.makeText(context, context.getText(R.string.autostart), Toast.LENGTH_SHORT).show();
             }
+            if(sp.getBoolean("settingResetSensor", false)){
+                AlarmReceiver.scheduleDailyAlarm(context);
+            }
         }
     }
 }

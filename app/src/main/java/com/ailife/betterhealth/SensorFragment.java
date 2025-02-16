@@ -183,5 +183,11 @@ public class SensorFragment extends Fragment {
         return rootView;
     }
 
+    @Override
+    public void onPause() {
+        super.onPause();
+        HWlayer.stop(getContext());
+    }
+
 
 }

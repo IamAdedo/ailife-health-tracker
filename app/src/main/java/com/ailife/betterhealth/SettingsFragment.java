@@ -2,6 +2,8 @@ package com.ailife.betterhealth;
 
 import static androidx.core.app.ActivityCompat.recreate;
 
+import android.Manifest;
+import android.app.AlarmManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -15,19 +17,20 @@ import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.util.Log;
-import android.widget.BaseAdapter;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
-import androidx.preference.PreferenceScreen;
 
 import java.util.List;
-import java.util.Objects;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
 
@@ -62,6 +65,83 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
                     }
                     recreate(getActivity());
+                    return true;
+                }
+            });
+        }
+
+        final Preference reset = findPreference("settingResetSensor");
+        if(reset != null) {
+            reset.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final boolean value = (boolean) newVal;
+                    if(value){
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            AlarmManager alarmManager = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
+                            if (!alarmManager.canScheduleExactAlarms()) {
+                                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
+                                return false;
+                            }
+                        }
+                        AlarmReceiver.scheduleDailyAlarm(getContext());
+                        return true;
+                    }
+                    return true;
+                }
+            });
+        }
+
+        final Preference pedometer = findPreference("settingStepSensor");
+        if(pedometer != null) {
+            pedometer.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final String value = (String) newVal;
+                    if(value.equals(HWlayer.FAKESTEP)){
+                        return noBatteryOptimization();
+                    }
+                    return true;
+                }
+            });
+        }
+
+        final Preference logger = findPreference("settingBackgroundEnabled");
+        if(logger != null) {
+            logger.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final boolean value = (boolean) newVal;
+                    if(value){
+                        return noBatteryOptimization() && postNotification(getContext());
+                    }
+                    return true;
+                }
+            });
+        }
+        final Preference autostart = findPreference("settingStartOnBoot");
+        if(autostart != null) {
+            autostart.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final boolean value = (boolean) newVal;
+                    if(value){
+                        return noBatteryOptimization();
+                    }
+                    return true;
+                }
+
+            });
+        }
+        final Preference api = findPreference("settingSensorApi");
+        if(api != null) {
+            api.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final boolean value = (boolean) newVal;
+                    if(value){
+                        return noBatteryOptimization();
+                    }
                     return true;
                 }
 
@@ -151,5 +231,30 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getActivity().getTheme().applyStyle(R.style.AppTheme, true);
+    }
+
+    private boolean noBatteryOptimization(){
+        Intent intent = new Intent();
+        String packageName = getContext().getPackageName();
+        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            intent.setAction(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            intent.setData(Uri.parse("package:" + packageName));
+            startActivity(intent);
+            return false;
+        }else{
+            return true;
+        }
+    }
+
+    public boolean postNotification(Context context){
+        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU){
+            return true;
+        }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+            return false;
+        }
+        return true;
     }
 }

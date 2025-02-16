@@ -66,6 +66,11 @@ public class APIService extends Service {
     public void onDestroy(){
         super.onDestroy();
         HWlayer.stop(this);
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        if(sp.getBoolean("apiResumeLogger", false) && sp.getBoolean("settingBackgroundEnabled", false) && !SensorService.isRunning()){
+            sp.edit().putBoolean("apiResumeLogger",false).apply();
+            startService(new Intent(this, SensorService.class));
+        }
         isRunning = false;
     }
 
