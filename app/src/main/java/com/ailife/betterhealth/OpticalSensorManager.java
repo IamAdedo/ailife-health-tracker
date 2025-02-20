@@ -65,7 +65,7 @@ public class OpticalSensorManager {
 
             int worn = 0;
             if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_Compatibility){
-                worn = sensorEvent.values[0]>=254 ? 1 : 0;
+                worn = sensorEvent.values[0]>=254 ? 0 : 1;
             }else if(OpticalSensorManager.this.measureType == MeasureType.Measure_HeartRate_HSC_NORMAL){
                 /*
                 if (sensorEvent.values[7] == 1.0f || sensorEvent.values[7] == 3.0f) {

@@ -99,7 +99,18 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final String value = (String) newVal;
                     if(value.equals(HWlayer.FAKESTEP)){
-                        return noBatteryOptimization();
+                        if(noBatteryOptimization()) {
+                            if (!PedometerService.isRunning) {
+                                getContext().startService(new Intent(getContext(), PedometerService.class));
+                            }
+                            return true;
+                        }else{
+                            return false;
+                        }
+                    }else{
+                        if(PedometerService.isRunning) {
+                            getContext().stopService(new Intent(getContext(), PedometerService.class));
+                        }
                     }
                     return true;
                 }
@@ -210,17 +221,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onStop() {
         super.onStop();
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        if(sp.getString("settingStepSensor", HWlayer.HSYSTEMASSIST).equals(HWlayer.FAKESTEP)){
-            Log.d(getTag(), "onPreferenceTreeClick: trying to start service");
-            if(!PedometerService.isRunning) {
-                getContext().startService(new Intent(getContext(), PedometerService.class));
-            }
-        }else{
-            if(PedometerService.isRunning) {
-                getContext().stopService(new Intent(getContext(), PedometerService.class));
-            }
-        }
+
         if(receiver != null) {
             getContext().unregisterReceiver(receiver);
             receiver = null;

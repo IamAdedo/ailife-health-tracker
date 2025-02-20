@@ -24,6 +24,7 @@
                     android:layout_height="wrap_content"
                     android:background="@color/colorBackgroundButton"
                     android:text="@string/button_oxygen"
+                    android:textSize="20sp"
                     android:layout_marginStart="108dp"
                     android:layout_marginTop="18dp"
                     android:layout_centerHorizontal="true"
@@ -39,6 +40,7 @@
                     android:layout_centerHorizontal="true"
                     android:background="@color/colorBackgroundButton"
                     android:text="@string/button_hr"
+                    android:textSize="20sp"
                     android:textStyle="bold"/>
 
                 <Button
@@ -50,6 +52,7 @@
                     android:layout_marginTop="18dp"
                     android:background="@color/colorBackgroundButton"
                     android:text="@string/button_blood_pressure"
+                    android:textSize="20sp"
                     android:textStyle="bold"/>
                 <Button
                     android:id="@+id/pedometerbutton"
@@ -60,6 +63,7 @@
                     android:layout_marginTop="18dp"
                     android:background="@color/colorBackgroundButton"
                     android:text="@string/button_step"
+                    android:textSize="20sp"
                     android:textStyle="bold"/>
 
                 <Button
@@ -71,6 +75,7 @@
                     android:layout_marginTop="18dp"
                     android:background="@color/colorBackgroundButton"
                     android:text="@string/button_stop"
+                    android:textSize="20sp"
                     android:textStyle="bold"/>
 
 

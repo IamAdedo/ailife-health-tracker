@@ -22,14 +22,14 @@
     <string name="background_enable_dec">Registra tus datos de salud en segundo plano, una notificación será mostrada con los datos</string>
     <string name="log_type">Datos a registrar</string>
     <string name="log_interval">Intervalo de medición</string>
-    <string name="detect_charging">No medir mientras se carga</string>
+    <string name="detect_charging">No medir mientr as se carga</string>
     <string name="detect_charging_dec">Al cargar, a veces se pueden medir valores aleatorios, esta opción puede prevenir eso</string>
     <string name="auto_start">Iniciar al arrancar</string>
     <string name="auto_start_dec">Inicia el registro en segundo plano y el podómetro en la aplicación al arrancar el dispositivo, esto podria no funcionar si no estas usando dispositivos con AOSP</string>
     <string name="heartrate_warning">Advertencia de ritmo cardíaco anormal</string>
     <string name="heartrate_warning_dec">Envía una notificación cuando el ritmo cardíaco sea anormal</string>
-    <string name="heartrate_high">Ritmo cardíaco sobre el límite</string>
-    <string name="heartrate_low">Ritmo cardíaco bajo el limite</string>
+    <string name="heartrate_high">Ritmo cardíaco alto</string>
+    <string name="heartrate_low">Ritmo cardíaco bajo</string>
     <string name="app_theme">Tema de la aplicación</string>
     <string name="widget_show">Datos a mostrar en el widget</string>
     <string name="widget_text_size">Tamaño de texto del widget</string>
@@ -38,7 +38,7 @@
     <string name="age">Edad</string>
     <string name="gender">Género</string>
     <string name="sleep_detection_en">Habilitar detección de sueño</string>
-    <string name="sleep_detection_en_dec">Intenta detectar su tiempo de sueño/vigilia y categorice las diferentes etapas del sueño a partir de los datos del registro. Sugerencia: utilizar un intervalo de medición más bajo, como 3 minutos, producirá mejores resultados a expensas de la duración de la batería. Esta función aún está en versión beta, debido a que es una aplicación de código abierto, no se pueden usar datos para el entrenamiento, la precisión no es tan buena como la de los sistemas RTOS, no se brinda asesoramiento médico en este modo.</string>
+    <string name="sleep_detection_en_dec">Intenta detectar su tiempo de sueño/vigilia y categoriza las diferentes etapas del sueño a partir de los datos del registro. Sugerencia: utilizar un intervalo de medición más bajo, como 3 minutos, producirá mejores resultados pero drenará la batería. Esta función aún está en versión beta, debido a que es una aplicación de código abierto, no se pueden usar datos para el entrenamiento, la precisión no es tan buena como la de los sistemas RTOS, no se brinda asesoramiento médico en este modo.</string>
     <string name="day_start_time">Medio día</string>
     <string name="day_start_time_dec">Introduce una hora (HH:mm) de cuando deberías estar despierto para que el algoritmo de detección de sueño pueda segmentar los datos para procesar</string>
     <string name="sensor_api_en">API de obtención de datos</string>
@@ -48,7 +48,7 @@
     <string name="auto_update">Buscar actualizaciones automáticamente</string>
     <string name="update_now">Buscar actualizaciones ahora</string>
     <string name="version">Versión</string>
-    <string name="about_dev">Acerca del desarrollador</string>
+    <string name="about_dev">Acerca del dev</string>
     <string name="copy_sensor_info">Copiar información del sensor</string>
     <string name="open_log_file">Abrir archivo de registro</string>
     <string name="service_debug_notification">Mostrar información de depuración</string>
@@ -65,16 +65,16 @@
     <string name="running_latest">Estás utilizando la versión más reciente</string>
     <string name="update_dialog_title">¡Nueva versión disponible!</string>
     <string name="update_dialog_yes">Actualizar ahora</string>
-    <string name="update_dialog_later">Tal vez más tarde</string>
+    <string name="update_dialog_later">Más tarde</string>
     <string name="update_dialog_disable">No recordar</string>
-    <string name="update_disable">Búsqueda de actualizaciones automáticas deshabilitada</string>
+    <string name="update_disable">Búsqueda de actualizaciones deshabilitada</string>
     <string name="download_title">Descargando...</string>
-    <string name="download_description">Descargando actualización OTA</string>
+    <string name="download_description">Descargando OTA</string>
 
     <!-- notification -->
     <string name="notification_waiting_data">Registrando tus datos de salud</string>
     <string name="notification_step">Pasos:</string>
-    <string name="notification_hr">HR:</string>
+    <string name="notification_hr">PPM:</string>
     <string name="notification_oxygen">O2:</string>
     <string name="notification_charging">Dispositivo cargando</string>
     <string name="pedometer_notification_title">Better Health Tracker Pedometer está utilizando batería</string>
@@ -84,7 +84,7 @@
     <string name="data_api_popup_deny">Solicitud de acceso a datos de salud denegada</string>
     <string name="setting_api_popup">Una aplicación cambió tus configuraciones</string>
     <string name="setting_api_popup_deny">Solicitud de cambio de configuración denegada</string>
-    <string name="autostart">Inicio automático exitoso</string>
+    <string name="autostart">Inicio automático OK</string>
     <string name="step_sensor_failed">El sensor de pasos no funciona correctamente, por favor verifica tus configuraciones</string>
     <string name="heart_sensor_failed">El sensor de ritmo cardíaco no funciona correctamente, por favor verifica tus configuraciones</string>
     <string name="sensor_not_support">Acción no compatible con tu sensor</string>
@@ -99,8 +99,8 @@
 
       <!-- sensor page -->
     <string name="button_step">Podómetro</string>
-    <string name="button_hr">Frecuencia cardíaca</string>
-    <string name="button_oxygen">Oxígeno en sangre</string>
+    <string name="button_hr">PPM</string>
+    <string name="button_oxygen">O2 en sangre</string>
     <string name="button_blood_pressure">Presión arterial</string>
     <string name="button_stop">Detener</string>
     <string name="button_measuring">Midendo...</string>
@@ -111,7 +111,7 @@
     <!-- history page -->
     <string name="main_title">Datos</string>
     <string name="button_date">Fecha</string>
-    <string name="button_pass">Aprobado</string>
+    <string name="button_pass">Últimos</string>
     <string name="button_today">Hoy</string>
     <string name="button_hour">Hora</string>
     <string name="heartrate_title">Frecuencia cardíaca</string>
@@ -119,8 +119,8 @@
     <string name="step_title">Pasos</string>
     <string name="sleep_title">Sueño</string>
     <string name="total_step">Pasos totales:</string>
-    <string name="total_energy">Energía total aproximada utilizada (Kcal):</string>
-    <string name="total_distance">Distancia total aproximada (Km):</string>
+    <string name="total_energy">Energía total aprox utilizada (Kcal):</string>
+    <string name="total_distance">Distancia total aprox (Km):</string>
     <string name="average_heartrate">Frecuencia cardíaca promedio:</string>
     <string name="average_bloodoxygen">Oxígeno en sangre promedio:</string>
     <string name="data_entries">entradas de datos:</string>
@@ -138,7 +138,7 @@
     <string name="error_future_date_selected">Desafortunadamente, esta aplicación no tiene la capacidad de predecir el futuro aún, por favor selecciona una fecha válida.</string>
 
     <!-- widget -->
-    <string name="waiting_data">Esperando datos</string>
+    <string name="waiting_data">Espere...</string>
     <string name="widget_step">pasos:</string>
     <string name="widget_distance">distancia:</string>
     <string name="widget_energy">energía:</string>
@@ -148,9 +148,9 @@
 
     <!-- auto config -->
     <string name="auto_config_dialog_title">¡Hola!</string>
-    <string name="auto_config_dialog_content">Parece que estás utilizando esta aplicación por primera vez, ¿Quieres que escanee el hardware de tu dispositivo para sugerir configuraciones de la aplicación?</string>
-    <string name="auto_config_dialog_crash">Lo siento, parece que la aplicación se cerró inesperadamente en la ejecución anterior, ¿Quieres ver el resultado ahora?</string>
-    <string name="auto_config_dialog_yes">Seguro</string>
+    <string name="auto_config_dialog_content">Parece que estás utilizando esta aplicación por primera vez, ¿Quieres que escanee el hardware de tu dispositivo para sugerir configuraciones?</string>
+    <string name="auto_config_dialog_crash">Lo siento, la aplicación se cerró inesperadamente en la ejecución anterior, ¿Quieres ver el resultado?</string>
+    <string name="auto_config_dialog_yes">Sí</string>
     <string name="auto_config_dialog_no">No, gracias</string>
     <string name="auto_config_pass">&lt;font color=#00FF00&gt;APROBADO&lt;/font&gt;</string>
     <string name="auto_config_fail">&lt;font color=#FF0000&gt;FALLIDO&lt;/font&gt;</string>
@@ -197,7 +197,7 @@
     <string name="btn_copy_log">copiar registro</string>
 
     <!-- menu -->
-    <string name="menu_pass">APROBADO</string>
+    <string name="menu_pass">Últimas</string>
     <string name="menu_date">FECHA</string>
     <string name="menu_1h">1 Hora</string>
     <string name="menu_2h">2 Horas</string>
@@ -244,16 +244,16 @@
     <string name="heart_type_65599">tipo de sensor 65599</string>
     <string name="heart_type_hsc">tipo de sensor 21 (nuevo HSC)</string>
     <string name="heart_type_21">tipo de sensor 21 (otro)</string>
-    <string name="heart_type_fake">falso</string>
+    <string name="heart_type_fake">Falso</string>
 
-    <string name="gender_none">otro</string>
-    <string name="gender_male">masculino</string>
-    <string name="gender_female">femenino</string>
+    <string name="gender_none">Otro</string>
+    <string name="gender_male">Masculino</string>
+    <string name="gender_female">Femenino</string>
 
     <string name="theme_dark">Oscuro</string>
     <string name="theme_light">Claro</string>
     <string name="theme_system">Sistema</string>
-    <string name="theme_battery">Batería</string>
+    <string name="theme_battery">Clásico</string>
 
     <string name="widget_show_steps">Pasos</string>
     <string name="widget_show_distance">Distancia</string>
