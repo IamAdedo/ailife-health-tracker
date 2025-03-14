@@ -2,6 +2,14 @@
 
 Better health Tracker allows you to use the health sensor on any of your android smart wearable device, featuring auto detect to suit your particular device, not only being a fully fleged health tracking app that can log your stats in background, also support third party app to use the API to get data and history, without worrying on how to access the sensor on specific device.
 
+<p align="center">
+<img src="https://gitlab.com/ailife8881/better-health-tracker/-/raw/master/image/photo_2025-02-21_08-58-02.jpg" width="190" />
+<img src="https://gitlab.com/ailife8881/better-health-tracker/-/raw/master/image/photo_2025-02-21_08-58-03.jpg" width="190" />
+<img src="https://gitlab.com/ailife8881/better-health-tracker/-/raw/master/image/photo_2025-02-21_08-58-03__2_.jpg" width="190" />
+<img src="https://gitlab.com/ailife8881/better-health-tracker/-/raw/master/image/photo_2025-02-21_08-58-03__3_.jpg" width="190" />
+<img src="https://gitlab.com/ailife8881/better-health-tracker/-/raw/master/image/photo_2025-02-21_08-58-03__4_.jpg" width="190" />
+</p>
+
 ## Features
 
 * Step sensor support android step counter, emulate with accelrometer, support all chinese smartwatch released in 1 year
