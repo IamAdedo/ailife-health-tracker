@@ -17,11 +17,11 @@ Better health Tracker allows you to use the health sensor on any of your android
 * Support getting the last data in log, support getting the data from sensor directly
 * Json log file available for read by external apps
 * Support changing the setting of the app programatically (require user allow permission)
-* Full detail please refer to the [documentation]()
+* Full detail please refer to the [documentation](https://gitlab.com/ailife8881/better-health-tracker/-/wikis/home)
 
 ## Feedback
 
-* If your device does not work with the app, please start a new [issue]()
+* If your device does not work with the app, please start a new [issue](https://gitlab.com/ailife8881/better-health-tracker/-/issues/new)
 
 
 
