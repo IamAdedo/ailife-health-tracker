@@ -75,6 +75,18 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/category_health_connect">
+        <SwitchPreferenceCompat
+            android:key="settingHealthConnect"
+            android:title="@string/health_connect"
+            android:defaultValue="false"
+            android:summary="@string/health_connect_dec"/>
+        <Preference
+            android:title="@string/health_connect_settings"
+            android:key="healthConnectSetting"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/category_ui">
         <ListPreference
             android:key="settingTheme"

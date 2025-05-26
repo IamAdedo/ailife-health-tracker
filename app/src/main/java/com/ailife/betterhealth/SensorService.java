@@ -83,6 +83,7 @@ public class SensorService extends Service {
                     if(sp.getBoolean("settingChargingDetection", false)&&
                             batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_DISCHARGING&&
                             batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_UNKNOWN) {
+
                         builder.setContentTitle(getText(R.string.notification_charging));
                         if(sp.getBoolean("settingDebugService", false)){
                             builder.setContentText(getString(R.string.debug_charging)+batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS));

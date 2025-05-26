@@ -29,6 +29,7 @@ import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
+import androidx.preference.SwitchPreferenceCompat;
 
 import java.util.List;
 
@@ -158,6 +159,33 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
             });
         }
+        final Preference healthConnect = findPreference("settingHealthConnect");
+        if(healthConnect != null) {
+            healthConnect.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final boolean value = (boolean) newVal;
+                    if(value){
+                        HealthConnectManager healthConnectManager = new HealthConnectManager();
+                        healthConnectManager.getPermission(getActivity(), new HealthPermissionCallback() {
+                            @Override
+                            public void onGranted() {
+                                getActivity().runOnUiThread(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        SwitchPreferenceCompat spc = (SwitchPreferenceCompat) findPreference("settingHealthConnect");
+                                        spc.setChecked(true);
+                                    }
+                                });
+                            }
+                        });
+                        return false;
+                    }
+                    return true;
+                }
+
+            });
+        }
         IntentFilter filter = new IntentFilter();
         filter.addAction(APIReceiver.SETTING_REPLY_ACTION);
 
@@ -210,6 +238,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 Intent intent = new Intent(getContext(), AutoConfigActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
+
+                return true;
+            case "healthConnectSetting":
+                HealthConnectManager.openSetting(getContext());
 
                 return true;
             default:

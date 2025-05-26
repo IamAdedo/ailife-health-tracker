@@ -5,8 +5,15 @@
     <string name="clipboard">copied to clipboard</string>
 
 
+    <!-- health connect -->
+    <string name="permission_rationale">Why are you here? just grant the permission.</string>
+    <string name="error_android_version_low">Health connect is not supported below android 9</string>
+    <string name="error_update_required">Health connect version is too old, please check for update</string>
+
+
     <!-- preferences page -->
     <string name="category_background">Background Logging</string>
+    <string name="category_health_connect">Health Connect</string>
     <string name="category_ota">OTA update</string>
     <string name="category_about">About</string>
     <string name="category_debug">Debug</string>
@@ -59,6 +66,9 @@
     <string name="reset_sensor_dec">Try to reset the step counter every day 12am, only work on some sensor</string>
     <string name="slow_update_sensor">Slow update rate sensor</string>
     <string name="slow_update_sensor_dec">use slower update rate for emulated in app step counter, enables other app to use the sensor together at the expense of accuracy, restart pedometer service to take effect</string>
+    <string name="health_connect">Enable health connect sync</string>
+    <string name="health_connect_dec">Whenever a log entry is written, it will be written to health connect API too, allow third party app to access</string>
+    <string name="health_connect_settings">Open health connect settings</string>
 
     <!-- tabs -->
     <string name="settings">Settings</string>
