@@ -55,6 +55,9 @@ public class SleepProcessor {
     }
 
     public boolean findSleepTime() throws JSONException {
+        if(fullData.isEmpty()){
+            return false;
+        }
         long maxstart=0;
         long maxstop=0;
         long start=0;

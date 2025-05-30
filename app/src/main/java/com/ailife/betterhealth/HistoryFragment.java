@@ -562,8 +562,9 @@ public class HistoryFragment extends Fragment {
             try {
                 if (!sleepProcessor.findSleepTime()) {
                     dataAvailable = false;
+                }else {
+                    sleepProcessor.doClassification();
                 }
-                sleepProcessor.doClassification();
             } catch (JSONException e) {
                 e.printStackTrace();
                 dataAvailable = false;

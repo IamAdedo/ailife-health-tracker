@@ -8,8 +8,12 @@
     <!-- health connect -->
     <string name="permission_rationale">Why are you here? just grant the permission.</string>
     <string name="error_android_version_low">Health connect is not supported below android 9</string>
-    <string name="error_update_required">Health connect version is too old, please check for update</string>
-
+    <string name="error_update_required">Health connect is not installed or outdated, please install it first</string>
+    <string name="health_connect_dialog_a14">Unable to determent permission</string>
+    <string name="health_connect_dialog_a14_dec">Application is unable to get a response weather you granted the permission or not, please make 100% sure you have granted the permission and press "Already granted", if not please press "Grant now"</string>
+    <string name="health_connect_dialog_grant">Grant now</string>
+    <string name="health_connect_dialog_already">Already granted</string>
+    <string name="health_connect_dialog_cancel">Cancel</string>
 
     <!-- preferences page -->
     <string name="category_background">Background Logging</string>

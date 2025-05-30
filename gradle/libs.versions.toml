@@ -1,5 +1,5 @@
 [versions]
-agp = "8.8.2"
+agp = "8.10.0"
 connectClient = "1.1.0-rc01"
 kotlin = "1.9.0"
 coreKtx = "1.10.1"
@@ -21,7 +21,7 @@ activity = "1.9.3"
 constraintlayout = "2.2.0"
 
 [libraries]
-androidx-connect-client = { module = "androidx.health.connect:connect-client", version = "1.1.0-beta01" }
+androidx-connect-client = { module = "androidx.health.connect:connect-client", version = "1.1.0-rc01" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-preference-v121 = { module = "androidx.preference:preference", version.ref = "preferenceVersion" }
 androidx-work-runtime = { module = "androidx.work:work-runtime", version.ref = "workRuntime" }

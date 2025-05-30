@@ -4,9 +4,19 @@
     <string name="app_name">健康追踪器</string>
     <string name="clipboard">已复制到剪贴板</string>
 
+    <!-- health connect -->
+    <string name="permission_rationale">为什么还在这里？直接授予权限就好了。</string>
+    <string name="error_android_version_low">Android 9 以下系统不支持 Health Connect</string>
+    <string name="error_update_required">Health Connect 未安装或版本过旧，请先安装</string>
+    <string name="health_connect_dialog_a14">无法确定权限状态</string>
+    <string name="health_connect_dialog_a14_dec">应用无法获取您是否已授予权限的反馈。请务必确认您已授予权限，然后点击“已授予”；若未授予，请点击“立即授权”。</string>
+    <string name="health_connect_dialog_grant">立即授权</string>
+    <string name="health_connect_dialog_already">已授予</string>
+    <string name="health_connect_dialog_cancel">取消</string>
 
     <!-- 设置页面 -->
     <string name="category_background">后台纪录</string>
+    <string name="category_health_connect">Health Connect</string>
     <string name="category_ota">OTA更新</string>
     <string name="category_about">关于</string>
     <string name="category_debug">调试</string>
@@ -58,7 +68,9 @@
     <string name="reset_sensor_dec">每日午夜12点自动复位步数传感器，仅适用部分传感器</string>
     <string name="slow_update_sensor">降低传感器更新率</string>
     <string name="slow_update_sensor_dec">在使用应用内模拟步数传感器时降低传感器刷新率，解决其他应用无法同时使用加速度计问题，可能减少步数精确度</string>
-
+    <string name="health_connect">启用 Health Connect 同步</string>
+    <string name="health_connect_dec">每当写入日志条目时，也会写入 Health Connect API，允许第三方应用访问</string>
+    <string name="health_connect_settings">打开 Health Connect 设置</string>
 
     <!-- 标签页 -->
     <string name="settings">设置</string>

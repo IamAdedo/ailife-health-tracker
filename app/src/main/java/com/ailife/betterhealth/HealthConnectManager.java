@@ -2,12 +2,18 @@ package com.ailife.betterhealth;
 
 import static androidx.activity.result.ActivityResultCallerKt.registerForActivityResult;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -16,8 +22,11 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.health.connect.client.HealthConnectClient;
 
+import java.lang.reflect.Array;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -54,6 +63,8 @@ import androidx.preference.PreferenceManager;
 public class HealthConnectManager {
 
     private ComponentActivity activity;
+    Handler handler;
+    Runnable runnable;
 
     public static void insertSteps(Context context, int steps) {
         HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(context);
@@ -155,7 +166,7 @@ public class HealthConnectManager {
 
 
     public static void openSetting(Context context){
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.P || HealthConnectClient.getSdkStatus(context) == HealthConnectClient.SDK_UNAVAILABLE) {
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.P && HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_UNAVAILABLE) {
             Intent intent = HealthConnectClient.getHealthConnectManageDataIntent(context);
             context.startActivity(intent);
         }else{
@@ -165,6 +176,8 @@ public class HealthConnectManager {
     }
 
     public void requestPermission(Context context){
+        context.startActivity(new Intent(context, HealthPermissionRequestActivity.class));
+        /*
         //requestPermission.launch(permissions);
         ActivityResultContract<Set<String>, Set<String>> contract =
                 PermissionController.createRequestPermissionResultContract();
@@ -176,18 +189,17 @@ public class HealthConnectManager {
         );
         Log.d("HealthConnect", "Requesting permissions " + intent.toString());
         activity.startActivityForResult(intent,0);
+
+         */
     }
 
     public void getPermission(ComponentActivity activity, HealthPermissionCallback callback){
         this.activity = activity;
         if(checkHealthConnectStatus(activity)){
             HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(activity);
-            checkHealthConnectPermission(activity, healthConnectClient, callback);
+            checkHealthConnectPermission(activity, callback);
         }
     }
-
-    public void write(){}
-
 
     public boolean checkHealthConnectStatus(Context context) {
 
@@ -205,13 +217,48 @@ public class HealthConnectManager {
         return false;
     }
 
-    public void checkHealthConnectPermission(Context context, HealthConnectClient healthConnectClient, HealthPermissionCallback callback){
+    public void checkHealthConnectPermission(Context context, HealthPermissionCallback callback){
         Log.d("HealthConnect", "Checking permissions");
+        if(handler==null){
+            handler = new Handler();
+        }
+        if(runnable!=null){
+            handler.removeCallbacks(runnable);
+        }
+        runnable = new Runnable() {
+            @Override
+            public void run() {
+                AlertDialog.Builder builder = new AlertDialog.Builder(context, R.style.AppCompatAlert);
+                builder.setTitle(R.string.health_connect_dialog_a14)
+                        .setMessage(R.string.health_connect_dialog_a14_dec)
+                        .setCancelable(true)
+                        .setPositiveButton(R.string.health_connect_dialog_grant, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                requestPermission(context);
+                            }
+                        }).setNegativeButton(R.string.health_connect_dialog_already, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                callback.onGranted();
+                            }
+                        }).setNeutralButton(R.string.health_connect_dialog_cancel, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+
+                            }
+                        }).show();
+            }
+        };
+        handler.postDelayed(runnable, 1000);
+
+        HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(context);
         healthConnectClient.getPermissionController().getGrantedPermissions(
                 new Continuation<Set<String>>() {
                     @Override
                     public CoroutineContext getContext() {
-                        return EmptyCoroutineContext.INSTANCE;
+                        return Dispatchers.getMain();
+                        //return EmptyCoroutineContext.INSTANCE;
                     }
 
                     @Override
@@ -221,6 +268,9 @@ public class HealthConnectManager {
                         } else {
                             Set<String> granted = (Set<String>) result;
                             Log.d("HealthConnect", "Permissions granted: " + granted);
+                            if(runnable!=null){
+                                handler.removeCallbacks(runnable);
+                            }
                             if(granted.containsAll(permissions())){
                                 callback.onGranted();
                             }else {
@@ -230,10 +280,9 @@ public class HealthConnectManager {
                     }
                 }
         );
-
     }
 
-    public Set<String> permissions (){
+    public static Set<String> permissions (){
         Set<String> permissions = new HashSet<>();
         permissions.add(HealthPermission.getWritePermission(getKotlinClass(StepsRecord.class)));
         permissions.add(HealthPermission.getWritePermission(getKotlinClass(HeartRateRecord.class)));
