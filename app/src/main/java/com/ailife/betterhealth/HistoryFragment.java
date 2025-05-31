@@ -377,17 +377,15 @@ public class HistoryFragment extends Fragment {
         double distance = BodyManager.getStepDistance(getContext(), totalsteps);
         double energy = BodyManager.getStepCalories(getContext(), totalsteps);
 
-        totalstep.setText(getString(R.string.total_step) + " " + totalsteps);
-        totaldistance.setText(getString(R.string.total_distance) + " " + String.format("%.3f", distance));
-        totalenergy.setText(getString(R.string.total_energy) + " " + String.format("%.2f", energy));
+        totalstep.setText(getString(R.string.total) + " " + totalsteps + getString(R.string.total_step) + ", " + String.format("%.3f", distance) + getString(R.string.total_distance) + ", " + String.format("%.2f", energy) + getString(R.string.total_energy));
         summary.setText(getString(R.string.data_entries) + " " + arraylist.size() + ", " + getString(R.string.valid_heart_rate) + " " + validhr + ", " + getString(R.string.valid_blood_oxygen) + " " + validoxygen);
         if(validhr>0) {
             hreccumulator = hreccumulator / validhr;
-            heartrateavg.setText(getString(R.string.average_heartrate) + " " + hreccumulator);
+            heartrateavg.setText(getString(R.string.average) + " " + hreccumulator);
         }
         if(validoxygen>0) {
             oxygencumulator = oxygencumulator / validoxygen;
-            oxygenavg.setText(getString(R.string.average_bloodoxygen) + " " + oxygencumulator);
+            oxygenavg.setText(getString(R.string.average) + " " + oxygencumulator);
         }
 
     }

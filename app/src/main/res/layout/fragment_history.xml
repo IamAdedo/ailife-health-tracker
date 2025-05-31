@@ -40,102 +40,114 @@
         android:layout_height="match_parent"
         android:layout_below="@+id/titleLayout"
         android:id="@+id/scrollView">
-        <RelativeLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/total_step"
-                android:id="@+id/stepsummerize"
-                android:layout_alignParentTop="true"
-                android:layout_centerHorizontal="true"
-                android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/total_energy"
                 android:id="@+id/energysummerize"
-                android:layout_below="@id/stepsummerize"
-                android:layout_centerHorizontal="true"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/total_distance"
                 android:id="@+id/distancesummerize"
-                android:layout_below="@id/energysummerize"
-                android:layout_centerHorizontal="true"
-                android:textSize="15sp"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/average_heartrate"
-                android:layout_below="@id/distancesummerize"
-                android:id="@+id/hrsummerize"
-                android:layout_centerInParent="true"
-                android:textSize="15sp"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/bloodoxygen_title"
-                android:layout_below="@id/hrsummerize"
-                android:id="@+id/oxygensummerize"
-                android:layout_centerInParent="true"
                 android:textSize="15sp"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=""
-                android:layout_below="@id/oxygensummerize"
                 android:id="@+id/summerize"
-                android:layout_centerInParent="true"
-                android:textSize="10sp"
-                android:layout_centerHorizontal="true"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/heartrate_title"
-                android:layout_below="@id/summerize"
-                android:id="@+id/hrlabel"
-                android:layout_centerInParent="true"
-                android:textColor="#FF0000"
-                android:textSize="20sp"/>
-            <com.github.mikephil.charting.charts.LineChart
-                android:id="@+id/heartchart"
+                android:textSize="10sp"/>
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_below="@+id/hrlabel" />
-            <TextView
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/bloodoxygen_title"
-                android:layout_below="@id/heartchart"
-                android:id="@+id/oxygenlabel"
-                android:layout_centerInParent="true"
-                android:textColor="#0000FF"
-                android:textSize="20sp"/>
-            <com.github.mikephil.charting.charts.LineChart
-                android:id="@+id/oxygenchart"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_below="@+id/oxygenlabel"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/step_title"
-                android:layout_below="@id/oxygenchart"
-                android:id="@+id/steplabel"
-                android:layout_centerInParent="true"
-                android:textColor="#00FF00"
-                android:textSize="20sp"/>
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/step_title"
+                    android:id="@+id/steplabel"
+                    android:textColor="#00FF00"
+                    android:textSize="20sp"/>
+
+                <Space
+                    android:layout_width="15dp"
+                    android:layout_height="0dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/total"
+                    android:id="@+id/stepsummerize"
+                    android:textSize="15sp"/>
+
+            </LinearLayout>
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/stepchart"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_below="@+id/steplabel"/>
+                android:layout_height="200dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/heartrate_title"
+                    android:id="@+id/hrlabel"
+                    android:textColor="#FF0000"
+                    android:textSize="20sp"/>
+
+                <Space
+                    android:layout_width="15dp"
+                    android:layout_height="0dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/average"
+                    android:id="@+id/hrsummerize"
+                    android:textSize="15sp"/>
+
+            </LinearLayout>
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/heartchart"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/bloodoxygen_title"
+                    android:id="@+id/oxygenlabel"
+                    android:textColor="#0000FF"
+                    android:textSize="20sp"/>
+
+                <Space
+                    android:layout_width="15dp"
+                    android:layout_height="0dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/average"
+                    android:id="@+id/oxygensummerize"
+                    android:textSize="15sp"/>
+
+            </LinearLayout>
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/oxygenchart"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -143,14 +155,11 @@
                 android:id="@+id/sleep_unavailable"
                 android:textSize="20sp"
                 android:textColor="#8000FF"
-                android:layout_below="@+id/stepchart"
-                android:layout_centerHorizontal="true"
                 android:visibility="gone"/>
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:id="@+id/sleepLayout"
-                android:layout_below="@+id/stepchart"
                 android:visibility="gone">
                 <TextView
                     android:layout_width="wrap_content"
@@ -201,7 +210,7 @@
                     android:layout_centerHorizontal="true"
                     android:textSize="15sp"/>
             </RelativeLayout>
-        </RelativeLayout>
+        </LinearLayout>
     </ScrollView>
     <TextView
         android:layout_width="wrap_content"
