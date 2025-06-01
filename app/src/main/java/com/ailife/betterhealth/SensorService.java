@@ -143,11 +143,15 @@ public class SensorService extends Service {
     }
     @Override
     public void onDestroy(){
-        m_Handler.removeCallbacksAndMessages(null);
+        if(m_Handler != null) {
+            m_Handler.removeCallbacksAndMessages(null);
+        }
         HWlayer.stop(this);
         HWlayer.stop(this);
         HWlayer.stop(this);
-        measureHandler.removeCallbacksAndMessages(null);
+        if (measureHandler != null) {
+            measureHandler.removeCallbacksAndMessages(null);
+        }
         Log.d(TAG,"foreground service stopped");
         isRunning = false;
     }

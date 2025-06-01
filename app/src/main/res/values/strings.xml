@@ -66,8 +66,9 @@
     <string name="open_log_file">Open log file</string>
     <string name="service_debug_notification">Show debug information</string>
     <string name="service_debug_notification_dec">show useful debug information in the background service notification</string>
-    <string name="reset_sensor">Reset step counter</string>
+    <string name="reset_sensor">Reset step counter automatically</string>
     <string name="reset_sensor_dec">Try to reset the step counter every day 12am, only work on some sensor</string>
+    <string name="reset_sensor_now">Reset step counter now</string>
     <string name="slow_update_sensor">Slow update rate sensor</string>
     <string name="slow_update_sensor_dec">use slower update rate for emulated in app step counter, enables other app to use the sensor together at the expense of accuracy, restart pedometer service to take effect</string>
     <string name="health_connect">Enable health connect sync</string>
@@ -116,6 +117,7 @@
     <string name="debug_prev_steps">Previous steps:</string>
     <string name="debug_steps">Taken steps:</string>
     <string name="debug_time">Last measurement time:</string>
+    <string name="sensor_reset">Step counter is reset</string>
 
 
     <!-- sensor page -->
@@ -141,12 +143,12 @@
     <string name="step_title">Steps</string>
     <string name="sleep_title">Sleep</string>
     <string name="total">Total:</string>
-    <string name="total_step">steps</string>
+    <string name="total_step">Steps</string>
     <string name="total_energy">Kcal</string>
     <string name="total_distance">Km</string>
-    <string name="average">Avg</string>
-    <string name="Max">Max</string>
-    <string name="Min">Min</string>
+    <string name="average">Avg:</string>
+    <string name="Max">Max:</string>
+    <string name="Min">Min:</string>
     <string name="data_entries">data entries:</string>
     <string name="valid_heart_rate">valid heart rates:</string>
     <string name="valid_blood_oxygen">valid blood oxygen:</string>

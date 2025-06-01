@@ -244,6 +244,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 HealthConnectManager.openSetting(getContext());
 
                 return true;
+            case "resetSensor":
+                HWlayer.resetSteps(getContext());
+                Toast.makeText(getContext(), getString(R.string.sensor_reset), Toast.LENGTH_SHORT).show();
+
+                return true;
             default:
                 return false;
 

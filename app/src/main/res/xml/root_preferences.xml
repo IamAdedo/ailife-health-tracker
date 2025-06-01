@@ -209,6 +209,9 @@
             android:title="@string/reset_sensor"
             android:summary="@string/reset_sensor_dec"
             android:defaultValue="false"/>
+        <Preference
+            android:key="resetSensor"
+            android:title="@string/reset_sensor_now"/>
         <SwitchPreferenceCompat
             android:key="settingSlowUpdateSensor"
             android:title="@string/slow_update_sensor"

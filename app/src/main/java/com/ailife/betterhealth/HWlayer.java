@@ -133,6 +133,7 @@ public class HWlayer {
             gCallBack = callBack;
             fakeval=65;
             Random Random = new Random(System.currentTimeMillis());
+            Log.d("FakeSensor", "start heart rate");
             handler = new Handler();
             runnable = new Runnable(){
                 @Override
@@ -141,6 +142,7 @@ public class HWlayer {
                         callBack.onWait();
                         handler.removeCallbacksAndMessages(null);
                         handler.postDelayed(runnable, 1000L);
+                        Log.d("FakeSensor", "waiting");
                     }else if(errorcount<20){
                         do {
                             fakeval = fakeval + Random.nextInt(10) - 5;
@@ -148,12 +150,14 @@ public class HWlayer {
                         callBack.onInstaVal(fakeval,0);
                         handler.removeCallbacksAndMessages(null);
                         handler.postDelayed(runnable, 1000L);
+                        Log.d("FakeSensor", "measuring: " + fakeval);
                     }else{
                         callBack.onStableVal(fakeval,0);
                         callBack.onStop();
                         handler.removeCallbacksAndMessages(null);
                         gCallBack = null;
                         busy = false;
+                        Log.d("FakeSensor", "result: " + fakeval);
                     }
                     errorcount++;
                 }
@@ -241,6 +245,7 @@ public class HWlayer {
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             gCallBack = callBack;
             fakeval=95;
+            Log.d("FakeSensor", "starting blood oxygen");
             Random Random = new Random(System.currentTimeMillis());
             handler2 = new Handler();
             runnable2 = new Runnable(){
@@ -250,6 +255,7 @@ public class HWlayer {
                         callBack.onWait();
                         handler2.removeCallbacksAndMessages(null);
                         handler2.postDelayed(runnable2, 1000L);
+                        Log.d("FakeSensor", "waiting");
                     }else if(errorcount<20){
                         do {
                             fakeval = fakeval + Random.nextInt(5) - 2;
@@ -257,12 +263,14 @@ public class HWlayer {
                         callBack.onInstaVal(fakeval,0);
                         handler2.removeCallbacksAndMessages(null);
                         handler2.postDelayed(runnable2, 1000L);
+                        Log.d("FakeSensor", "measuring: " + fakeval);
                     }else{
                         callBack.onStableVal(fakeval,0);
                         callBack.onStop();
                         handler2.removeCallbacksAndMessages(null);
                         gCallBack = null;
                         busy = false;
+                        Log.d("FakeSensor", "result: " + fakeval);
                     }
                     errorcount++;
                 }
@@ -348,6 +356,7 @@ public class HWlayer {
         busy = true;
         if(sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART)){
             gCallBack = callBack;
+            Log.d("FakeSensor", "starting blood pressure");
             handler = new Handler();
             runnable = new Runnable(){
                 @Override
@@ -356,12 +365,14 @@ public class HWlayer {
                         callBack.onWait();
                         handler.removeCallbacksAndMessages(null);
                         handler.postDelayed(runnable, 1000L);
+                        Log.d("FakeSensor", "waiting");
                     }else{
                         callBack.onStableVal(113,75);
                         callBack.onStop();
                         handler.removeCallbacksAndMessages(null);
                         gCallBack = null;
                         busy = false;
+                        Log.d("FakeSensor", "result: " + fakeval);
                     }
                     errorcount++;
                 }

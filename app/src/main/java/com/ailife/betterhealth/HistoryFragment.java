@@ -52,8 +52,6 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 
 public class HistoryFragment extends Fragment {
     TextView totalstep;
-    TextView totaldistance;
-    TextView totalenergy;
     TextView heartrateavg;
     TextView oxygenavg;
     TextView summary;
@@ -89,6 +87,10 @@ public class HistoryFragment extends Fragment {
     long oxygencumulator = 0;
     int validhr=0;
     int validoxygen=0;
+    int hrMax = 0;
+    int hrMin = 0;
+    int oxygenMax = 0;
+    int oxygenMin = 0;
 
 
     int historymode = 0;
@@ -105,8 +107,6 @@ public class HistoryFragment extends Fragment {
         View rootView = inflater.inflate(R.layout.fragment_history, container, false);
 
         totalstep = (TextView) rootView.findViewById(R.id.stepsummerize);
-        totaldistance = (TextView) rootView.findViewById(R.id.distancesummerize);
-        totalenergy = (TextView) rootView.findViewById(R.id.energysummerize);
         heartrateavg = (TextView) rootView.findViewById(R.id.hrsummerize);
         oxygenavg = (TextView) rootView.findViewById(R.id.oxygensummerize);
         summary = (TextView) rootView.findViewById(R.id.summerize);
@@ -330,6 +330,11 @@ public class HistoryFragment extends Fragment {
         oxygencumulator = 0;
         validhr = 0;
         validoxygen = 0;
+        hrMax = 0;
+        hrMin = 200;
+        oxygenMax = 0;
+        oxygenMin = 100;
+
         heartentries = new ArrayList<Entry>();
         oxygenentries = new ArrayList<Entry>();
         stepentries = new ArrayList<Entry>();
@@ -339,10 +344,22 @@ public class HistoryFragment extends Fragment {
                 long t = ((jsonobj.getLong("unix")-starttime));
                 totalsteps+=jsonobj.getInt("steps");
                 if(jsonobj.getInt("heartrate")!=0) {
+                    if(jsonobj.getInt("heartrate")>hrMax){
+                        hrMax = jsonobj.getInt("heartrate");
+                    }
+                    if(jsonobj.getInt("heartrate")<hrMin){
+                        hrMin = jsonobj.getInt("heartrate");
+                    }
                     hreccumulator += jsonobj.getInt("heartrate");
                     validhr++;
                 }
                 if(jsonobj.getInt("bloodoxygen")!=0) {
+                    if(jsonobj.getInt("bloodoxygen")>oxygenMax){
+                        oxygenMax = jsonobj.getInt("bloodoxygen");
+                    }
+                    if(jsonobj.getInt("bloodoxygen")<oxygenMin){
+                        oxygenMin = jsonobj.getInt("bloodoxygen");
+                    }
                     oxygencumulator += jsonobj.getInt("bloodoxygen");
                     validoxygen++;
                 }
@@ -377,15 +394,73 @@ public class HistoryFragment extends Fragment {
         double distance = BodyManager.getStepDistance(getContext(), totalsteps);
         double energy = BodyManager.getStepCalories(getContext(), totalsteps);
 
-        totalstep.setText(getString(R.string.total) + " " + totalsteps + getString(R.string.total_step) + ", " + String.format("%.3f", distance) + getString(R.string.total_distance) + ", " + String.format("%.2f", energy) + getString(R.string.total_energy));
-        summary.setText(getString(R.string.data_entries) + " " + arraylist.size() + ", " + getString(R.string.valid_heart_rate) + " " + validhr + ", " + getString(R.string.valid_blood_oxygen) + " " + validoxygen);
+        StringBuilder sb = new StringBuilder();
+        //sb.append(getString(R.string.total));
+        //sb.append(" ");
+        sb.append(totalsteps);
+        sb.append(" ");
+        sb.append(getString(R.string.total_step));
+        sb.append(", ");
+        sb.append(String.format("%.3f", distance));
+        sb.append(" ");
+        sb.append(getString(R.string.total_distance));
+        sb.append(", ");
+        sb.append(String.format("%.2f", energy));
+        sb.append(" ");
+        sb.append(getString(R.string.total_energy));
+
+        totalstep.setText(sb.toString());
+        sb = new StringBuilder();
+
+        sb.append(getString(R.string.data_entries));
+        sb.append(" ");
+        sb.append(arraylist.size());
+        sb.append(", ");
+        sb.append(getString(R.string.valid_heart_rate));
+        sb.append(" ");
+        sb.append(validhr);
+        sb.append(", ");
+        sb.append(getString(R.string.valid_blood_oxygen));
+        sb.append(" ");
+        sb.append(validoxygen);
+
+        summary.setText(sb.toString());
+
         if(validhr>0) {
             hreccumulator = hreccumulator / validhr;
-            heartrateavg.setText(getString(R.string.average) + " " + hreccumulator);
+            sb = new StringBuilder();
+            sb.append(getString(R.string.average));
+            sb.append(" ");
+            sb.append(hreccumulator);
+            if(hrMax>hrMin){
+                sb.append(", ");
+                sb.append(getString(R.string.Max));
+                sb.append(" ");
+                sb.append(hrMax);
+                sb.append(", ");
+                sb.append(getString(R.string.Min));
+                sb.append(" ");
+                sb.append(hrMin);
+            }
+            heartrateavg.setText(sb.toString());
         }
         if(validoxygen>0) {
             oxygencumulator = oxygencumulator / validoxygen;
-            oxygenavg.setText(getString(R.string.average) + " " + oxygencumulator);
+            sb = new StringBuilder();
+            sb.append(getString(R.string.average));
+            sb.append(" ");
+            sb.append(oxygencumulator);
+            if(oxygenMax>oxygenMin){
+                sb.append(", ");
+                sb.append(getString(R.string.Max));
+                sb.append(" ");
+                sb.append(oxygenMax);
+                sb.append(", ");
+                sb.append(getString(R.string.Min));
+                sb.append(" ");
+                sb.append(oxygenMin);
+            }
+            oxygenavg.setText(sb.toString());
         }
 
     }
@@ -406,6 +481,7 @@ public class HistoryFragment extends Fragment {
         hrdataSet.setFillColor(Color.rgb(255, 0, 0));
         hrdataSet.setColor(Color.rgb(255, 0, 0));
         hrdataSet.setValueTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
+        hrdataSet.setValueTextSize(0);
         LineData lineData = new LineData(hrdataSet);
         hrchart.setData(lineData);
         Legend l = hrchart.getLegend();
@@ -454,6 +530,7 @@ public class HistoryFragment extends Fragment {
         oxygendataSet.setFillColor(Color.rgb(0, 0, 255));
         oxygendataSet.setColor(Color.rgb(0, 0, 255));
         oxygendataSet.setValueTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
+        oxygendataSet.setValueTextSize(0);
         LineData oxygenlineData = new LineData(oxygendataSet);
         oxygenchart.setData(oxygenlineData);
         Legend l2 = oxygenchart.getLegend();
@@ -499,6 +576,7 @@ public class HistoryFragment extends Fragment {
         stepdataset.setFillColor(Color.rgb(0, 255, 0));
         stepdataset.setColor(Color.rgb(0, 255, 0));
         stepdataset.setValueTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
+        stepdataset.setValueTextSize(0);
         LineData steplinedata = new LineData(stepdataset);
         stepchart.setData(steplinedata);
         Legend l3 = stepchart.getLegend();
