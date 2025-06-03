@@ -62,6 +62,7 @@ public class HistoryFragment extends Fragment {
     TextView tvlight;
     TextView tvdeep;
     TextView tvsleepUnavail;
+    TextView tvStepGoal;
 
     View view;
     View sleepView;
@@ -125,6 +126,7 @@ public class HistoryFragment extends Fragment {
         nodata = (TextView) rootView.findViewById(R.id.noData);
         view = (ScrollView) rootView.findViewById(R.id.scrollView);
         sleepView = (View) rootView.findViewById(R.id.sleepLayout);
+        tvStepGoal = (TextView) rootView.findViewById(R.id.stepGoal);
 
         PopupMenu modeMenu = new PopupMenu(rootView.getContext(), btype);
         modeMenu.getMenuInflater().inflate(R.menu.history_mode_menu, modeMenu.getMenu());
@@ -410,6 +412,27 @@ public class HistoryFragment extends Fragment {
         sb.append(getString(R.string.total_energy));
 
         totalstep.setText(sb.toString());
+
+        if(historymode==0){
+            tvStepGoal.setVisibility(View.VISIBLE);
+            sb = new StringBuilder();
+            sb.append(getString(R.string.step_goal_1));
+            sb.append(" ");
+            sb.append((int)(100*totalsteps/Integer.parseInt(sp.getString("settingStepTarget", "10000" +
+                    "" +
+                    "" +
+                    "" +
+                    "" +
+                    "" +
+                    ""))));
+            sb.append(getString(R.string.step_goal_2));
+            tvStepGoal.setText(sb.toString());
+        }else{
+            tvStepGoal.setVisibility(View.GONE);
+        }
+
+
+
         sb = new StringBuilder();
 
         sb.append(getString(R.string.data_entries));

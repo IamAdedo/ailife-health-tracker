@@ -138,6 +138,11 @@
             android:entryValues="@array/gender_entryValues"
             android:defaultValue="1"
             app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            android:key="settingStepTarget"
+            android:title="@string/step_target"
+            android:defaultValue="10000"
+            app:useSimpleSummaryProvider="true"/>
     </PreferenceCategory>
 
     <PreferenceCategory

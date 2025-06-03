@@ -50,10 +50,6 @@
                 android:text=""
                 android:id="@+id/summerize"
                 android:textSize="10sp"/>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -62,29 +58,30 @@
                     android:textColor="#00FF00"
                     android:textSize="20sp"/>
 
-                <Space
-                    android:layout_width="15dp"
-                    android:layout_height="0dp"/>
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="15sp"
-                    android:autoSizeMaxTextSize="100sp"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="30sp"
+                    android:textSize="20sp"
                     android:text="@string/total"
                     android:id="@+id/stepsummerize"/>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="30sp"
+                    android:textSize="20sp"
+                    android:visibility="gone"
+                    android:id="@+id/stepGoal"/>
 
-            </LinearLayout>
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/stepchart"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"/>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -93,28 +90,20 @@
                     android:textColor="#FF0000"
                     android:textSize="20sp"/>
 
-                <Space
-                    android:layout_width="15dp"
-                    android:layout_height="0dp"/>
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="@string/average"
                     android:id="@+id/hrsummerize"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="15sp"
-                    android:autoSizeMaxTextSize="100sp"/>
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="30sp"
+                    android:textSize="20sp"/>
 
-            </LinearLayout>
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/heartchart"
                 android:layout_width="match_parent"
                 android:layout_height="200dp"/>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -123,20 +112,16 @@
                     android:textColor="#0000FF"
                     android:textSize="20sp"/>
 
-                <Space
-                    android:layout_width="15dp"
-                    android:layout_height="0dp"/>
-
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:text="@string/average"
                     android:id="@+id/oxygensummerize"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="15sp"
-                    android:autoSizeMaxTextSize="100sp"/>
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="30sp"
+                    android:textSize="20sp"/>
 
-            </LinearLayout>
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/oxygenchart"
                 android:layout_width="match_parent"

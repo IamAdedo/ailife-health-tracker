@@ -49,6 +49,7 @@
     <string name="weight">Weight</string>
     <string name="age">Age</string>
     <string name="gender">Gender</string>
+    <string name="step_target">Step target</string>
     <string name="sleep_detection_en">Enable sleep detection</string>
     <string name="sleep_detection_en_dec">Try to do detect your sleep/awake time and categorize different sleep stages from the log data. Hint: use lower measurement interval like 3 minute will produce better result at the expense of battery life. This feature is still in beta, because this is an open source app no data can be used for training, the accuracy is not as good as RTOS systems, no medical advice is given in this mode.</string>
     <string name="day_start_time">Middle of the day</string>
@@ -146,6 +147,8 @@
     <string name="total_step">Steps</string>
     <string name="total_energy">Kcal</string>
     <string name="total_distance">Km</string>
+    <string name="step_goal_1">Daily step goal:</string>
+    <string name="step_goal_2">% complated</string>
     <string name="average">Avg:</string>
     <string name="Max">Max:</string>
     <string name="Min">Min:</string>
