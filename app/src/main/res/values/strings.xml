@@ -119,18 +119,25 @@
     <string name="debug_steps">Taken steps:</string>
     <string name="debug_time">Last measurement time:</string>
     <string name="sensor_reset">Step counter is reset</string>
+    <string name="sensor_busy">Another measurement is in progress, please stop first</string>
 
 
     <!-- sensor page -->
-    <string name="button_step">Pedometer</string>
-    <string name="button_hr">Heart rate</string>
-    <string name="button_oxygen">Blood oxygen</string>
-    <string name="button_blood_pressure">Blood pressure</string>
-    <string name="button_stop">Stop</string>
-    <string name="button_measuring">Measuring...</string>
-    <string name="button_measuring_value">Measuring: </string>
-    <string name="button_error">Error</string>
-    <string name="button_not_warm">Please wear correctly</string>
+    <string name="sensor_step_title">👟 Steps</string>
+    <string name="sensor_heart_title">♥️ Heart rate</string>
+    <string name="sensor_oxygen_title">🩸 Blood oxygen</string>
+    <string name="sensor_pressure_title">🌡️ Blood pressure</string>
+    <string name="btn_refresh">🔁</string>
+    <string name="btn_stop">⏹️</string>
+    <string name="text_waiting">- -</string>
+    <string name="text_error">ERROR</string>
+    <string name="text_measure_failed">FAIL</string>
+    <string name="text_measuring">measuring</string>
+    <string name="text_measured_at">measured</string>
+    <string name="text_measured_now">now</string>
+    <string name="text_raw_step">Raw data:</string>
+    <string name="logger_disabled">Logger disabled!</string>
+
 
 
     <!-- history page -->

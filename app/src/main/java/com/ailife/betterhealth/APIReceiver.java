@@ -134,24 +134,24 @@ public class APIReceiver extends BroadcastReceiver {
                     intent.putExtra(RESULT, HWlayer.steps(context));
                     return intent;
                 }else if(Objects.equals(extra.getString(TYPE), TYPE_TODAY)){
-                    intent.putExtra(RESULT, readTodayStep(context));
+                    intent.putExtra(RESULT, HistoryUtil.readTodayStep(context));
                     return intent;
                 }else{
                     intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
                     return intent;
                 }
             case DATA_DISTANCE:
-                intent.putExtra(RESULT, BodyManager.getStepDistance(context, readTodayStep(context)));
+                intent.putExtra(RESULT, BodyManager.getStepDistance(context, HistoryUtil.readTodayStep(context)));
                 return intent;
             case DATA_CALORIE:
-                intent.putExtra(RESULT, BodyManager.getStepCalories(context, readTodayStep(context)));
+                intent.putExtra(RESULT, BodyManager.getStepCalories(context, HistoryUtil.readTodayStep(context)));
                 return intent;
             case DATA_HR:
                 if(Objects.equals(extra.getString(TYPE), TYPE_LAST)) {
-                    intent.putExtra(RESULT, readLastHeart(context));
+                    intent.putExtra(RESULT, HistoryUtil.readLastHeart(context));
                     return intent;
                 }else if(Objects.equals(extra.getString(TYPE), TYPE_AUTO)){
-                    int value = readLastHeart(context);
+                    int value = HistoryUtil.readLastHeart(context);
                     if(value!=0){
                         intent.putExtra(RESULT, value);
                         return intent;
@@ -168,10 +168,10 @@ public class APIReceiver extends BroadcastReceiver {
                 }
             case DATA_OXYGEN:
                 if(Objects.equals(extra.getString(TYPE), TYPE_LAST)) {
-                    intent.putExtra(RESULT, readLastOxygen(context));
+                    intent.putExtra(RESULT, HistoryUtil.readLastOxygen(context));
                     return intent;
                 }else if(Objects.equals(extra.getString(TYPE), TYPE_AUTO)){
-                    int value = readLastOxygen(context);
+                    int value = HistoryUtil.readLastOxygen(context);
                     if(value!=0){
                         intent.putExtra(RESULT, value);
                         return intent;
@@ -301,59 +301,7 @@ public class APIReceiver extends BroadcastReceiver {
     }
 
 
-    private int readTodayStep(Context context){
-        int totalsteps = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()), System.currentTimeMillis() / 1000L);
-            for (JSONObject jsonobj : arraylist) {
-                try {
-                    totalsteps += jsonobj.getInt("steps");
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        return totalsteps;
-    }
 
-    private int readLastHeart(Context context){
-        int val = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()), System.currentTimeMillis() / 1000L);
-            for (int i = arraylist.size()-1; i >= 0 ; i--) {
-                try {
-                    val = arraylist.get(i).getInt("heartrate");
-                    if(val != 0){
-                        break;
-                    }
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        return val;
-    }
-
-    private int readLastOxygen(Context context){
-        int val = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()), System.currentTimeMillis() / 1000L);
-            for (int i = arraylist.size()-1; i >= 0 ; i--) {
-                try {
-                    val = arraylist.get(i).getInt("bloodoxygen");
-                    if(val != 0){
-                        break;
-                    }
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        return val;
-    }
 
     private Intent measureNow(Context context, Intent intent, int type, int urgency){
         Intent i = intent;
@@ -362,9 +310,9 @@ public class APIReceiver extends BroadcastReceiver {
             if(SensorService.isRunning()){
                 if(urgency==0) {
                     if (type == 0){
-                        i.putExtra(RESULT, readLastHeart(context));
+                        i.putExtra(RESULT, HistoryUtil.readLastHeart(context));
                     }else if(type==1) {
-                        i.putExtra(RESULT, readLastOxygen(context));
+                        i.putExtra(RESULT, HistoryUtil.readLastOxygen(context));
                     }
                     return i;
                 }else {

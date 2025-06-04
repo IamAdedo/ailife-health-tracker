@@ -138,9 +138,9 @@ public class HWlayer {
             runnable = new Runnable(){
                 @Override
                 public void run() {
+                    handler.removeCallbacksAndMessages(null);
                     if(errorcount<10){
                         callBack.onWait();
-                        handler.removeCallbacksAndMessages(null);
                         handler.postDelayed(runnable, 1000L);
                         Log.d("FakeSensor", "waiting");
                     }else if(errorcount<20){
@@ -148,13 +148,11 @@ public class HWlayer {
                             fakeval = fakeval + Random.nextInt(10) - 5;
                         }while(!(fakeval>55 && fakeval<85));
                         callBack.onInstaVal(fakeval,0);
-                        handler.removeCallbacksAndMessages(null);
                         handler.postDelayed(runnable, 1000L);
                         Log.d("FakeSensor", "measuring: " + fakeval);
                     }else{
                         callBack.onStableVal(fakeval,0);
                         callBack.onStop();
-                        handler.removeCallbacksAndMessages(null);
                         gCallBack = null;
                         busy = false;
                         Log.d("FakeSensor", "result: " + fakeval);
@@ -444,6 +442,7 @@ public class HWlayer {
                     gCallBack = null;
                 }
             }
+            busy = false;
             return;
         }
         OpticalSensorManager.getInstance().stop();

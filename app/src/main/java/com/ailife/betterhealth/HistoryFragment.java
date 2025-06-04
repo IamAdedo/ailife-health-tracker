@@ -418,13 +418,7 @@ public class HistoryFragment extends Fragment {
             sb = new StringBuilder();
             sb.append(getString(R.string.step_goal_1));
             sb.append(" ");
-            sb.append((int)(100*totalsteps/Integer.parseInt(sp.getString("settingStepTarget", "10000" +
-                    "" +
-                    "" +
-                    "" +
-                    "" +
-                    "" +
-                    ""))));
+            sb.append((int)(100*totalsteps/Integer.parseInt(sp.getString("settingStepTarget", "10000"))));
             sb.append(getString(R.string.step_goal_2));
             tvStepGoal.setText(sb.toString());
         }else{
