@@ -155,7 +155,7 @@
     <string name="total_energy">Kcal</string>
     <string name="total_distance">Km</string>
     <string name="step_goal_1">Daily step goal:</string>
-    <string name="step_goal_2">% complated</string>
+    <string name="step_goal_2">% completed</string>
     <string name="average">Avg:</string>
     <string name="Max">Max:</string>
     <string name="Min">Min:</string>
