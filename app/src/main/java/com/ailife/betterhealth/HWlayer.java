@@ -18,6 +18,8 @@ import android.os.Handler;
 
 import androidx.preference.PreferenceManager;
 
+import com.ailife.betterhealth.sensors.StepSensor;
+import com.ailife.betterhealth.sensors.StepSensorHSystemAssist;
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
 import java.util.Arrays;

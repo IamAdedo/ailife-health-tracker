@@ -22,7 +22,7 @@ public class PedometerService extends Service {
 
     NotificationCompat.Builder builder;
     static Pedometer pedometer;
-    static boolean isRunning = false;
+    public static boolean isRunning = false;
 
     private static final String TAG = "pedometer_service";
 
