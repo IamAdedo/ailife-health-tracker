@@ -183,6 +183,11 @@
             android:title="@string/setting_api_en"
             android:summary="@string/setting_api_en_dec"
             android:defaultValue="false"/>
+        <SwitchPreferenceCompat
+            android:key="settingApiPopup"
+            android:title="@string/api_popup"
+            android:summary="@string/api_popup_dec"
+            android:defaultValue="true"/>
     </PreferenceCategory>
 
     <PreferenceCategory

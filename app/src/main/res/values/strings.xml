@@ -58,6 +58,8 @@
     <string name="sensor_api_en_dec">allow third party app to use the sensor and get history data</string>
     <string name="setting_api_en">SETTING_API</string>
     <string name="setting_api_en_dec">allow third party app to change the settings</string>
+    <string name="api_popup">Show API popup</string>
+    <string name="api_popup_dec">show popup when an app access the API</string>
     <string name="auto_update">Check update automatically</string>
     <string name="update_now">Check update now</string>
     <string name="version">Version</string>

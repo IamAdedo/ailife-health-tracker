@@ -71,6 +71,7 @@ public class APIReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Bundle extras = intent.getExtras();
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         if(Objects.equals(intent.getAction(), DATA_GET_ACTION)) {
             Intent broadcast;
             if(extras==null){
@@ -83,10 +84,12 @@ public class APIReceiver extends BroadcastReceiver {
                 return;
             }
             context.sendBroadcast(broadcast);
-            if(Objects.equals(broadcast.getStringExtra(ERROR), ERROR_PERMISSION_DENIED)){
-                Toast.makeText(context, context.getString(R.string.data_api_popup_deny), Toast.LENGTH_SHORT).show();
-            }else {
-                Toast.makeText(context, context.getString(R.string.data_api_popup), Toast.LENGTH_SHORT).show();
+            if(sp.getBoolean("settingApiPopup", true)) {
+                if (Objects.equals(broadcast.getStringExtra(ERROR), ERROR_PERMISSION_DENIED)) {
+                    Toast.makeText(context, context.getString(R.string.data_api_popup_deny), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(context, context.getString(R.string.data_api_popup), Toast.LENGTH_SHORT).show();
+                }
             }
 
         }else if(Objects.equals(intent.getAction(), SETTING_API_ACTION)) {
@@ -98,10 +101,12 @@ public class APIReceiver extends BroadcastReceiver {
                 broadcast = handleSetting(context, extras);
             }
             context.sendBroadcast(broadcast);
-            if(Objects.equals(broadcast.getStringExtra(ERROR), ERROR_PERMISSION_DENIED)){
-                Toast.makeText(context, context.getString(R.string.setting_api_popup_deny), Toast.LENGTH_SHORT).show();
-            }else {
-                Toast.makeText(context, context.getString(R.string.setting_api_popup), Toast.LENGTH_SHORT).show();
+            if(sp.getBoolean("settingApiPopup", true)) {
+                if (Objects.equals(broadcast.getStringExtra(ERROR), ERROR_PERMISSION_DENIED)) {
+                    Toast.makeText(context, context.getString(R.string.setting_api_popup_deny), Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(context, context.getString(R.string.setting_api_popup), Toast.LENGTH_SHORT).show();
+                }
             }
         }
     }
@@ -132,19 +137,25 @@ public class APIReceiver extends BroadcastReceiver {
             case DATA_STEP:
                 if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
                     intent.putExtra(RESULT, HWlayer.steps(context));
-                    return intent;
                 }else if(Objects.equals(extra.getString(TYPE), TYPE_TODAY)){
                     intent.putExtra(RESULT, HistoryUtil.readTodayStep(context));
-                    return intent;
                 }else{
                     intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
-                    return intent;
                 }
+                return intent;
             case DATA_DISTANCE:
-                intent.putExtra(RESULT, BodyManager.getStepDistance(context, HistoryUtil.readTodayStep(context)));
+                if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
+                    intent.putExtra(RESULT, BodyManager.getStepDistance(context, HWlayer.steps(context)));
+                }else {
+                    intent.putExtra(RESULT, BodyManager.getStepDistance(context, HistoryUtil.readTodayStep(context)));
+                }
                 return intent;
             case DATA_CALORIE:
-                intent.putExtra(RESULT, BodyManager.getStepCalories(context, HistoryUtil.readTodayStep(context)));
+                if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
+                    intent.putExtra(RESULT, BodyManager.getStepCalories(context, HWlayer.steps(context)));
+                }else {
+                    intent.putExtra(RESULT, BodyManager.getStepCalories(context, HistoryUtil.readTodayStep(context)));
+                }
                 return intent;
             case DATA_HR:
                 if(Objects.equals(extra.getString(TYPE), TYPE_LAST)) {

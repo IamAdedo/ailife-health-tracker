@@ -126,11 +126,13 @@ public class OTAManager {
                 }
             }
         };
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), Context.RECEIVER_NOT_EXPORTED);
-        //}else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        //    context.registerReceiver(onComplete, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+            context.registerReceiver(onComplete, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            context.registerReceiver(onComplete, filter);
         }
+
     }
     static OkHttpClient client = new OkHttpClient();
 
