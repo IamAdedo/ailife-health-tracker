@@ -36,14 +36,18 @@
     <string-array name="step_type_entries">
         <item>@string/step_type_smartcc</item>
         <item>@string/step_type_hsc</item>
+        <item>@string/step_type_hsc_old</item>
         <item>@string/step_type_19</item>
         <item>@string/step_type_fake</item>
+        <item>@string/step_type_jxstep</item>
     </string-array>
     <string-array name="step_type_entryValues">
         <item>1</item>
         <item>2</item>
+        <item>5</item>
         <item>3</item>
         <item>4</item>
+        <item>6</item>
     </string-array>
     <string-array name="heart_type_entries">
         <item>@string/heart_type_65599</item>

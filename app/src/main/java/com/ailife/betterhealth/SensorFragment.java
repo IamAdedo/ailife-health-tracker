@@ -47,10 +47,12 @@ public class SensorFragment extends Fragment {
     int animation = 0;
     int animateFrame = 0;
 
+    HWlayer hwlayer = new HWlayer();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        hwlayer.init(getContext());
         handler = new Handler();
         runnable = new Runnable() {
             @Override
@@ -164,7 +166,7 @@ public class SensorFragment extends Fragment {
         }else{
             tvStep.setText(getString(R.string.logger_disabled));
         }
-        tvStepSub.setText(getString(R.string.text_raw_step) + " " + HWlayer.steps(getContext()));
+        tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps(getContext()));
         Date measureTime;
         if(HistoryUtil.readLastHeart(getContext()) != 0){
             tvHeart.setText(String.valueOf(HistoryUtil.readLastHeart(getContext())));
@@ -192,7 +194,7 @@ public class SensorFragment extends Fragment {
         btnStep.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                tvStepSub.setText(getString(R.string.text_raw_step) + " " + HWlayer.steps(getContext()));
+                tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps(getContext()));
             }
         });
         btnHeart.setOnClickListener(new View.OnClickListener() {

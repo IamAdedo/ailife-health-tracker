@@ -20,6 +20,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.preference.PreferenceManager;
 
+import com.hsc.gsensor.StepControl;
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
 import java.util.ArrayList;
@@ -92,6 +93,41 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        output.append(getString(R.string.scan_hsc_step_sensor_old));
+        boolean work = false;
+        try{
+            work = StepControl.OpenDev() > 0;
+        }catch (UnsatisfiedLinkError ignored) {
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        if(work){
+            output.append(getString(R.string.auto_config_pass));
+            step.add(HWlayer.HSCOLDAPI);
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
+
+        output.append(getString(R.string.scan_sysfs_step_sensor));
+        output.append("\n");
+        try {
+            java.io.File file = new java.io.File("/sys/sensor_data/step_counts");
+            if (file.exists()) {
+                output.append(getString(R.string.auto_config_pass));
+                output.append("\n");
+                java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file));
+                String line = reader.readLine();
+                reader.close();
+                output.append(line);
+            } else {
+                output.append(getString(R.string.auto_config_fail));
+            }
+        } catch (java.io.IOException e) {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
+
         Sensor sensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         output.append(getString(R.string.scan_sensor_19));
         if(sensor != null){
@@ -204,7 +240,28 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append("\n\n");
         output.append(getString(R.string.scan_system_signature));
         output.append("\n");
+        output.append(getString(R.string.scan_sensor_sc7a22));
+        if(SystemProperties.get("sys.gsensor.info", "").equals("sc7a22")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+            if(!SystemProperties.get("sys.gsensor.info", "").isEmpty()) {
+                output.append(" (");
+                output.append(SystemProperties.get("sys.gsensor.info", ""));
+                output.append(")");
+            }
+        }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_signature_hsystemassist));
+        if(SystemProperties.get("step.counting.sensor.info", "").equals("HSystemAssist")){
+            output.append(getString(R.string.auto_config_pass));
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         String model = SystemProperties.get("heartraue.model.name", "");
+        String dwmodel = SystemProperties.get("persist.sys.dw.heart");
         output.append(getString(R.string.scan_sensor_bd6122));
         if(SystemProperties.getBoolean("heartraue.bd6122", false)){
             output.append(getString(R.string.auto_config_pass));
@@ -253,8 +310,32 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        output.append(getString(R.string.scan_sensor_hx3605));
+        if(model.contains("3605") || SystemProperties.getBoolean("heartraue.3605", false) || dwmodel.equals("hx3605")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_1622));
+        if(model.contains("1622") || SystemProperties.getBoolean("heartraue.bd6122", false) || dwmodel.equals("bd1662")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         output.append(getString(R.string.scan_sensor_1662));
         if(model.contains("1662")){
+            output.append(getString(R.string.auto_config_pass));
+            foundUnsupported = true;
+        }else{
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_signature_65537));
+        if(SystemProperties.getBoolean("bloodoxygen.65537", false) || SystemProperties.getBoolean("bloodoxygen.65537.yisai", false)){
             output.append(getString(R.string.auto_config_pass));
             foundUnsupported = true;
         }else{
@@ -299,6 +380,8 @@ public class AutoConfigActivity extends AppCompatActivity {
             stepSensor = HWlayer.SENSOR19;
         }else if(step.contains(HWlayer.SMARTCC)){
             stepSensor = HWlayer.SMARTCC;
+        }else if(step.contains(HWlayer.HSCOLDAPI)){
+            stepSensor = HWlayer.HSCOLDAPI;
         }else if(step.contains(HWlayer.FAKESTEP)){
             stepSensor = HWlayer.FAKESTEP;
         }
@@ -331,6 +414,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.FAKESTEP:
                     output.append(getString(R.string.step_sensor_4));
+                    break;
+                case HWlayer.HSCOLDAPI:
+                    output.append(getString(R.string.step_sensor_5));
                     break;
             }
             output.append("\n");

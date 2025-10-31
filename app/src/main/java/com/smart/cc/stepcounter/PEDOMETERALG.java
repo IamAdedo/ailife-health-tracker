@@ -13,8 +13,7 @@ public class PEDOMETERALG {
     static {
         try {
             System.loadLibrary("pedometer");
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (UnsatisfiedLinkError unused) {
         }
     }
 }

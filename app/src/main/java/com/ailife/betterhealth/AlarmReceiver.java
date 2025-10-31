@@ -23,7 +23,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
         AlarmReceiver.scheduleDailyAlarm(context);
 
-        HWlayer.resetSteps(context);
+        HWlayer hWlayer = new HWlayer();
+        hWlayer.init(context);
+        hWlayer.resetSteps(context);
     }
 
     public static void scheduleDailyAlarm(Context context) {

@@ -8,8 +8,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.util.Log;
 import android.widget.Toast;
@@ -18,9 +16,13 @@ import android.os.Handler;
 
 import androidx.preference.PreferenceManager;
 
-import com.ailife.betterhealth.sensors.StepSensor;
-import com.ailife.betterhealth.sensors.StepSensorHSystemAssist;
-import com.smart.cc.stepcounter.PEDOMETERALG;
+import com.ailife.betterhealth.stepSensors.StepSensor;
+import com.ailife.betterhealth.stepSensors.StepSensorAndroid;
+import com.ailife.betterhealth.stepSensors.StepSensorEmulated;
+import com.ailife.betterhealth.stepSensors.StepSensorHSystemAssist;
+import com.ailife.betterhealth.stepSensors.StepSensorJxstep;
+import com.ailife.betterhealth.stepSensors.StepSensorOldHsc;
+import com.ailife.betterhealth.stepSensors.StepSensorSmartCC;
 
 import java.util.Arrays;
 import java.util.List;
@@ -32,6 +34,9 @@ public class HWlayer {
     public static final String HSYSTEMASSIST = "2";
     public static final String SENSOR19 = "3";
     public static final String FAKESTEP = "4";
+    public static final String HSCOLDAPI = "5";
+    public static final String JXSTEP = "6";
+
     public static final String SENSOR65599 = "1";
     public static final String SENSOR21HSC = "2";
     public static final String SENSOR21 = "3";
@@ -57,12 +62,34 @@ public class HWlayer {
     static Runnable runnable2;
     static int fakeval;
 
+    StepSensor stepSensor = new StepSensor();
 
-    public static void init(Context context) {
+
+    public void init(Context context) {
         if (sp == null) {
             sp = PreferenceManager.getDefaultSharedPreferences(context);
         }
-        if(!(initCheckStep(context)>0)) {
+        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
+            case SMARTCC:   //smartcc pedometer
+                stepSensor = new StepSensorSmartCC();
+                break;
+            case HSYSTEMASSIST:   //hsystemassist
+                stepSensor = new StepSensorHSystemAssist();
+                break;
+            case HSCOLDAPI:   //hsc native lib
+                stepSensor = new StepSensorOldHsc();
+                break;
+            case SENSOR19:
+                stepSensor = new StepSensorAndroid();
+                break;
+            case FAKESTEP:
+                stepSensor = new StepSensorEmulated();
+                break;
+            case JXSTEP:   //jxstep sysfs
+                stepSensor = new StepSensorJxstep();
+                break;
+        }
+        if(!stepSensor.init(context)) {
             stepFailed(context);
         }
         if(!checkHeart(context)) {
@@ -71,50 +98,12 @@ public class HWlayer {
 
     }
 
-
-    public static int steps(Context context) {
-        if (sp == null) {
-            sp = PreferenceManager.getDefaultSharedPreferences(context);
-        }
-        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
-
-            case SMARTCC:   //smartcc pedometer
-                try {
-                    return PEDOMETERALG.getGsensorSteps();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            case HSYSTEMASSIST:   //hsystemassist
-                return hscstep.getStep();
-            case SENSOR19:
-                return steps;
-            case FAKESTEP:
-                return PedometerService.getStep();
-            default:
-                return 0;
-        }
+    public int steps(Context context) {
+        return stepSensor.getStep(context);
     }
 
-    public static void resetSteps(Context context) {
-        if (sp == null) {
-            sp = PreferenceManager.getDefaultSharedPreferences(context);
-        }
-        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
-
-            case SMARTCC:   //smartcc pedometer
-                try {
-                    PEDOMETERALG.gsensorOpen();
-                    PEDOMETERALG.clearGsensorSteps();
-                    PEDOMETERALG.gsensorOpen();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-                return;
-
-            case FAKESTEP:
-                PedometerService.resetStep();
-                return;
-        }
+    public void resetSteps(Context context) {
+        stepSensor.reset(context);
     }
 
     public static boolean heartrate(Context context, heartCallBack callBack) {
@@ -500,57 +489,6 @@ public class HWlayer {
                         }
                     }).show();
 
-        }
-    }
-
-    private static int initCheckStep(Context context) {
-
-        switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
-
-            case SMARTCC:   //smartcc pedometer
-                try{
-                    return PEDOMETERALG.gsensorOpen();
-                }catch (Exception e){
-                    e.printStackTrace();
-                    return 0;
-                }
-            case HSYSTEMASSIST:
-                return hscstep.init(context) ? 1 : 0;
-            case SENSOR19:
-                if (sensorManager == null){
-                    sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-                }
-                stepcounter = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
-                if (stepcounter == null) {
-                    return 0;
-                }
-                sensorManager.registerListener(new SensorEventListener() {
-                    @Override
-                    public void onSensorChanged(SensorEvent sensorEvent) {
-                        steps = (int) sensorEvent.values[0];
-                        Log.d(TAG, "onCompatibilitySensorChanged: " + steps);
-                    }
-
-                    @Override
-                    public void onAccuracyChanged(Sensor sensor, int i) {
-                    }
-                }, stepcounter, 3);
-                Log.d(TAG, "onCompatibilitySensorChanged: registered");
-                return 1;
-            case FAKESTEP:
-                if (sensorManager == null){
-                    sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-                }
-                stepcounter = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-                if (stepcounter == null) {
-                    return 0;
-                }
-                if(!PedometerService.isRunning) {
-                    context.startService(new Intent(context, PedometerService.class));
-                }
-                return 1;
-            default:
-                return 0;
         }
     }
 

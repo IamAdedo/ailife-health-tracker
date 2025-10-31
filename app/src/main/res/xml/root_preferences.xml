@@ -227,6 +227,11 @@
             android:title="@string/slow_update_sensor"
             android:summary="@string/slow_update_sensor_dec"
             android:defaultValue="false"/>
+        <SwitchPreferenceCompat
+            android:key="settingSysFsUseShell"
+            android:title="@string/sysfs_use_shell"
+            android:summary="@string/sysfs_use_shell_dec"
+            android:defaultValue="false"/>
     </PreferenceCategory>
 
 

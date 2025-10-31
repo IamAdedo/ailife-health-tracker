@@ -1,18 +1,27 @@
-package com.ailife.betterhealth.sensors;
+package com.ailife.betterhealth.stepSensors;
 
 import android.content.Context;
+import android.util.Log;
 
 import com.smart.cc.stepcounter.PEDOMETERALG;
 
 public class StepSensorSmartCC extends StepSensor {
+    private static final String TAG = "StepSensorSmartCC";
+
     @Override
     public boolean init(Context context) {
+        Log.d(TAG, "Initializing StepSensorOldHsc");
         try{
-            return PEDOMETERALG.gsensorOpen() == 1;
+            if(PEDOMETERALG.gsensorOpen()== 1){
+                Log.d(TAG, "StepSensorOldHsc initialized successfully");
+                return true;
+            }
+
         }catch (Exception e){
             e.printStackTrace();
-            return false;
+            Log.e(TAG, "Failed to initialize StepSensorOldHsc", e);
         }
+        return false;
     }
 
     @Override

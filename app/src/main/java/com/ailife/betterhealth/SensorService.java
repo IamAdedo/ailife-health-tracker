@@ -59,11 +59,15 @@ public class SensorService extends Service {
         return null;
     }
 
+    HWlayer hwlayer = new HWlayer();
+
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         Log.d(TAG,"foreground service started");
         createNotificationChannel();
         startForeground(1, getNotification());
+        hwlayer.init(getApplicationContext());
         isRunning = true;
         measureHandler = new Handler();
         measureRunnable = new Runnable(){
@@ -96,7 +100,7 @@ public class SensorService extends Service {
                         Set<String> modes = sp.getStringSet("settingLogType", new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
                         //------------------step-----------------//
                         if (modes.contains("steps")) {
-                            int currentsteps = HWlayer.steps(getApplicationContext());
+                            int currentsteps = hwlayer.steps(getApplicationContext());
                             if (previoussteps > 65535) {
                                 steps = 0;
                             } else {

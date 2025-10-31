@@ -120,6 +120,9 @@ public class APIReceiver extends BroadcastReceiver {
 
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
 
+        HWlayer hwlayer = new HWlayer();
+        hwlayer.init(context);
+
         int totalsteps = 0;
         int hr = 0;
         int oxygen = 0;
@@ -136,7 +139,7 @@ public class APIReceiver extends BroadcastReceiver {
         switch (Objects.requireNonNull(extra.getString(DATA))){
             case DATA_STEP:
                 if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
-                    intent.putExtra(RESULT, HWlayer.steps(context));
+                    intent.putExtra(RESULT, hwlayer.steps(context));
                 }else if(Objects.equals(extra.getString(TYPE), TYPE_TODAY)){
                     intent.putExtra(RESULT, HistoryUtil.readTodayStep(context));
                 }else{
@@ -145,14 +148,14 @@ public class APIReceiver extends BroadcastReceiver {
                 return intent;
             case DATA_DISTANCE:
                 if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
-                    intent.putExtra(RESULT, BodyManager.getStepDistance(context, HWlayer.steps(context)));
+                    intent.putExtra(RESULT, BodyManager.getStepDistance(context, hwlayer.steps(context)));
                 }else {
                     intent.putExtra(RESULT, BodyManager.getStepDistance(context, HistoryUtil.readTodayStep(context)));
                 }
                 return intent;
             case DATA_CALORIE:
                 if(Objects.equals(extra.getString(TYPE), TYPE_RAW)) {
-                    intent.putExtra(RESULT, BodyManager.getStepCalories(context, HWlayer.steps(context)));
+                    intent.putExtra(RESULT, BodyManager.getStepCalories(context, hwlayer.steps(context)));
                 }else {
                     intent.putExtra(RESULT, BodyManager.getStepCalories(context, HistoryUtil.readTodayStep(context)));
                 }

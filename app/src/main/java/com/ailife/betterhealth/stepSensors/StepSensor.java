@@ -1,4 +1,4 @@
-package com.ailife.betterhealth.sensors;
+package com.ailife.betterhealth.stepSensors;
 
 import android.content.Context;
 

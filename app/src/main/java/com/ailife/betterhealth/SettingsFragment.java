@@ -245,9 +245,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
                 return true;
             case "resetSensor":
-                HWlayer.resetSteps(getContext());
+                HWlayer hWlayer = new HWlayer();
+                hWlayer.init(getContext());
+                hWlayer.resetSteps(getContext());
                 Toast.makeText(getContext(), getString(R.string.sensor_reset), Toast.LENGTH_SHORT).show();
-
                 return true;
             default:
                 return false;

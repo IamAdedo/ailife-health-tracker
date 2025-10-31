@@ -81,7 +81,6 @@ public class MainActivity extends AppCompatActivity {
 
 
         RequestPermission();
-        HWlayer.init(this);
         HWlayer.checkAutoConfig(this);
 
 

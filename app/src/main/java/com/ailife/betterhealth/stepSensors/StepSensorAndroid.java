@@ -1,22 +1,27 @@
-package com.ailife.betterhealth.sensors;
+package com.ailife.betterhealth.stepSensors;
 
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.util.Log;
 
 public class StepSensorAndroid extends StepSensor {
+    private static final String TAG = "StepSensorAndroid";
     SensorEventListener listener;
     int steps = -1;
 
     @Override
     public boolean init(Context context) {
+        Log.d(TAG, "Initializing StepSensorAndroid");
         SensorManager sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
         if(sensorManager == null) {
+            Log.d(TAG, "SensorManager not found");
             return false;
         }
         Sensor sensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
         if(sensor == null) {
+            Log.d(TAG, "Step counter sensor not found");
             return false;
         }
         listener = new SensorEventListener() {
@@ -29,6 +34,7 @@ public class StepSensorAndroid extends StepSensor {
             }
         };
         sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL);
+        Log.d(TAG, "StepSensorAndroid initialized successfully");
         return true;
 
     }

@@ -74,6 +74,8 @@
     <string name="reset_sensor_now">Reset step counter now</string>
     <string name="slow_update_sensor">Slow update rate sensor</string>
     <string name="slow_update_sensor_dec">use slower update rate for emulated in app step counter, enables other app to use the sensor together at the expense of accuracy, restart pedometer service to take effect</string>
+    <string name="sysfs_use_shell">Use shell commands for sysfs</string>
+    <string name="sysfs_use_shell_dec">Use cat/echo shell commands instead of direct file I/O for reading/writing sysfs files. Enable this if direct file I/O doesn\'t work on your device.</string>
     <string name="health_connect">Enable health connect sync</string>
     <string name="health_connect_dec">Whenever a log entry is written, it will be written to health connect API too, allow third party app to access</string>
     <string name="health_connect_settings">Open health connect settings</string>
@@ -201,6 +203,8 @@
     <string name="scan_step_sensor">Scanning step sensor...</string>
     <string name="scan_smartcc_step_sensor">SmartCC step sensor (pedometerALG):</string>
     <string name="scan_hsc_step_sensor">HSC system step sensor (hsystemassist):</string>
+    <string name="scan_hsc_step_sensor_old">HSC old step sensor (sc7a22):</string>
+    <string name="scan_sysfs_step_sensor">sysfs step sensor (/sys/sensor_data/step_counts):</string>
     <string name="scan_sensor_19">Android step counter (sensortype 19):</string>
     <string name="scan_sensor_18">Android step detector (sensortype 18):</string>
     <string name="scan_sensor_1">Android accelerometer (sensortype 1):</string>
@@ -210,14 +214,20 @@
     <string name="scan_sensor_65599">ZT heart rate sensor (sensortype 65599):</string>
     <string name="scan_sensor_65596">ZT blood oxygen sensor (sensortype 65596):</string>
     <string name="scan_sensor_65598">ZT blood pressure sensor (sensortype 65598):</string>
+    <string name="scan_sensor_65537">BD blood oxygen sensor (sensortype 65537):</string>
     <string name="scan_system_signature">Scanning system signature...</string>
+    <string name="scan_sensor_sc7a22">SC7A22:</string>
+    <string name="scan_sensor_signature_hsystemassist">HSystemAssist:</string>
     <string name="scan_sensor_bd6122">BD6122:</string>
     <string name="scan_sensor_gh3018">GH3018:</string>
     <string name="scan_sensor_8009">HM8009:</string>
     <string name="scan_sensor_3300">HRS3300:</string>
     <string name="scan_sensor_bd1820">BD1820:</string>
     <string name="scan_sensor_hx3602">HX3602:</string>
+    <string name="scan_sensor_hx3605">HX3605:</string>
+    <string name="scan_sensor_1622">BD1622:</string>
     <string name="scan_sensor_1662">BD1662:</string>
+    <string name="scan_sensor_signature_65537">BD65537:</string>
     <string name="scan_sensor_generic">GENERIC:</string>
     <string name="scan_sensor_fake">FAKE:</string>
     <string name="scan_sensor_generic2">GENERIC blood oxygen mode:</string>
@@ -229,6 +239,7 @@
     <string name="step_sensor_2">hsystemassist</string>
     <string name="step_sensor_3">sensor type 19</string>
     <string name="step_sensor_4">emulated in app</string>
+    <string name="step_sensor_5">hsc old api</string>
     <string name="heart_sensor_1">sensor type 65599</string>
     <string name="heart_sensor_2">sensor type 21 (new HSC)</string>
     <string name="heart_sensor_3">sensor type 21 (other)</string>
@@ -282,8 +293,10 @@
 
     <string name="step_type_smartcc">smartCC pedometer</string>
     <string name="step_type_hsc">hsystemassist</string>
+    <string name="step_type_hsc_old">HSC old API</string>
     <string name="step_type_19">sensor type 19</string>
     <string name="step_type_fake">emulated in app</string>
+    <string name="step_type_jxstep">jxstep sysfs (/sys/sensor_data/step_counts)</string>
 
     <string name="heart_type_65599">sensor type 65599</string>
     <string name="heart_type_hsc">sensor type 21 (new HSC)</string>
