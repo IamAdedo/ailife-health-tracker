@@ -114,16 +114,20 @@ public class AutoConfigActivity extends AppCompatActivity {
         try {
             java.io.File file = new java.io.File("/sys/sensor_data/step_counts");
             if (file.exists()) {
-                output.append(getString(R.string.auto_config_pass));
-                output.append("\n");
-                java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.FileReader(file));
-                String line = reader.readLine();
-                reader.close();
-                output.append(line);
+                String result = SysFsUtil.readFile(this, "/sys/sensor_data/step_counts");
+                if (result != null && !result.isEmpty()) {
+                    output.append(getString(R.string.auto_config_pass));
+                    output.append("(");
+                    output.append(result);
+                    output.append(")");
+                    step.add(HWlayer.JXSTEP);
+                } else {
+                    output.append(getString(R.string.auto_config_fail));
+                }
             } else {
                 output.append(getString(R.string.auto_config_fail));
             }
-        } catch (java.io.IOException e) {
+        } catch (Exception e) {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
@@ -382,6 +386,8 @@ public class AutoConfigActivity extends AppCompatActivity {
             stepSensor = HWlayer.SMARTCC;
         }else if(step.contains(HWlayer.HSCOLDAPI)){
             stepSensor = HWlayer.HSCOLDAPI;
+        }else if(step.contains(HWlayer.JXSTEP)){
+            stepSensor = HWlayer.JXSTEP;
         }else if(step.contains(HWlayer.FAKESTEP)){
             stepSensor = HWlayer.FAKESTEP;
         }
@@ -417,6 +423,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.HSCOLDAPI:
                     output.append(getString(R.string.step_sensor_5));
+                    break;
+                case HWlayer.JXSTEP:
+                    output.append(getString(R.string.step_sensor_6));
                     break;
             }
             output.append("\n");

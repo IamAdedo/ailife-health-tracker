@@ -204,7 +204,7 @@
     <string name="scan_smartcc_step_sensor">SmartCC step sensor (pedometerALG):</string>
     <string name="scan_hsc_step_sensor">HSC system step sensor (hsystemassist):</string>
     <string name="scan_hsc_step_sensor_old">HSC old step sensor (sc7a22):</string>
-    <string name="scan_sysfs_step_sensor">sysfs step sensor (/sys/sensor_data/step_counts):</string>
+    <string name="scan_sysfs_step_sensor">jxstep sysfs step sensor (/sys/sensor_data/step_counts):</string>
     <string name="scan_sensor_19">Android step counter (sensortype 19):</string>
     <string name="scan_sensor_18">Android step detector (sensortype 18):</string>
     <string name="scan_sensor_1">Android accelerometer (sensortype 1):</string>
@@ -240,6 +240,7 @@
     <string name="step_sensor_3">sensor type 19</string>
     <string name="step_sensor_4">emulated in app</string>
     <string name="step_sensor_5">hsc old api</string>
+    <string name="step_sensor_6">jxstep sysfs</string>
     <string name="heart_sensor_1">sensor type 65599</string>
     <string name="heart_sensor_2">sensor type 21 (new HSC)</string>
     <string name="heart_sensor_3">sensor type 21 (other)</string>
