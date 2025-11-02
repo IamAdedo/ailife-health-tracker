@@ -9,6 +9,8 @@ import android.util.Log;
 import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceManager;
 
+import com.ailife.betterhealth.healthConnect.HealthConnectManager;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

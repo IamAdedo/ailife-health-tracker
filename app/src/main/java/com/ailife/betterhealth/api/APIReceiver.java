@@ -1,26 +1,25 @@
-package com.ailife.betterhealth;
+package com.ailife.betterhealth.api;
 
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.Build;
 import android.os.Bundle;
 import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.ailife.betterhealth.BodyManager;
+import com.ailife.betterhealth.HWlayer;
+import com.ailife.betterhealth.HistoryUtil;
+import com.ailife.betterhealth.R;
+import com.ailife.betterhealth.SensorService;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.TimeZone;
 
 public class APIReceiver extends BroadcastReceiver {
 

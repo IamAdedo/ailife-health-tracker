@@ -1,6 +1,6 @@
-package com.ailife.betterhealth;
+package com.ailife.betterhealth.api;
 
-import static com.ailife.betterhealth.APIReceiver.ERROR_HARDWARE;
+import static com.ailife.betterhealth.api.APIReceiver.ERROR_HARDWARE;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -18,6 +18,11 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.preference.PreferenceManager;
+
+import com.ailife.betterhealth.HWlayer;
+import com.ailife.betterhealth.R;
+import com.ailife.betterhealth.SensorService;
+import com.ailife.betterhealth.heartCallBack;
 
 
 public class APIService extends Service {

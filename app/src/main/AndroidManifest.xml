@@ -65,7 +65,7 @@
         </activity>
 
         <activity
-            android:name=".HealthPermissionRequestActivity"
+            android:name=".healthConnect.HealthPermissionRequestActivity"
             android:exported="false" />
 
         <activity
@@ -81,7 +81,7 @@
             android:exported="false"
             android:foregroundServiceType="health" />
         <service
-            android:name=".APIService"
+            android:name=".api.APIService"
             android:exported="false"
             android:foregroundServiceType="health" />
 
@@ -108,7 +108,7 @@
         </receiver>
 
         <receiver
-            android:name=".APIReceiver"
+            android:name=".api.APIReceiver"
             android:label="APIReceiver"
             android:enabled="true"
             android:exported="true">

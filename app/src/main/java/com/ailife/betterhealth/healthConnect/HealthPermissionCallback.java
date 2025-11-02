@@ -1,4 +1,4 @@
-package com.ailife.betterhealth;
+package com.ailife.betterhealth.healthConnect;
 
 public interface HealthPermissionCallback {
     void onGranted();

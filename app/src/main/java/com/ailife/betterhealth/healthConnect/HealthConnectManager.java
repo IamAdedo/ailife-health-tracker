@@ -1,40 +1,26 @@
-package com.ailife.betterhealth;
+package com.ailife.betterhealth.healthConnect;
 
 import static androidx.activity.result.ActivityResultCallerKt.registerForActivityResult;
 
-import android.Manifest;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import android.widget.Toast;
 
 import androidx.activity.ComponentActivity;
-import androidx.activity.result.ActivityResultCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.health.connect.client.HealthConnectClient;
 
-import java.lang.reflect.Array;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import androidx.health.connect.client.HealthConnectClient;
-import androidx.health.connect.client.PermissionController;
+
 import androidx.health.connect.client.permission.HealthPermission;
 import androidx.health.connect.client.records.HeartRateRecord;
 import androidx.health.connect.client.records.StepsRecord;
@@ -42,22 +28,21 @@ import androidx.health.connect.client.records.OxygenSaturationRecord;
 
 import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 import static kotlin.jvm.JvmClassMappingKt.getKotlinClass;
 
 import kotlin.coroutines.Continuation;
 import kotlin.coroutines.CoroutineContext;
 import kotlin.coroutines.EmptyCoroutineContext;
-import kotlinx.coroutines.BuildersKt;
 import kotlinx.coroutines.Dispatchers;
-import androidx.activity.result.contract.ActivityResultContract;
-import androidx.health.connect.client.records.metadata.DataOrigin;
+
 import androidx.health.connect.client.records.metadata.Device;
 import androidx.health.connect.client.records.metadata.Metadata;
 import androidx.health.connect.client.response.InsertRecordsResponse;
 import androidx.health.connect.client.units.Percentage;
 import androidx.preference.PreferenceManager;
+
+import com.ailife.betterhealth.R;
 
 
 public class HealthConnectManager {
