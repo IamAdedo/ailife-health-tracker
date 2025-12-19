@@ -1,12 +1,10 @@
 package com.ailife.betterhealth;
 
-
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
-
 
 import android.os.Handler;
 import android.view.LayoutInflater;
@@ -20,7 +18,6 @@ import com.smart.cc.stepcounter.PEDOMETERALG;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
 
 public class SensorFragment extends Fragment {
     Button btnStep;
@@ -38,6 +35,7 @@ public class SensorFragment extends Fragment {
 
     Handler handler;
     Runnable runnable;
+    Runnable stepRunnable;
 
     TextView updateMain;
     TextView updateSub;
@@ -60,11 +58,11 @@ public class SensorFragment extends Fragment {
                 handler.removeCallbacks(runnable);
                 StringBuilder sb = new StringBuilder();
                 sb.append(getString(R.string.text_measuring));
-                for(int i=0;i<animateFrame;i++){
+                for (int i = 0; i < animateFrame; i++) {
                     sb.append(".");
                 }
                 animateFrame++;
-                if(animateFrame>5){
+                if (animateFrame > 5) {
                     animateFrame = 0;
                 }
                 updateSub.setText(sb.toString());
@@ -86,18 +84,18 @@ public class SensorFragment extends Fragment {
 
             @Override
             public void onInstaVal(int i, int j) {
-                if(j==0) {
+                if (j == 0) {
                     updateMain.setText(String.valueOf(i));
-                }else {
+                } else {
                     updateMain.setText(i + "/" + j);
                 }
             }
 
             @Override
             public void onStableVal(int i, int j) {
-                if(j==0) {
+                if (j == 0) {
                     updateMain.setText(String.valueOf(i));
-                }else {
+                } else {
                     updateMain.setText(i + "/" + j);
                 }
             }
@@ -138,10 +136,7 @@ public class SensorFragment extends Fragment {
 
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
 
-
         initButton();
-
-
 
         return rootView;
     }
@@ -155,42 +150,55 @@ public class SensorFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
+        if (handler != null && stepRunnable != null) {
+            handler.removeCallbacks(stepRunnable);
+        }
         HWlayer.stop(getContext());
     }
 
-    private void preloadData(){
+    private void preloadData() {
         SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        if(sp.getBoolean("settingBackgroundEnabled", false)) {
+        if (sp.getBoolean("settingBackgroundEnabled", false)) {
             tvStep.setText(String.valueOf(HistoryUtil.readTodayStep(getContext())));
-        }else{
+        } else {
             tvStep.setText(getString(R.string.logger_disabled));
         }
-        tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps(getContext()));
+
+        // Delay step sensor reading to allow sensor callback to fire first
+        stepRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (isAdded() && getContext() != null && tvStepSub != null) {
+                    tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps(getContext()));
+                }
+            }
+        };
+        handler.postDelayed(stepRunnable, 300);
+
         Date measureTime;
-        if(HistoryUtil.readLastHeart(getContext()) != 0){
+        if (HistoryUtil.readLastHeart(getContext()) != 0) {
             tvHeart.setText(String.valueOf(HistoryUtil.readLastHeart(getContext())));
-            measureTime = new Date(HistoryUtil.readLastHeartTime(getContext())*1000);
+            measureTime = new Date(HistoryUtil.readLastHeartTime(getContext()) * 1000);
             tvHeartSub.setText(getString(R.string.text_measured_at) + " " + sdf.format(measureTime));
-        }else{
+        } else {
             tvHeart.setText(getString(R.string.text_waiting));
             tvHeartSub.setText(getString(R.string.text_waiting));
         }
-        if(HistoryUtil.readLastOxygen(getContext()) != 0) {
+        if (HistoryUtil.readLastOxygen(getContext()) != 0) {
             tvOxygen.setText(String.valueOf(HistoryUtil.readLastOxygen(getContext())));
             measureTime = new Date(HistoryUtil.readLastOxygenTime(getContext()));
             tvOxygenSub.setText(getString(R.string.text_measured_at) + " " + sdf.format(measureTime));
-        }else{
+        } else {
             tvOxygen.setText(getString(R.string.text_waiting));
             tvOxygenSub.setText(getString(R.string.text_waiting));
         }
         tvPressure.setText(getString(R.string.text_waiting));
         tvPressureSub.setText(getString(R.string.text_waiting));
 
-
     }
 
-    private void initButton(){
+    private void initButton() {
         btnStep.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -200,17 +208,17 @@ public class SensorFragment extends Fragment {
         btnHeart.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!btnHeart.getText().equals(getString(R.string.btn_refresh))){
+                if (!btnHeart.getText().equals(getString(R.string.btn_refresh))) {
                     HWlayer.stop(getContext());
                     btnHeart.setText(getString(R.string.btn_refresh));
-                }else if(HWlayer.isBusy()){
+                } else if (HWlayer.isBusy()) {
                     Toast.makeText(getContext(), getString(R.string.sensor_busy), Toast.LENGTH_SHORT).show();
-                }else{
+                } else {
                     btnHeart.setText(getString(R.string.btn_stop));
                     updateMain = tvHeart;
                     updateSub = tvHeartSub;
                     runnable.run();
-                    if(!HWlayer.heartrate(getContext(), callBack)){
+                    if (!HWlayer.heartrate(getContext(), callBack)) {
                         Toast.makeText(getContext(), getString(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -219,17 +227,17 @@ public class SensorFragment extends Fragment {
         btnOxygen.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!btnOxygen.getText().equals(getString(R.string.btn_refresh))){
+                if (!btnOxygen.getText().equals(getString(R.string.btn_refresh))) {
                     HWlayer.stop(getContext());
                     btnOxygen.setText(getString(R.string.btn_refresh));
-                }else if(HWlayer.isBusy()){
+                } else if (HWlayer.isBusy()) {
                     Toast.makeText(getContext(), getString(R.string.sensor_busy), Toast.LENGTH_SHORT).show();
-                }else{
+                } else {
                     btnOxygen.setText(getString(R.string.btn_stop));
                     updateMain = tvOxygen;
                     updateSub = tvOxygenSub;
                     runnable.run();
-                    if(!HWlayer.bloodoxygen(getContext(), callBack)){
+                    if (!HWlayer.bloodoxygen(getContext(), callBack)) {
                         Toast.makeText(getContext(), getString(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -238,17 +246,17 @@ public class SensorFragment extends Fragment {
         btnPressure.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if(!btnPressure.getText().equals(getString(R.string.btn_refresh))) {
+                if (!btnPressure.getText().equals(getString(R.string.btn_refresh))) {
                     HWlayer.stop(getContext());
                     btnPressure.setText(getString(R.string.btn_refresh));
-                }else if(HWlayer.isBusy()){
+                } else if (HWlayer.isBusy()) {
                     Toast.makeText(getContext(), getString(R.string.sensor_busy), Toast.LENGTH_SHORT).show();
-                }else{
+                } else {
                     btnPressure.setText(getString(R.string.btn_stop));
                     updateMain = tvPressure;
                     updateSub = tvPressureSub;
                     runnable.run();
-                    if(!HWlayer.bloodpressure(getContext(), callBack)){
+                    if (!HWlayer.bloodpressure(getContext(), callBack)) {
                         Toast.makeText(getContext(), getString(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
                     }
                 }
