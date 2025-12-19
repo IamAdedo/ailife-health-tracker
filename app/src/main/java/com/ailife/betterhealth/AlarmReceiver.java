@@ -18,14 +18,13 @@ public class AlarmReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         // Reschedule next alarm
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if(!sp.getBoolean("settingResetSensor", false)){
+        if (!sp.getBoolean("settingResetSensor", false)) {
             return;
         }
         AlarmReceiver.scheduleDailyAlarm(context);
 
-        HWlayer hWlayer = new HWlayer();
-        hWlayer.init(context);
-        hWlayer.resetSteps(context);
+        HWlayer hWlayer = HWlayer.getInstance(context);
+        hWlayer.resetSteps();
     }
 
     public static void scheduleDailyAlarm(Context context) {

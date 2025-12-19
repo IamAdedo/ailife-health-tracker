@@ -36,7 +36,6 @@ import java.util.List;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
 
-
     private BroadcastReceiver receiver;
 
     @Override
@@ -52,18 +51,18 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         pref.setSummary(pInfo.versionName);
 
         final Preference theme = findPreference("settingTheme");
-        if(theme != null) {
+        if (theme != null) {
             theme.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final String value = (String) newVal;
-                    if(value.equals("1")) {
+                    if (value.equals("1")) {
                         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                    }else if(value.equals("2")){
+                    } else if (value.equals("2")) {
                         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-                    }else if(value.equals("3")){
+                    } else if (value.equals("3")) {
                         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY);
-                    }else{
+                    } else {
                         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
                     }
                     recreate(getActivity());
@@ -73,14 +72,15 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         final Preference reset = findPreference("settingResetSensor");
-        if(reset != null) {
+        if (reset != null) {
             reset.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final boolean value = (boolean) newVal;
-                    if(value){
+                    if (value) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            AlarmManager alarmManager = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
+                            AlarmManager alarmManager = (AlarmManager) getContext()
+                                    .getSystemService(Context.ALARM_SERVICE);
                             if (!alarmManager.canScheduleExactAlarms()) {
                                 startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
                                 return false;
@@ -95,22 +95,22 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         final Preference pedometer = findPreference("settingStepSensor");
-        if(pedometer != null) {
+        if (pedometer != null) {
             pedometer.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final String value = (String) newVal;
-                    if(value.equals(HWlayer.FAKESTEP)){
-                        if(noBatteryOptimization()) {
+                    if (value.equals(HWlayer.FAKESTEP)) {
+                        if (noBatteryOptimization()) {
                             if (!PedometerService.isRunning) {
                                 getContext().startService(new Intent(getContext(), PedometerService.class));
                             }
                             return true;
-                        }else{
+                        } else {
                             return false;
                         }
-                    }else{
-                        if(PedometerService.isRunning) {
+                    } else {
+                        if (PedometerService.isRunning) {
                             getContext().stopService(new Intent(getContext(), PedometerService.class));
                         }
                     }
@@ -120,12 +120,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         final Preference logger = findPreference("settingBackgroundEnabled");
-        if(logger != null) {
+        if (logger != null) {
             logger.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final boolean value = (boolean) newVal;
-                    if(value){
+                    if (value) {
                         return noBatteryOptimization() && postNotification(getContext());
                     }
                     return true;
@@ -133,12 +133,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             });
         }
         final Preference autostart = findPreference("settingStartOnBoot");
-        if(autostart != null) {
+        if (autostart != null) {
             autostart.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final boolean value = (boolean) newVal;
-                    if(value){
+                    if (value) {
                         return noBatteryOptimization();
                     }
                     return true;
@@ -147,12 +147,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             });
         }
         final Preference api = findPreference("settingSensorApi");
-        if(api != null) {
+        if (api != null) {
             api.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final boolean value = (boolean) newVal;
-                    if(value){
+                    if (value) {
                         return noBatteryOptimization();
                     }
                     return true;
@@ -161,12 +161,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             });
         }
         final Preference healthConnect = findPreference("settingHealthConnect");
-        if(healthConnect != null) {
+        if (healthConnect != null) {
             healthConnect.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newVal) {
                     final boolean value = (boolean) newVal;
-                    if(value){
+                    if (value) {
                         HealthConnectManager healthConnectManager = new HealthConnectManager();
                         healthConnectManager.getPermission(getActivity(), new HealthPermissionCallback() {
                             @Override
@@ -174,7 +174,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                                 getActivity().runOnUiThread(new Runnable() {
                                     @Override
                                     public void run() {
-                                        SwitchPreferenceCompat spc = (SwitchPreferenceCompat) findPreference("settingHealthConnect");
+                                        SwitchPreferenceCompat spc = (SwitchPreferenceCompat) findPreference(
+                                                "settingHealthConnect");
                                         spc.setChecked(true);
                                     }
                                 });
@@ -198,7 +199,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
             }
         };
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getContext().registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         }
 
@@ -216,7 +217,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 return true;
             case "aboutdev":
                 try {
-                    Intent myIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(getContext().getString(R.string.dev_link)));
+                    Intent myIntent = new Intent(Intent.ACTION_VIEW,
+                            Uri.parse(getContext().getString(R.string.dev_link)));
                     startActivity(myIntent);
                 } catch (ActivityNotFoundException e) {
                     e.printStackTrace();
@@ -225,8 +227,10 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             case "copysensorlist":
                 SensorManager sensorManager = (SensorManager) getContext().getSystemService(Context.SENSOR_SERVICE);
                 List<Sensor> sensorlist = sensorManager.getSensorList(Sensor.TYPE_ALL);
-                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                android.content.ClipData clip = android.content.ClipData.newPlainText("label","sensor list:  " + sensorlist);
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getContext()
+                        .getSystemService(Context.CLIPBOARD_SERVICE);
+                android.content.ClipData clip = android.content.ClipData.newPlainText("label",
+                        "sensor list:  " + sensorlist);
                 clipboard.setPrimaryClip(clip);
                 Toast.makeText(getContext(), getContext().getString(R.string.clipboard), Toast.LENGTH_SHORT).show();
 
@@ -246,9 +250,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
                 return true;
             case "resetSensor":
-                HWlayer hWlayer = new HWlayer();
-                hWlayer.init(getContext());
-                hWlayer.resetSteps(getContext());
+                HWlayer hWlayer = HWlayer.getInstance(getContext());
+                hWlayer.resetSteps();
                 Toast.makeText(getContext(), getString(R.string.sensor_reset), Toast.LENGTH_SHORT).show();
                 return true;
             default:
@@ -261,7 +264,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onStop() {
         super.onStop();
 
-        if(receiver != null) {
+        if (receiver != null) {
             getContext().unregisterReceiver(receiver);
             receiver = null;
         }
@@ -273,7 +276,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         getActivity().getTheme().applyStyle(R.style.AppTheme, true);
     }
 
-    private boolean noBatteryOptimization(){
+    private boolean noBatteryOptimization() {
         Intent intent = new Intent();
         String packageName = getContext().getPackageName();
         PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
@@ -282,17 +285,19 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             intent.setData(Uri.parse("package:" + packageName));
             startActivity(intent);
             return false;
-        }else{
+        } else {
             return true;
         }
     }
 
-    public boolean postNotification(Context context){
-        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU){
+    public boolean postNotification(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return true;
         }
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+        if (ContextCompat.checkSelfPermission(context,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                    2);
             return false;
         }
         return true;

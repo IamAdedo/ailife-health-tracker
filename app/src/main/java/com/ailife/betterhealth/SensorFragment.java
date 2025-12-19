@@ -45,12 +45,12 @@ public class SensorFragment extends Fragment {
     int animation = 0;
     int animateFrame = 0;
 
-    HWlayer hwlayer = new HWlayer();
+    HWlayer hwlayer;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        hwlayer.init(getContext());
+        hwlayer = HWlayer.getInstance(getContext());
         handler = new Handler();
         runnable = new Runnable() {
             @Override
@@ -170,7 +170,7 @@ public class SensorFragment extends Fragment {
             @Override
             public void run() {
                 if (isAdded() && getContext() != null && tvStepSub != null) {
-                    tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps(getContext()));
+                    tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps());
                 }
             }
         };
@@ -202,7 +202,7 @@ public class SensorFragment extends Fragment {
         btnStep.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps(getContext()));
+                tvStepSub.setText(getString(R.string.text_raw_step) + " " + hwlayer.steps());
             }
         });
         btnHeart.setOnClickListener(new View.OnClickListener() {

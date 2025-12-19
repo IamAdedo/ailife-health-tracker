@@ -45,68 +45,74 @@ public class SensorService extends Service {
     Runnable measureRunnable;
     Handler measureHandler;
     int errorcount;
-    int[] buffer={0,0,0,0,0,0,0,0,0,0,0};
+    int[] buffer = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     int steps;
-    int previoussteps=65536;
+    int previoussteps = 65536;
     int heartrate;
     int oxygen;
-    boolean finished=true;
+    boolean finished = true;
     static boolean isRunning = false;
     StringBuilder debugInfo;
+
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
         return null;
     }
 
-    HWlayer hwlayer = new HWlayer();
-
+    HWlayer hwlayer;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG,"foreground service started");
+        Log.d(TAG, "foreground service started");
         createNotificationChannel();
         startForeground(1, getNotification());
-        hwlayer.init(getApplicationContext());
+        hwlayer = HWlayer.getInstance(getApplicationContext());
         isRunning = true;
         measureHandler = new Handler();
-        measureRunnable = new Runnable(){
+        measureRunnable = new Runnable() {
             @Override
             public void run() {
                 measureBloodOxygen();
             }
         };
         m_Handler = new Handler();
-        mRunnable = new Runnable(){
+        mRunnable = new Runnable() {
             @Override
             public void run() {
                 debugInfo = new StringBuilder();
-                if(finished && !HWlayer.isBusy()) {
-                    BatteryManager batteryManager = (BatteryManager) getApplicationContext().getSystemService(Context.BATTERY_SERVICE);
+                if (finished && !HWlayer.isBusy()) {
+                    BatteryManager batteryManager = (BatteryManager) getApplicationContext()
+                            .getSystemService(Context.BATTERY_SERVICE);
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                    if(sp.getBoolean("settingChargingDetection", false)&&
-                            batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_DISCHARGING&&
-                            batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS)!=BatteryManager.BATTERY_STATUS_UNKNOWN) {
+                    if (sp.getBoolean("settingChargingDetection", false) &&
+                            batteryManager.getIntProperty(
+                                    batteryManager.BATTERY_PROPERTY_STATUS) != BatteryManager.BATTERY_STATUS_DISCHARGING
+                            &&
+                            batteryManager.getIntProperty(
+                                    batteryManager.BATTERY_PROPERTY_STATUS) != BatteryManager.BATTERY_STATUS_UNKNOWN) {
 
                         builder.setContentTitle(getText(R.string.notification_charging));
-                        if(sp.getBoolean("settingDebugService", false)){
-                            builder.setContentText(getString(R.string.debug_charging)+batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS));
+                        if (sp.getBoolean("settingDebugService", false)) {
+                            builder.setContentText(getString(R.string.debug_charging)
+                                    + batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS));
                         }
                         NotificationManager notificationManager = getSystemService(NotificationManager.class);
                         notificationManager.notify(1, builder.build());
-                    }else {
+                    } else {
                         finished = false;
                         steps = oxygen = heartrate = 0;
-                        Set<String> modes = sp.getStringSet("settingLogType", new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
-                        //------------------step-----------------//
+                        Set<String> modes = sp.getStringSet("settingLogType",
+                                new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
+                        // ------------------step-----------------//
                         if (modes.contains("steps")) {
-                            int currentsteps = hwlayer.steps(getApplicationContext());
+                            int currentsteps = hwlayer.steps();
                             if (previoussteps > 65535) {
                                 steps = 0;
                             } else {
                                 if (previoussteps > currentsteps) {
                                     if (previoussteps > 60000) {
-                                        steps = (65536 - previoussteps) + currentsteps;//overflow
+                                        steps = (65536 - previoussteps) + currentsteps;// overflow
                                     }
                                 } else {
                                     steps = currentsteps - previoussteps;
@@ -124,7 +130,7 @@ public class SensorService extends Service {
                             previoussteps = currentsteps;
 
                         }
-                        //-------------heart--------------//
+                        // -------------heart--------------//
                         if (modes.contains("heartrate")) {
                             measureHeartRate();
                         } else if (modes.contains("bloodoxygen")) {
@@ -133,21 +139,27 @@ public class SensorService extends Service {
                             setFinished();
                         }
                     }
-                }else{
+                } else {
                     debugInfo.append("previous task is not finished");
                 }
-                //------------------loop-----------------//
+                // ------------------loop-----------------//
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
                 m_Handler.removeCallbacksAndMessages(null);
-                m_Handler.postDelayed(mRunnable, Integer.parseInt(sp.getString("settingLogInterval", "15"))* 60000L);// move this inside the run method
+                m_Handler.postDelayed(mRunnable, Integer.parseInt(sp.getString("settingLogInterval", "15")) * 60000L);// move
+                                                                                                                      // this
+                                                                                                                      // inside
+                                                                                                                      // the
+                                                                                                                      // run
+                                                                                                                      // method
             }
         };
         mRunnable.run(); // missing
         return START_STICKY;
     }
+
     @Override
-    public void onDestroy(){
-        if(m_Handler != null) {
+    public void onDestroy() {
+        if (m_Handler != null) {
             m_Handler.removeCallbacksAndMessages(null);
         }
         HWlayer.stop(this);
@@ -156,11 +168,11 @@ public class SensorService extends Service {
         if (measureHandler != null) {
             measureHandler.removeCallbacksAndMessages(null);
         }
-        Log.d(TAG,"foreground service stopped");
+        Log.d(TAG, "foreground service stopped");
         isRunning = false;
     }
 
-    private void measureHeartRate(){
+    private void measureHeartRate() {
         HWlayer.heartrate(getApplicationContext(), new heartCallBack() {
             @Override
             public void onError() {
@@ -185,10 +197,11 @@ public class SensorService extends Service {
             @Override
             public void onStop() {
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                Set<String> modes = sp.getStringSet("settingLogType",new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
+                Set<String> modes = sp.getStringSet("settingLogType",
+                        new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
                 if (modes.contains("bloodoxygen")) {
                     measureHandler.postDelayed(measureRunnable, 500);
-                }else{
+                } else {
                     setFinished();
                 }
             }
@@ -200,7 +213,7 @@ public class SensorService extends Service {
         });
     }
 
-    private void measureBloodOxygen(){
+    private void measureBloodOxygen() {
         HWlayer.bloodoxygen(getApplicationContext(), new heartCallBack() {
             @Override
             public void onError() {
@@ -234,7 +247,7 @@ public class SensorService extends Service {
         });
     }
 
-    private void setFinished(){
+    private void setFinished() {
         Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
         debugInfo.append(getString(R.string.debug_time));
         Calendar calendar = Calendar.getInstance();
@@ -247,29 +260,31 @@ public class SensorService extends Service {
         updateNotification();
         updateWidget();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        if(sp.getBoolean("settingHeartRateWarning", false)&&heartrate!=0){
-            if(heartrate>Integer.parseInt(sp.getString("settingHeartHigh", "160"))){
-                Log.d("heart", heartrate+"high");
-                NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (sp.getBoolean("settingHeartRateWarning", false) && heartrate != 0) {
+            if (heartrate > Integer.parseInt(sp.getString("settingHeartHigh", "160"))) {
+                Log.d("heart", heartrate + "high");
+                NotificationManager notificationManager = (NotificationManager) getSystemService(
+                        Context.NOTIFICATION_SERVICE);
                 NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), "5")
                         .setSmallIcon(R.drawable.ic_notification)
                         .setContentTitle(getString(R.string.heart_warning_title))
-                        .setContentText(getString(R.string.heart_warning_high)+heartrate)
+                        .setContentText(getString(R.string.heart_warning_high) + heartrate)
                         .setPriority(NotificationCompat.PRIORITY_MAX);
                 notificationManager.notify(5, builder.build());
-            }else if(heartrate<Integer.parseInt(sp.getString("settingHeartLow", "50"))){
-                Log.d("heart", heartrate+"low");
-                NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            } else if (heartrate < Integer.parseInt(sp.getString("settingHeartLow", "50"))) {
+                Log.d("heart", heartrate + "low");
+                NotificationManager notificationManager = (NotificationManager) getSystemService(
+                        Context.NOTIFICATION_SERVICE);
                 NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), "5")
                         .setSmallIcon(R.drawable.ic_notification)
                         .setContentTitle(getString(R.string.heart_warning_title))
-                        .setContentText(getString(R.string.heart_warning_low)+heartrate)
+                        .setContentText(getString(R.string.heart_warning_low) + heartrate)
                         .setPriority(NotificationCompat.PRIORITY_MAX);
                 notificationManager.notify(5, builder.build());
             }
 
         }
-        finished=true;
+        finished = true;
     }
 
     private void createNotificationChannel() {
@@ -277,28 +292,26 @@ public class SensorService extends Service {
             NotificationChannel serviceChannel = new NotificationChannel(
                     "1",
                     "foreground service notification",
-                    NotificationManager.IMPORTANCE_MIN
-            );
+                    NotificationManager.IMPORTANCE_MIN);
             NotificationChannel warningChannel = new NotificationChannel(
                     "5",
                     "heartrate warning notification",
-                    NotificationManager.IMPORTANCE_HIGH
-            );
+                    NotificationManager.IMPORTANCE_HIGH);
             warningChannel.enableVibration(true);
             warningChannel.setBypassDnd(true);
             warningChannel.enableLights(true);
-            NotificationManager manager =
-                    getSystemService(NotificationManager.class);
+            NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(serviceChannel);
             manager.createNotificationChannel(warningChannel);
         }
     }
+
     private Notification getNotification() {
         Intent notificationIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(this, 0,
                 notificationIntent,
                 PendingIntent.FLAG_IMMUTABLE);
-                builder = new NotificationCompat.Builder(this, "1")
+        builder = new NotificationCompat.Builder(this, "1")
                 .setContentTitle(getApplicationContext().getString(R.string.notification_waiting_data))
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentIntent(pendingIntent)
@@ -308,14 +321,18 @@ public class SensorService extends Service {
         }
         return builder.build();
     }
-    private void updateNotification(){
+
+    private void updateNotification() {
         StringBuilder notification = new StringBuilder();
 
         int totalsteps = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
+            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(),
+                    LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
 
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(), (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()), System.currentTimeMillis() / 1000L);
+            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
+                    (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()),
+                    System.currentTimeMillis() / 1000L);
 
             for (JSONObject jsonobj : arraylist) {
                 try {
@@ -328,25 +345,25 @@ public class SensorService extends Service {
         notification.append(getApplicationContext().getString(R.string.notification_step));
         notification.append(totalsteps);
         notification.append(" ");
-        if(heartrate!=0){
+        if (heartrate != 0) {
             notification.append(getApplicationContext().getString(R.string.notification_hr));
             notification.append(heartrate);
         }
         notification.append(" ");
-        if(oxygen!=0){
+        if (oxygen != 0) {
             notification.append(getApplicationContext().getString(R.string.notification_oxygen));
             notification.append(oxygen);
         }
         builder.setContentTitle(notification);
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        if(sp.getBoolean("settingDebugService", false)){
+        if (sp.getBoolean("settingDebugService", false)) {
             builder.setContentText(debugInfo.toString());
         }
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
         notificationManager.notify(1, builder.build());
     }
 
-    private void updateWidget(){
+    private void updateWidget() {
         Intent intent = new Intent(this, Widget.class);
         intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
         int[] ids = AppWidgetManager.getInstance(getApplication())
@@ -355,7 +372,7 @@ public class SensorService extends Service {
         sendBroadcast(intent);
     }
 
-    public static boolean isRunning(){
+    public static boolean isRunning() {
         return isRunning;
     }
 }
