@@ -22,6 +22,7 @@ import android.widget.Button;
 import android.widget.DatePicker;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -63,6 +64,7 @@ public class HistoryFragment extends Fragment {
     TextView tvdeep;
     TextView tvsleepUnavail;
     TextView tvStepGoal;
+    ProgressBar loadingProgress;
 
     View view;
     View sleepView;
@@ -78,21 +80,20 @@ public class HistoryFragment extends Fragment {
     LineChart oxygenchart;
     LineChart sleepchart;
 
-    ArrayList<JSONObject> arraylist ;
+    ArrayList<JSONObject> arraylist;
     int totalsteps = 0;
-    long i=0;
+    long i = 0;
     long starttime = 0;
     long endtime = 0;
     long duration = 0;
     long hreccumulator = 0;
     long oxygencumulator = 0;
-    int validhr=0;
-    int validoxygen=0;
+    int validhr = 0;
+    int validoxygen = 0;
     int hrMax = 0;
     int hrMin = 0;
     int oxygenMax = 0;
     int oxygenMin = 0;
-
 
     int historymode = 0;
     int timemode = 24;
@@ -127,6 +128,7 @@ public class HistoryFragment extends Fragment {
         view = (ScrollView) rootView.findViewById(R.id.scrollView);
         sleepView = (View) rootView.findViewById(R.id.sleepLayout);
         tvStepGoal = (TextView) rootView.findViewById(R.id.stepGoal);
+        loadingProgress = (ProgressBar) rootView.findViewById(R.id.loading_progress);
 
         PopupMenu modeMenu = new PopupMenu(rootView.getContext(), btype);
         modeMenu.getMenuInflater().inflate(R.menu.history_mode_menu, modeMenu.getMenu());
@@ -143,7 +145,7 @@ public class HistoryFragment extends Fragment {
                 return true;
             }
         });
-        PopupMenu timeMenu = new PopupMenu(rootView.getContext(),btype);
+        PopupMenu timeMenu = new PopupMenu(rootView.getContext(), btype);
         timeMenu.getMenuInflater().inflate(R.menu.history_times_menu, timeMenu.getMenu());
         timeMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
@@ -155,47 +157,47 @@ public class HistoryFragment extends Fragment {
                     timemode = 2;
                 } else if (itemId == R.id.menu_3h) {
                     timemode = 3;
-                }else if (itemId == R.id.menu_4h) {
+                } else if (itemId == R.id.menu_4h) {
                     timemode = 4;
-                }else if (itemId == R.id.menu_5h) {
+                } else if (itemId == R.id.menu_5h) {
                     timemode = 5;
-                }else if (itemId == R.id.menu_6h) {
+                } else if (itemId == R.id.menu_6h) {
                     timemode = 6;
-                }else if (itemId == R.id.menu_7h) {
+                } else if (itemId == R.id.menu_7h) {
                     timemode = 7;
-                }else if (itemId == R.id.menu_8h) {
+                } else if (itemId == R.id.menu_8h) {
                     timemode = 8;
-                }else if (itemId == R.id.menu_9h) {
+                } else if (itemId == R.id.menu_9h) {
                     timemode = 9;
-                }else if (itemId == R.id.menu_10h) {
+                } else if (itemId == R.id.menu_10h) {
                     timemode = 10;
                 } else if (itemId == R.id.menu_11h) {
                     timemode = 11;
                 } else if (itemId == R.id.menu_12h) {
                     timemode = 12;
-                }else if (itemId == R.id.menu_13h) {
+                } else if (itemId == R.id.menu_13h) {
                     timemode = 13;
-                }else if (itemId == R.id.menu_14h) {
+                } else if (itemId == R.id.menu_14h) {
                     timemode = 14;
-                }else if (itemId == R.id.menu_15h) {
+                } else if (itemId == R.id.menu_15h) {
                     timemode = 15;
-                }else if (itemId == R.id.menu_16h) {
+                } else if (itemId == R.id.menu_16h) {
                     timemode = 16;
-                }else if (itemId == R.id.menu_17h) {
+                } else if (itemId == R.id.menu_17h) {
                     timemode = 17;
-                }else if (itemId == R.id.menu_18h) {
+                } else if (itemId == R.id.menu_18h) {
                     timemode = 18;
-                }else if (itemId == R.id.menu_19h) {
+                } else if (itemId == R.id.menu_19h) {
                     timemode = 19;
-                }else if (itemId == R.id.menu_20h) {
+                } else if (itemId == R.id.menu_20h) {
                     timemode = 20;
-                }else if (itemId == R.id.menu_21h) {
+                } else if (itemId == R.id.menu_21h) {
                     timemode = 21;
-                }else if (itemId == R.id.menu_22h) {
+                } else if (itemId == R.id.menu_22h) {
                     timemode = 22;
-                }else if (itemId == R.id.menu_23h) {
+                } else if (itemId == R.id.menu_23h) {
                     timemode = 23;
-                }else if (itemId == R.id.menu_24h) {
+                } else if (itemId == R.id.menu_24h) {
                     timemode = 24;
                 }
                 updatePage();
@@ -204,27 +206,28 @@ public class HistoryFragment extends Fragment {
             }
         });
 
-
         btime.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(historymode==0) {
+                if (historymode == 0) {
                     Calendar calender = Calendar.getInstance();
-                    DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(), R.style.AppCompatDialog, new DatePickerDialog.OnDateSetListener() {
-                        @Override
-                        public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
-                            Calendar calendar2 = Calendar.getInstance();
-                            calendar2.set(year, month, dayOfMonth, 0, 0, 0);
-                            calendar2.set(Calendar.MILLISECOND, 0); // Ensure milliseconds are zero
-                            datemode = calendar2.getTimeInMillis()/1000;
-                            datemodeyear = year;
-                            datemodemonth = month;
-                            datemodeday = dayOfMonth;
-                            updatePage();
-                        }
-                    }, calender.get(Calendar.YEAR),calender.get(Calendar.MONTH),calender.get(Calendar.DAY_OF_MONTH));
+                    DatePickerDialog datePickerDialog = new DatePickerDialog(getContext(), R.style.AppCompatDialog,
+                            new DatePickerDialog.OnDateSetListener() {
+                                @Override
+                                public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
+                                    Calendar calendar2 = Calendar.getInstance();
+                                    calendar2.set(year, month, dayOfMonth, 0, 0, 0);
+                                    calendar2.set(Calendar.MILLISECOND, 0); // Ensure milliseconds are zero
+                                    datemode = calendar2.getTimeInMillis() / 1000;
+                                    datemodeyear = year;
+                                    datemodemonth = month;
+                                    datemodeday = dayOfMonth;
+                                    updatePage();
+                                }
+                            }, calender.get(Calendar.YEAR), calender.get(Calendar.MONTH),
+                            calender.get(Calendar.DAY_OF_MONTH));
                     datePickerDialog.show();
-                }else{
+                } else {
                     timeMenu.show();
                 }
             }
@@ -243,68 +246,351 @@ public class HistoryFragment extends Fragment {
         datemodeday = calendar.get(Calendar.DAY_OF_MONTH);
         calendar2.set(datemodeyear, datemodemonth, datemodeday, 0, 0, 0);
         calendar2.set(Calendar.MILLISECOND, 0); // Ensure milliseconds are zero
-        datemode = calendar2.getTimeInMillis()/1000;
+        datemode = calendar2.getTimeInMillis() / 1000;
 
         updatePage();
-
-
 
         return rootView;
     }
 
-    private void updatePage(){
+    private void updatePage() {
+        if (getContext() == null)
+            return;
+
         hrchart.clear();
         stepchart.clear();
         oxygenchart.clear();
 
-        if(historymode==0) {
-            btype.setText(getString(R.string.button_date));
-            Calendar calender = Calendar.getInstance();
-            if(datemodeyear==calender.get(Calendar.YEAR) && datemodemonth==calender.get(Calendar.MONTH) && datemodeday ==calender.get(Calendar.DAY_OF_MONTH)){
-                btime.setText(getString(R.string.button_today));
-                perfectStart = datemode;
-                perfectEnd = System.currentTimeMillis() / 1000L;
+        loadingProgress.setVisibility(View.VISIBLE);
+        view.setVisibility(View.GONE);
+        nodata.setVisibility(View.GONE);
+        btype.setEnabled(false);
+        btime.setEnabled(false);
+
+        final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+        final boolean sleepDetectEnabled = sp.getBoolean("settingSleepDetect", false);
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                long start, end;
+                String typeText, timeText;
+
+                if (historymode == 0) {
+                    typeText = getString(R.string.button_date);
+                    Calendar calender = Calendar.getInstance();
+                    if (datemodeyear == calender.get(Calendar.YEAR) && datemodemonth == calender.get(Calendar.MONTH)
+                            && datemodeday == calender.get(Calendar.DAY_OF_MONTH)) {
+                        timeText = getString(R.string.button_today);
+                        start = datemode;
+                        end = System.currentTimeMillis() / 1000L;
+                    } else {
+                        timeText = datemodeyear + "/" + (datemodemonth + 1) + "/" + datemodeday;
+                        start = datemode;
+                        end = datemode + 86400;
+                    }
+                } else {
+                    typeText = getString(R.string.button_pass);
+                    timeText = timemode + getString(R.string.button_hour);
+                    start = (System.currentTimeMillis() / 1000L) - (3600L * timemode);
+                    end = System.currentTimeMillis() / 1000L;
+                }
+
+                perfectStart = start;
+                perfectEnd = end;
                 arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
-            }else {
-                btime.setText(datemodeyear + "/" + (datemodemonth + 1) + "/" + datemodeday);
-                perfectStart = datemode;
-                perfectEnd = datemode + 86400;
-                arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
+
+                final boolean hasData = readData();
+                if (hasData) {
+                    // Logic moved to updateMiscUI which runs on UI thread
+                }
+
+                // Prepare sleep data if enabled
+                final SleepProcessor[] sleepProcessorArr = new SleepProcessor[1];
+                final boolean[] sleepDataAvailable = { false };
+                if (sleepDetectEnabled && historymode == 0) {
+                    String dayStart = sp.getString("settingDayStart", "15:00");
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        try {
+                            LocalTime localTime = LocalTime.parse(dayStart, DateTimeFormatter.ofPattern("HH:mm"));
+                            int hour = localTime.get(ChronoField.CLOCK_HOUR_OF_DAY);
+                            int minute = localTime.get(ChronoField.MINUTE_OF_HOUR);
+                            Calendar calendar = Calendar.getInstance();
+                            calendar.set(datemodeyear, datemodemonth, datemodeday, hour, minute, 0);
+                            calendar.set(Calendar.MILLISECOND, 0);
+                            long sleepStop = calendar.getTimeInMillis() / 1000;
+                            long sleepStart = sleepStop - 86400;
+                            ArrayList<JSONObject> sleepArray = Logger.getInstance().readLog(getContext(), sleepStart,
+                                    sleepStop);
+                            if (!sleepArray.isEmpty()) {
+                                sleepProcessorArr[0] = new SleepProcessor(getContext(), sleepArray);
+                                if (sleepProcessorArr[0].findSleepTime()) {
+                                    sleepProcessorArr[0].doClassification();
+                                    sleepDataAvailable[0] = true;
+                                }
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+
+                final String finalTypeText = typeText;
+                final String finalTimeText = timeText;
+
+                if (getActivity() == null)
+                    return;
+                getActivity().runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        btype.setText(finalTypeText);
+                        btime.setText(finalTimeText);
+
+                        if (datemode >= System.currentTimeMillis() / 1000L) {
+                            showWarning(getString(R.string.error_dialog_title),
+                                    getString(R.string.error_future_date_selected));
+                            loadingProgress.setVisibility(View.GONE);
+                            btype.setEnabled(true);
+                            btime.setEnabled(true);
+                            return;
+                        }
+
+                        if (hasData) {
+                            nodata.setVisibility(View.GONE);
+                            view.setVisibility(View.VISIBLE);
+                            updateMiscUI();
+                            drawChart();
+                        } else {
+                            nodata.setVisibility(View.VISIBLE);
+                            view.setVisibility(View.GONE);
+                        }
+
+                        if (sleepDetectEnabled) {
+                            updateSleepUI(sleepProcessorArr[0], sleepDataAvailable[0]);
+                        } else {
+                            tvsleepUnavail.setVisibility(View.GONE);
+                            sleepView.setVisibility(View.GONE);
+                        }
+
+                        loadingProgress.setVisibility(View.GONE);
+                        btype.setEnabled(true);
+                        btime.setEnabled(true);
+                    }
+                });
             }
-
-        }else{
-            btype.setText(getString(R.string.button_pass));
-            btime.setText(timemode + getString(R.string.button_hour));
-            perfectStart = (System.currentTimeMillis() / 1000L)-(3600L * timemode);
-            perfectEnd = System.currentTimeMillis() / 1000L;
-            arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
-        }
-        if(datemode>=System.currentTimeMillis() / 1000L){
-            showWarning(getString(R.string.error_dialog_title), getString(R.string.error_future_date_selected));
-            return;
-        }
-        if(readData()) {
-            nodata.setVisibility(View.GONE);
-            view.setVisibility(View.VISIBLE);
-            calculatemisc();
-            drawChart();
-        }else{
-            nodata.setVisibility(View.VISIBLE);
-            view.setVisibility(View.GONE);
-        }
-
-
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        if(sp.getBoolean("settingSleepDetect", false)){
-            showSleepData();
-        }
-
+        }).start();
     }
 
+    private void calculatemisc() {
+        // This method is now empty or renamed because its logic
+        // was moved to updateMiscUI to ensure UI thread safety.
+        // It's kept here just to fix the compilation error if any other part calls it,
+        // although in the current async implementation, calculation happens during
+        // updateMiscUI.
+    }
 
+    private void updateMiscUI() {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+        double distance = BodyManager.getStepDistance(getContext(), totalsteps);
+        double energy = BodyManager.getStepCalories(getContext(), totalsteps);
 
-    private boolean readData(){
-        if(arraylist.isEmpty()){
+        StringBuilder sb = new StringBuilder();
+        sb.append(totalsteps).append(" ").append(getString(R.string.total_step)).append(", ")
+                .append(String.format("%.3f", distance)).append(" ").append(getString(R.string.total_distance))
+                .append(", ")
+                .append(String.format("%.2f", energy)).append(" ").append(getString(R.string.total_energy));
+        totalstep.setText(sb.toString());
+
+        if (historymode == 0) {
+            tvStepGoal.setVisibility(View.VISIBLE);
+            sb = new StringBuilder();
+            sb.append(getString(R.string.step_goal_1)).append(" ")
+                    .append((int) (100 * totalsteps / Integer.parseInt(sp.getString("settingStepTarget", "10000"))))
+                    .append(getString(R.string.step_goal_2));
+            tvStepGoal.setText(sb.toString());
+        } else {
+            tvStepGoal.setVisibility(View.GONE);
+        }
+
+        sb = new StringBuilder();
+        sb.append(getString(R.string.data_entries)).append(" ").append(arraylist.size()).append(", ")
+                .append(getString(R.string.valid_heart_rate)).append(" ").append(validhr).append(", ")
+                .append(getString(R.string.valid_blood_oxygen)).append(" ").append(validoxygen);
+        summary.setText(sb.toString());
+
+        if (validhr > 0) {
+            sb = new StringBuilder();
+            sb.append(getString(R.string.average)).append(" ").append(hreccumulator / validhr);
+            if (hrMax > hrMin) {
+                sb.append(", ").append(getString(R.string.Max)).append(" ").append(hrMax)
+                        .append(", ").append(getString(R.string.Min)).append(" ").append(hrMin);
+            }
+            heartrateavg.setText(sb.toString());
+        } else {
+            heartrateavg.setText("");
+        }
+
+        if (validoxygen > 0) {
+            sb = new StringBuilder();
+            sb.append(getString(R.string.average)).append(" ").append(oxygencumulator / validoxygen);
+            if (oxygenMax > oxygenMin) {
+                sb.append(", ").append(getString(R.string.Max)).append(" ").append(oxygenMax)
+                        .append(", ").append(getString(R.string.Min)).append(" ").append(oxygenMin);
+            }
+            oxygenavg.setText(sb.toString());
+        } else {
+            oxygenavg.setText("");
+        }
+    }
+
+    private void updateSleepUI(SleepProcessor sleepProcessor, boolean dataAvailable) {
+        if (historymode == 1) {
+            tvsleepUnavail.setVisibility(View.VISIBLE);
+            tvsleepUnavail.setText(getString(R.string.sleep_wrong_mode));
+            sleepView.setVisibility(View.GONE);
+            return;
+        }
+
+        if (!dataAvailable || sleepProcessor == null) {
+            tvsleepUnavail.setVisibility(View.VISIBLE);
+            tvsleepUnavail.setText(getString(R.string.sleep_data_unavailable));
+            sleepView.setVisibility(View.GONE);
+            return;
+        }
+
+        tvsleepUnavail.setVisibility(View.GONE);
+        sleepView.setVisibility(View.VISIBLE);
+
+        SimpleDateFormat format = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
+        long sleepTime = sleepProcessor.getSleepTime() * 1000L;
+        long wakeTime = sleepProcessor.getWakeTime() * 1000L;
+        long duration = (wakeTime - sleepTime) / 60000L;
+
+        StringBuilder str = new StringBuilder();
+        str.append(format.format(new Date(sleepTime))).append(" ~ ").append(format.format(new Date(wakeTime)))
+                .append(" (").append(duration / 60).append("H").append(duration % 60).append("m)");
+        tvsleepTime.setText(str.toString());
+
+        tvawake.setText(getString(R.string.awake) + ":  " + (sleepProcessor.getAwakeTime() / 3600) + "H"
+                + ((sleepProcessor.getAwakeTime() / 60) % 60) + "m");
+        tvrem.setText(getString(R.string.rem) + ":  " + (sleepProcessor.getRemTime() / 3600) + "H"
+                + ((sleepProcessor.getRemTime() / 60) % 60) + "m");
+        tvlight.setText(getString(R.string.light_sleep) + ":  " + (sleepProcessor.getLightTime() / 3600) + "H"
+                + ((sleepProcessor.getLightTime() / 60) % 60) + "m");
+        tvdeep.setText(getString(R.string.deep_sleep) + ":  " + (sleepProcessor.getDeepTime() / 3600) + "H"
+                + ((sleepProcessor.getDeepTime() / 60) % 60) + "m");
+
+        drawSleepChart(sleepProcessor);
+    }
+
+    private void drawSleepChart(SleepProcessor sleepProcessor) {
+        ArrayList<JSONObject> processedList = sleepProcessor.getResult();
+        ArrayList<Entry> awakeEntry = new ArrayList<>();
+        ArrayList<Entry> remEntry = new ArrayList<>();
+        ArrayList<Entry> lightEntry = new ArrayList<>();
+        ArrayList<Entry> deepEntry = new ArrayList<>();
+
+        long startTime = 0; // Initialize startTime
+        try {
+            startTime = processedList.get(0).getLong("unix");
+            for (int i = 1; i < processedList.size() - 1; i++) {
+                JSONObject object = processedList.get(i);
+                long t = object.getLong("unix") - startTime;
+                long tprev = object.getLong("unix")
+                        - ((object.getLong("unix") - processedList.get(i - 1).getLong("unix")) / 2) - startTime;
+                long tnext = object.getLong("unix")
+                        - ((object.getLong("unix") - processedList.get(i + 1).getLong("unix")) / 2) - startTime;
+
+                int cls = object.getInt("class");
+                awakeEntry.add(new Entry(tprev, cls == SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(tprev, cls == SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(tprev, cls == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(tprev, cls == SleepProcessor.DEEP_SLEEP ? 10 : 0));
+
+                awakeEntry.add(new Entry(t, cls == SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(t, cls == SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(t, cls == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(t, cls == SleepProcessor.DEEP_SLEEP ? 10 : 0));
+
+                awakeEntry.add(new Entry(tnext, cls == SleepProcessor.AWAKE ? 10 : 0));
+                remEntry.add(new Entry(tnext, cls == SleepProcessor.REM_SLEEP ? 10 : 0));
+                lightEntry.add(new Entry(tnext, cls == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
+                deepEntry.add(new Entry(tnext, cls == SleepProcessor.DEEP_SLEEP ? 10 : 0));
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+
+        sleepchart.getDescription().setEnabled(false);
+        sleepchart.setTouchEnabled(false);
+        sleepchart.setDragEnabled(false);
+        sleepchart.setScaleEnabled(false);
+        sleepchart.setPinchZoom(false);
+        sleepchart.setDrawGridBackground(false);
+
+        LineDataSet awake = new LineDataSet(awakeEntry, getString(R.string.awake));
+        awake.setMode(LineDataSet.Mode.LINEAR);
+        awake.setDrawFilled(true);
+        awake.setDrawCircles(false);
+        awake.setFillAlpha(255);
+        awake.setLineWidth(0f);
+        awake.setFillColor(Color.rgb(255, 230, 0));
+        awake.setColor(Color.rgb(255, 230, 0));
+
+        LineDataSet rem = new LineDataSet(remEntry, getString(R.string.rem));
+        rem.setMode(LineDataSet.Mode.LINEAR);
+        rem.setDrawFilled(true);
+        rem.setDrawCircles(false);
+        rem.setFillAlpha(255);
+        rem.setLineWidth(0f);
+        rem.setFillColor(Color.rgb(0, 200, 0));
+        rem.setColor(Color.rgb(0, 200, 0));
+
+        LineDataSet light = new LineDataSet(lightEntry, getString(R.string.light_sleep));
+        light.setMode(LineDataSet.Mode.LINEAR);
+        light.setDrawFilled(true);
+        light.setDrawCircles(false);
+        light.setFillAlpha(255);
+        light.setLineWidth(0f);
+        light.setFillColor(Color.rgb(0, 230, 255));
+        light.setColor(Color.rgb(0, 230, 255));
+
+        LineDataSet deep = new LineDataSet(deepEntry, getString(R.string.deep_sleep));
+        deep.setMode(LineDataSet.Mode.LINEAR);
+        deep.setDrawFilled(true);
+        deep.setDrawCircles(false);
+        deep.setFillAlpha(255);
+        deep.setLineWidth(0f);
+        deep.setFillColor(Color.rgb(128, 0, 255));
+        deep.setColor(Color.rgb(128, 0, 255));
+
+        LineData sleepData = new LineData(awake, rem, light, deep);
+        sleepData.setDrawValues(false);
+        sleepchart.setData(sleepData);
+        sleepchart.getLegend().setEnabled(true); // Changed from false to true
+        sleepchart.getLegend().setTextColor(ContextCompat.getColor(getContext(), R.color.colorText)); // New line
+        sleepchart.getAxisLeft().setEnabled(false);
+        sleepchart.getAxisRight().setEnabled(false);
+        // sleepchart.getXAxis().setEnabled(false); // Removed this line as it's
+        // re-enabled below
+
+        XAxis xaxis4 = sleepchart.getXAxis();
+        xaxis4.setEnabled(true);
+        xaxis4.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
+        final long finalStartTime = startTime;
+        xaxis4.setValueFormatter(new ValueFormatter() {
+            private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+
+            @Override
+            public String getFormattedValue(float value) {
+                return mFormat.format(new Date((long) (finalStartTime + value) * 1000L));
+            }
+        });
+        sleepchart.invalidate();
+    }
+
+    private boolean readData() {
+        if (arraylist.isEmpty()) {
             return false;
         }
         try {
@@ -321,12 +607,12 @@ public class HistoryFragment extends Fragment {
             jsonobjend.put("bloodoxygen", 0);
             arraylist.add(jsonobjend);
             starttime = arraylist.get(0).getLong("unix");
-            endtime = arraylist.get(arraylist.size()-1).getLong("unix");
+            endtime = arraylist.get(arraylist.size() - 1).getLong("unix");
         } catch (JSONException e) {
             e.printStackTrace();
             return false;
         }
-        duration = endtime-starttime;
+        duration = endtime - starttime;
         totalsteps = 0;
         hreccumulator = 0;
         oxygencumulator = 0;
@@ -340,26 +626,26 @@ public class HistoryFragment extends Fragment {
         heartentries = new ArrayList<Entry>();
         oxygenentries = new ArrayList<Entry>();
         stepentries = new ArrayList<Entry>();
-        for (int i=0;i<arraylist.size();i++ ) {
+        for (int i = 0; i < arraylist.size(); i++) {
             JSONObject jsonobj = arraylist.get(i);
             try {
-                long t = ((jsonobj.getLong("unix")-starttime));
-                totalsteps+=jsonobj.getInt("steps");
-                if(jsonobj.getInt("heartrate")!=0) {
-                    if(jsonobj.getInt("heartrate")>hrMax){
+                long t = ((jsonobj.getLong("unix") - starttime));
+                totalsteps += jsonobj.getInt("steps");
+                if (jsonobj.getInt("heartrate") != 0) {
+                    if (jsonobj.getInt("heartrate") > hrMax) {
                         hrMax = jsonobj.getInt("heartrate");
                     }
-                    if(jsonobj.getInt("heartrate")<hrMin){
+                    if (jsonobj.getInt("heartrate") < hrMin) {
                         hrMin = jsonobj.getInt("heartrate");
                     }
                     hreccumulator += jsonobj.getInt("heartrate");
                     validhr++;
                 }
-                if(jsonobj.getInt("bloodoxygen")!=0) {
-                    if(jsonobj.getInt("bloodoxygen")>oxygenMax){
+                if (jsonobj.getInt("bloodoxygen") != 0) {
+                    if (jsonobj.getInt("bloodoxygen") > oxygenMax) {
                         oxygenMax = jsonobj.getInt("bloodoxygen");
                     }
-                    if(jsonobj.getInt("bloodoxygen")<oxygenMin){
+                    if (jsonobj.getInt("bloodoxygen") < oxygenMin) {
                         oxygenMin = jsonobj.getInt("bloodoxygen");
                     }
                     oxygencumulator += jsonobj.getInt("bloodoxygen");
@@ -368,15 +654,19 @@ public class HistoryFragment extends Fragment {
                 heartentries.add(new Entry(t, jsonobj.getInt("heartrate")));
                 oxygenentries.add(new Entry(t, jsonobj.getInt("bloodoxygen")));
                 stepentries.add(new Entry(t, totalsteps));
-                if(i>0) {
+                if (i > 0) {
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-                    int t2 = Integer.parseInt(sp.getString("settingLogInterval", "15"))* 60;
+                    int t2 = Integer.parseInt(sp.getString("settingLogInterval", "15")) * 60;
                     JSONObject prevobj = arraylist.get(i - 1);
-                    if (jsonobj.getLong("unix") - prevobj.getLong("unix") > 2*t2) {
-                        heartentries.add(heartentries.size() - 1, new Entry(prevobj.getLong("unix")+1-starttime, 0));
-                        oxygenentries.add(oxygenentries.size() - 1, new Entry(prevobj.getLong("unix")+1-starttime, 0));
-                        heartentries.add(heartentries.size() - 1, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
-                        oxygenentries.add(oxygenentries.size() - 1, new Entry(jsonobj.getLong("unix")-1-starttime, 0));
+                    if (jsonobj.getLong("unix") - prevobj.getLong("unix") > 2 * t2) {
+                        heartentries.add(heartentries.size() - 1,
+                                new Entry(prevobj.getLong("unix") + 1 - starttime, 0));
+                        oxygenentries.add(oxygenentries.size() - 1,
+                                new Entry(prevobj.getLong("unix") + 1 - starttime, 0));
+                        heartentries.add(heartentries.size() - 1,
+                                new Entry(jsonobj.getLong("unix") - 1 - starttime, 0));
+                        oxygenentries.add(oxygenentries.size() - 1,
+                                new Entry(jsonobj.getLong("unix") - 1 - starttime, 0));
                     }
 
                 }
@@ -390,99 +680,7 @@ public class HistoryFragment extends Fragment {
         return true;
     }
 
-    private void calculatemisc(){
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-
-        double distance = BodyManager.getStepDistance(getContext(), totalsteps);
-        double energy = BodyManager.getStepCalories(getContext(), totalsteps);
-
-        StringBuilder sb = new StringBuilder();
-        //sb.append(getString(R.string.total));
-        //sb.append(" ");
-        sb.append(totalsteps);
-        sb.append(" ");
-        sb.append(getString(R.string.total_step));
-        sb.append(", ");
-        sb.append(String.format("%.3f", distance));
-        sb.append(" ");
-        sb.append(getString(R.string.total_distance));
-        sb.append(", ");
-        sb.append(String.format("%.2f", energy));
-        sb.append(" ");
-        sb.append(getString(R.string.total_energy));
-
-        totalstep.setText(sb.toString());
-
-        if(historymode==0){
-            tvStepGoal.setVisibility(View.VISIBLE);
-            sb = new StringBuilder();
-            sb.append(getString(R.string.step_goal_1));
-            sb.append(" ");
-            sb.append((int)(100*totalsteps/Integer.parseInt(sp.getString("settingStepTarget", "10000"))));
-            sb.append(getString(R.string.step_goal_2));
-            tvStepGoal.setText(sb.toString());
-        }else{
-            tvStepGoal.setVisibility(View.GONE);
-        }
-
-
-
-        sb = new StringBuilder();
-
-        sb.append(getString(R.string.data_entries));
-        sb.append(" ");
-        sb.append(arraylist.size());
-        sb.append(", ");
-        sb.append(getString(R.string.valid_heart_rate));
-        sb.append(" ");
-        sb.append(validhr);
-        sb.append(", ");
-        sb.append(getString(R.string.valid_blood_oxygen));
-        sb.append(" ");
-        sb.append(validoxygen);
-
-        summary.setText(sb.toString());
-
-        if(validhr>0) {
-            hreccumulator = hreccumulator / validhr;
-            sb = new StringBuilder();
-            sb.append(getString(R.string.average));
-            sb.append(" ");
-            sb.append(hreccumulator);
-            if(hrMax>hrMin){
-                sb.append(", ");
-                sb.append(getString(R.string.Max));
-                sb.append(" ");
-                sb.append(hrMax);
-                sb.append(", ");
-                sb.append(getString(R.string.Min));
-                sb.append(" ");
-                sb.append(hrMin);
-            }
-            heartrateavg.setText(sb.toString());
-        }
-        if(validoxygen>0) {
-            oxygencumulator = oxygencumulator / validoxygen;
-            sb = new StringBuilder();
-            sb.append(getString(R.string.average));
-            sb.append(" ");
-            sb.append(oxygencumulator);
-            if(oxygenMax>oxygenMin){
-                sb.append(", ");
-                sb.append(getString(R.string.Max));
-                sb.append(" ");
-                sb.append(oxygenMax);
-                sb.append(", ");
-                sb.append(getString(R.string.Min));
-                sb.append(" ");
-                sb.append(oxygenMin);
-            }
-            oxygenavg.setText(sb.toString());
-        }
-
-    }
-
-    private void drawChart(){
+    private void drawChart() {
 
         LineDataSet hrdataSet = new LineDataSet(heartentries, ""); // add heartentries to dataset
         hrchart.getDescription().setEnabled(false);
@@ -520,16 +718,15 @@ public class HistoryFragment extends Fragment {
         xaxis.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+
             @Override
             public String getFormattedValue(float value) {
 
-                return mFormat.format(new Date((long)(starttime+value)*1000L));
+                return mFormat.format(new Date((long) (starttime + value) * 1000L));
             }
         });
 
-
         hrchart.invalidate();
-
 
         LineDataSet oxygendataSet = new LineDataSet(oxygenentries, ""); // add heartentries to dataset
         oxygenchart.getDescription().setEnabled(false);
@@ -568,14 +765,14 @@ public class HistoryFragment extends Fragment {
         xaxis2.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+
             @Override
             public String getFormattedValue(float value) {
 
-                return mFormat.format(new Date((long)(starttime+value)*1000L));
+                return mFormat.format(new Date((long) (starttime + value) * 1000L));
             }
         });
         oxygenchart.invalidate();
-
 
         LineDataSet stepdataset = new LineDataSet(stepentries, ""); // add heartentries to dataset
         stepchart.getDescription().setEnabled(false);
@@ -586,7 +783,7 @@ public class HistoryFragment extends Fragment {
         stepchart.setDrawGridBackground(false);
         stepchart.setMaxHighlightDistance(300);
         stepdataset.setMode(LineDataSet.Mode.LINEAR);
-        stepdataset .setCubicIntensity(0.2f);
+        stepdataset.setCubicIntensity(0.2f);
         stepdataset.setDrawFilled(true);
         stepdataset.setDrawCircles(false);
         stepdataset.setFillAlpha(255);
@@ -614,216 +811,17 @@ public class HistoryFragment extends Fragment {
         xaxis3.setValueFormatter(new ValueFormatter() {
 
             private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
+
             @Override
             public String getFormattedValue(float value) {
 
-                return mFormat.format(new Date((long)(starttime+value)*1000L));
+                return mFormat.format(new Date((long) (starttime + value) * 1000L));
             }
         });
         stepchart.invalidate();
     }
 
-    private void showSleepData() {
-        if (historymode == 1) {
-            tvsleepUnavail.setVisibility(View.VISIBLE);
-            tvsleepUnavail.setText(getString(R.string.sleep_wrong_mode));
-            sleepView.setVisibility(View.GONE);
-            return;
-        }
-        boolean dataAvailable = true;
-
-        ArrayList<JSONObject> sleepArray = new ArrayList<>();
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        String dayStart = sp.getString("settingDayStart", "15:00");
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalTime localTime = LocalTime.parse(dayStart, DateTimeFormatter.ofPattern("HH:mm"));
-            int hour = localTime.get(ChronoField.CLOCK_HOUR_OF_DAY);
-            int minute = localTime.get(ChronoField.MINUTE_OF_HOUR);
-            Calendar calendar = Calendar.getInstance();
-            calendar.set(datemodeyear, datemodemonth, datemodeday, hour, minute, 0);
-            calendar.set(Calendar.MILLISECOND, 0);
-            long sleepStop = calendar.getTimeInMillis()/1000;
-            long sleepStart = sleepStop - 86400;
-            sleepArray = Logger.getInstance().readLog(getContext(), sleepStart, sleepStop);
-        }
-
-        SleepProcessor sleepProcessor = null;
-        if (sleepArray.isEmpty()) {
-            dataAvailable = false;
-        } else {
-            sleepProcessor = new SleepProcessor(getContext(), sleepArray);
-            try {
-                if (!sleepProcessor.findSleepTime()) {
-                    dataAvailable = false;
-                }else {
-                    sleepProcessor.doClassification();
-                }
-            } catch (JSONException e) {
-                e.printStackTrace();
-                dataAvailable = false;
-            }
-        }
-        if (!dataAvailable) {
-            tvsleepUnavail.setVisibility(View.VISIBLE);
-            tvsleepUnavail.setText(getString(R.string.sleep_data_unavailable));
-            sleepView.setVisibility(View.GONE);
-            return;
-        }
-        tvsleepUnavail.setVisibility(View.GONE);
-        sleepView.setVisibility(View.VISIBLE);
-
-
-        SimpleDateFormat format = new SimpleDateFormat("MM/dd HH:mm", Locale.ENGLISH);
-        long sleepTime = sleepProcessor.getSleepTime() * 1000L;
-        long wakeTime = sleepProcessor.getWakeTime() * 1000L;
-        long duration = (wakeTime - sleepTime) / 60000L;
-        StringBuilder str = new StringBuilder();
-        str.append(format.format(new Date(sleepTime)));
-        str.append(" ~ ");
-        str.append(format.format(new Date(wakeTime)));
-        str.append(" (");
-        str.append(duration / 60);
-        str.append("H");
-        str.append(duration % 60);
-        str.append("m)");
-        tvsleepTime.setText(str.toString());
-        StringBuilder str2 = new StringBuilder();
-        int awakemin = (int) (sleepProcessor.getAwakeTime() / 60);
-        str2.append(getText(R.string.awake));
-        str2.append(":  ");
-        str2.append(awakemin / 60);
-        str2.append("H");
-        str2.append(awakemin % 60);
-        str2.append("m");
-        tvawake.setText(str2.toString());
-        StringBuilder str3 = new StringBuilder();
-        int remmin = (int) (sleepProcessor.getRemTime() / 60);
-        str3.append(getText(R.string.rem));
-        str3.append(":  ");
-        str3.append(remmin / 60);
-        str3.append("H");
-        str3.append(remmin % 60);
-        str3.append("m");
-        tvrem.setText(str3.toString());
-        StringBuilder str4 = new StringBuilder();
-        int lightmin = (int) (sleepProcessor.getLightTime() / 60);
-        str4.append(getText(R.string.light_sleep));
-        str4.append(":  ");
-        str4.append(lightmin / 60);
-        str4.append("H");
-        str4.append(lightmin % 60);
-        str4.append("m");
-        tvlight.setText(str4.toString());
-        StringBuilder str5 = new StringBuilder();
-        int deepmin = (int) (sleepProcessor.getDeepTime() / 60);
-        str5.append(getText(R.string.deep_sleep));
-        str5.append(":  ");
-        str5.append(deepmin / 60);
-        str5.append("H");
-        str5.append(deepmin % 60);
-        str5.append("m");
-        tvdeep.setText(str5.toString());
-
-
-        ArrayList<JSONObject> processedList = sleepProcessor.getResult();
-
-        ArrayList<Entry> awakeEntry = new ArrayList<>();
-        ArrayList<Entry> remEntry = new ArrayList<>();
-        ArrayList<Entry> lightEntry = new ArrayList<>();
-        ArrayList<Entry> deepEntry = new ArrayList<>();
-        long startTime = 0;
-        try {
-            startTime = processedList.get(0).getLong("unix");
-            for (int i = 1; i < processedList.size() - 1; i++) {
-                JSONObject object = processedList.get(i);
-                long t = object.getLong("unix") - startTime;
-                long tprev = object.getLong("unix") - ((object.getLong("unix") - processedList.get(i - 1).getLong("unix")) / 2) - startTime;
-                long tnext = object.getLong("unix") - ((object.getLong("unix") - processedList.get(i + 1).getLong("unix")) / 2) - startTime;
-                awakeEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
-                remEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
-                lightEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
-                deepEntry.add(new Entry(tprev, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
-                awakeEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
-                remEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
-                lightEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
-                deepEntry.add(new Entry(t, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
-                awakeEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.AWAKE ? 10 : 0));
-                remEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.REM_SLEEP ? 10 : 0));
-                lightEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.LIGHT_SLEEP ? 10 : 0));
-                deepEntry.add(new Entry(tnext, object.getInt("class") == SleepProcessor.DEEP_SLEEP ? 10 : 0));
-            }
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-
-        sleepchart.getDescription().setEnabled(false);
-        sleepchart.setTouchEnabled(false);
-        sleepchart.setDragEnabled(false);
-        sleepchart.setScaleEnabled(false);
-        sleepchart.setPinchZoom(false);
-        sleepchart.setDrawGridBackground(false);
-        sleepchart.setMaxHighlightDistance(300);
-        LineDataSet awake = new LineDataSet(awakeEntry, getString(R.string.awake));
-        awake.setMode(LineDataSet.Mode.LINEAR);
-        awake.setDrawFilled(true);
-        awake.setDrawCircles(false);
-        awake.setFillAlpha(255);
-        awake.setLineWidth(0f);
-        awake.setFillColor(Color.rgb(255, 230, 0));
-        awake.setColor(Color.rgb(255, 230, 0));
-
-        LineDataSet rem = new LineDataSet(remEntry, getString(R.string.rem));
-        rem.setMode(LineDataSet.Mode.LINEAR);
-        rem.setDrawFilled(true);
-        rem.setDrawCircles(false);
-        rem.setFillAlpha(255);
-        awake.setLineWidth(0f);
-        rem.setFillColor(Color.rgb(0, 200, 0));
-        rem.setColor(Color.rgb(0, 200, 0));
-
-        LineDataSet light = new LineDataSet(lightEntry, getString(R.string.light_sleep));
-        light.setMode(LineDataSet.Mode.LINEAR);
-        light.setDrawFilled(true);
-        light.setDrawCircles(false);
-        light.setFillAlpha(255);
-        awake.setLineWidth(0f);
-        light.setFillColor(Color.rgb(0, 230, 255));
-        light.setColor(Color.rgb(0, 230, 255));
-
-        LineDataSet deep = new LineDataSet(deepEntry, getString(R.string.deep_sleep));
-        deep.setMode(LineDataSet.Mode.LINEAR);
-        deep.setDrawFilled(true);
-        deep.setDrawCircles(false);
-        deep.setFillAlpha(255);
-        awake.setLineWidth(0f);
-        deep.setFillColor(Color.rgb(128, 0, 255));
-        deep.setColor(Color.rgb(128, 0, 255));
-
-        LineData lineData = new LineData(deep, light, rem, awake);
-        sleepchart.setData(lineData);
-        sleepchart.getAxisLeft().setEnabled(false);
-        sleepchart.getAxisRight().setEnabled(false);
-        sleepchart.getLegend().setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
-
-        XAxis xaxis4 = sleepchart.getXAxis();
-        xaxis4.setEnabled(true);
-        xaxis4.setTextColor(ContextCompat.getColor(getContext(), R.color.colorText));
-        long finalStartTime = startTime;
-        xaxis4.setValueFormatter(new ValueFormatter() {
-
-            private final SimpleDateFormat mFormat = new SimpleDateFormat("HH:mm", Locale.ENGLISH);
-
-            @Override
-            public String getFormattedValue(float value) {
-
-                return mFormat.format(new Date((long) (finalStartTime + value) * 1000L));
-            }
-        });
-        sleepchart.invalidate();
-
-    }
-
-    private void showWarning(String title, String message){
+    private void showWarning(String title, String message) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle(title)
                 .setMessage(message)
@@ -834,8 +832,6 @@ public class HistoryFragment extends Fragment {
                     }
                 }).show();
 
-
     }
-
 
 }
