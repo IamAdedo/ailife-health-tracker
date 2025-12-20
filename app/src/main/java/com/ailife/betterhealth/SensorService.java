@@ -81,7 +81,7 @@ public class SensorService extends Service {
             @Override
             public void run() {
                 debugInfo = new StringBuilder();
-                if (finished && !HWlayer.isBusy()) {
+                if (finished && !hwlayer.isBusy()) {
                     BatteryManager batteryManager = (BatteryManager) getApplicationContext()
                             .getSystemService(Context.BATTERY_SERVICE);
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
@@ -162,9 +162,9 @@ public class SensorService extends Service {
         if (m_Handler != null) {
             m_Handler.removeCallbacksAndMessages(null);
         }
-        HWlayer.stop(this);
-        HWlayer.stop(this);
-        HWlayer.stop(this);
+        if (hwlayer != null) {
+            hwlayer.stop();
+        }
         if (measureHandler != null) {
             measureHandler.removeCallbacksAndMessages(null);
         }
@@ -173,7 +173,7 @@ public class SensorService extends Service {
     }
 
     private void measureHeartRate() {
-        HWlayer.heartrate(getApplicationContext(), new heartCallBack() {
+        hwlayer.heartrate(new heartCallBack() {
             @Override
             public void onError() {
 
@@ -214,7 +214,7 @@ public class SensorService extends Service {
     }
 
     private void measureBloodOxygen() {
-        HWlayer.bloodoxygen(getApplicationContext(), new heartCallBack() {
+        hwlayer.bloodoxygen(new heartCallBack() {
             @Override
             public void onError() {
 

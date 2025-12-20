@@ -26,11 +26,11 @@ import com.smart.cc.stepcounter.PEDOMETERALG;
 
 public class MainActivity extends AppCompatActivity {
 
-
     ViewPager2 viewpager;
     TabLayout tabLayout;
     MyViewPagerAdapter myViewPagerAdapter;
     private static final String TAG = MainActivity.class.getSimpleName();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,13 +41,13 @@ public class MainActivity extends AppCompatActivity {
         myViewPagerAdapter = new MyViewPagerAdapter(this);
         viewpager.setAdapter(myViewPagerAdapter);
 
-        if(sp.getString("settingTheme", "0").equals("1")) {
+        if (sp.getString("settingTheme", "0").equals("1")) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-        }else if(sp.getString("settingTheme", "0").equals("2")){
+        } else if (sp.getString("settingTheme", "0").equals("2")) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
-        }else if(sp.getString("settingTheme", "0").equals("3")){
+        } else if (sp.getString("settingTheme", "0").equals("3")) {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_AUTO_BATTERY);
-        }else{
+        } else {
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         }
 
@@ -58,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener(){
+        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 viewpager.setCurrentItem(tab.getPosition());
@@ -74,15 +74,14 @@ public class MainActivity extends AppCompatActivity {
 
             }
         });
-        if(sp.getBoolean("settingAutoUpdateEnabled", false)){
+        if (sp.getBoolean("settingAutoUpdateEnabled", false)) {
             OTAManager otaManager = new OTAManager(this);
             otaManager.checkUpdate(false);
         }
 
-
         RequestPermission();
-        HWlayer.checkAutoConfig(this);
-
+        HWlayer hwlayer = HWlayer.getInstance(this);
+        hwlayer.showAutoConfigDialog(this);
 
         Logger.getInstance().createFile(getApplicationContext());
     }
@@ -92,26 +91,29 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         stopService(new Intent(this, SensorService.class));
     }
+
     @Override
     public void onPause() {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
-        if(sp.getBoolean("settingBackgroundEnabled", false)) {
+        if (sp.getBoolean("settingBackgroundEnabled", false)) {
             startService(new Intent(this, SensorService.class));
         }
         super.onPause();
     }
 
-
-
-    public void RequestPermission(){
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.Q) {
-            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED ||
-                    ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BODY_SENSORS, Manifest.permission.ACTIVITY_RECOGNITION}, 1);
+    public void RequestPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (ContextCompat.checkSelfPermission(this,
+                    android.Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(this,
+                            android.Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[] { Manifest.permission.BODY_SENSORS, Manifest.permission.ACTIVITY_RECOGNITION }, 1);
             }
-        }else{
-            if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BODY_SENSORS}, 1);
+        } else {
+            if (ContextCompat.checkSelfPermission(this,
+                    android.Manifest.permission.BODY_SENSORS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.BODY_SENSORS }, 1);
             }
         }
     }

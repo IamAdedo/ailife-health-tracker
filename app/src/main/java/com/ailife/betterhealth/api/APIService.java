@@ -24,12 +24,12 @@ import com.ailife.betterhealth.R;
 import com.ailife.betterhealth.SensorService;
 import com.ailife.betterhealth.heartCallBack;
 
-
 public class APIService extends Service {
     NotificationCompat.Builder builder;
     static boolean isRunning = false;
 
     private static final String TAG = "APIService";
+    private HWlayer hwlayer;
 
     @Nullable
     @Override
@@ -40,22 +40,23 @@ public class APIService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        Log.d(TAG,"API service started");
+        Log.d(TAG, "API service started");
         createNotificationChannel();
         startForeground(3, getNotification());
         Toast.makeText(getApplicationContext(), getString(R.string.data_api_popup), Toast.LENGTH_SHORT).show();
         isRunning = true;
-        if(HWlayer.isBusy()){
+        hwlayer = HWlayer.getInstance(getApplicationContext());
+        if (hwlayer.isBusy()) {
             Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
             i.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_BUSY);
             if (sp.getInt("apiMeasureType", 0) == 0) {
                 i.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
-            }else {
+            } else {
                 i.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
             }
             sendBroadcast(i);
             stopSelf();
-        }else {
+        } else {
             if (sp.getInt("apiMeasureType", 0) == 0) {
                 measureHeartRate();
             } else {
@@ -63,24 +64,26 @@ public class APIService extends Service {
             }
         }
 
-
         return START_STICKY;
     }
 
     @Override
-    public void onDestroy(){
+    public void onDestroy() {
         super.onDestroy();
-        HWlayer.stop(this);
+        if (hwlayer != null) {
+            hwlayer.stop();
+        }
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        if(sp.getBoolean("apiResumeLogger", false) && sp.getBoolean("settingBackgroundEnabled", false) && !SensorService.isRunning()){
-            sp.edit().putBoolean("apiResumeLogger",false).apply();
+        if (sp.getBoolean("apiResumeLogger", false) && sp.getBoolean("settingBackgroundEnabled", false)
+                && !SensorService.isRunning()) {
+            sp.edit().putBoolean("apiResumeLogger", false).apply();
             startService(new Intent(this, SensorService.class));
         }
         isRunning = false;
     }
 
-    private void measureHeartRate(){
-        boolean working = HWlayer.heartrate(getApplicationContext(), new heartCallBack() {
+    private void measureHeartRate() {
+        boolean working = hwlayer.heartrate(new heartCallBack() {
             @Override
             public void onError() {
 
@@ -120,7 +123,7 @@ public class APIService extends Service {
                 stopSelf();
             }
         });
-        if(!working){
+        if (!working) {
             Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
             i.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
             i.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_HARDWARE);
@@ -129,8 +132,8 @@ public class APIService extends Service {
         }
     }
 
-    private void measureBloodOxygen(){
-        boolean working = HWlayer.bloodoxygen(getApplicationContext(), new heartCallBack() {
+    private void measureBloodOxygen() {
+        boolean working = hwlayer.bloodoxygen(new heartCallBack() {
             @Override
             public void onError() {
 
@@ -170,7 +173,7 @@ public class APIService extends Service {
                 stopSelf();
             }
         });
-        if(!working){
+        if (!working) {
             Intent i = new Intent(APIReceiver.DATA_REPLY_ACTION);
             i.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
             i.putExtra(APIReceiver.ERROR, ERROR_HARDWARE);
@@ -179,23 +182,21 @@ public class APIService extends Service {
         }
     }
 
-
-
-    public static boolean isRunning(){ return isRunning; }
-
+    public static boolean isRunning() {
+        return isRunning;
+    }
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel serviceChannel = new NotificationChannel(
                     "3",
                     "API service notification",
-                    NotificationManager.IMPORTANCE_MIN
-            );
-            NotificationManager manager =
-                    getSystemService(NotificationManager.class);
+                    NotificationManager.IMPORTANCE_MIN);
+            NotificationManager manager = getSystemService(NotificationManager.class);
             manager.createNotificationChannel(serviceChannel);
         }
     }
+
     private Notification getNotification() {
         Intent intent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
         intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());

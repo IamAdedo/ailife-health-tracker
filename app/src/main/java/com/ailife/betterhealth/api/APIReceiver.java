@@ -361,7 +361,7 @@ public class APIReceiver extends BroadcastReceiver {
     private Intent measureNow(Context context, Intent intent, int type, int urgency) {
         Intent i = intent;
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if (HWlayer.isBusy()) {
+        if (HWlayer.getInstance(context).isBusy()) {
             if (SensorService.isRunning()) {
                 if (urgency == 0) {
                     if (type == 0) {

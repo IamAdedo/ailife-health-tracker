@@ -153,7 +153,7 @@ public class SensorFragment extends Fragment {
         if (handler != null && stepRunnable != null) {
             handler.removeCallbacks(stepRunnable);
         }
-        HWlayer.stop(getContext());
+        hwlayer.stop();
     }
 
     private void preloadData() {
@@ -209,16 +209,17 @@ public class SensorFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 if (!btnHeart.getText().equals(getString(R.string.btn_refresh))) {
-                    HWlayer.stop(getContext());
+                    hwlayer.stop();
                     btnHeart.setText(getString(R.string.btn_refresh));
-                } else if (HWlayer.isBusy()) {
+                } else if (hwlayer.isBusy()) {
                     Toast.makeText(getContext(), getString(R.string.sensor_busy), Toast.LENGTH_SHORT).show();
                 } else {
-                    btnHeart.setText(getString(R.string.btn_stop));
                     updateMain = tvHeart;
                     updateSub = tvHeartSub;
-                    runnable.run();
-                    if (!HWlayer.heartrate(getContext(), callBack)) {
+                    if (hwlayer.heartrate(callBack)) {
+                        btnHeart.setText(getString(R.string.btn_stop));
+                        runnable.run();
+                    } else {
                         Toast.makeText(getContext(), getString(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -228,16 +229,17 @@ public class SensorFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 if (!btnOxygen.getText().equals(getString(R.string.btn_refresh))) {
-                    HWlayer.stop(getContext());
+                    hwlayer.stop();
                     btnOxygen.setText(getString(R.string.btn_refresh));
-                } else if (HWlayer.isBusy()) {
+                } else if (hwlayer.isBusy()) {
                     Toast.makeText(getContext(), getString(R.string.sensor_busy), Toast.LENGTH_SHORT).show();
                 } else {
-                    btnOxygen.setText(getString(R.string.btn_stop));
                     updateMain = tvOxygen;
                     updateSub = tvOxygenSub;
-                    runnable.run();
-                    if (!HWlayer.bloodoxygen(getContext(), callBack)) {
+                    if (hwlayer.bloodoxygen(callBack)) {
+                        btnOxygen.setText(getString(R.string.btn_stop));
+                        runnable.run();
+                    } else {
                         Toast.makeText(getContext(), getString(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -247,16 +249,17 @@ public class SensorFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 if (!btnPressure.getText().equals(getString(R.string.btn_refresh))) {
-                    HWlayer.stop(getContext());
+                    hwlayer.stop();
                     btnPressure.setText(getString(R.string.btn_refresh));
-                } else if (HWlayer.isBusy()) {
+                } else if (hwlayer.isBusy()) {
                     Toast.makeText(getContext(), getString(R.string.sensor_busy), Toast.LENGTH_SHORT).show();
                 } else {
-                    btnPressure.setText(getString(R.string.btn_stop));
                     updateMain = tvPressure;
                     updateSub = tvPressureSub;
-                    runnable.run();
-                    if (!HWlayer.bloodpressure(getContext(), callBack)) {
+                    if (hwlayer.bloodpressure(callBack)) {
+                        btnPressure.setText(getString(R.string.btn_stop));
+                        runnable.run();
+                    } else {
                         Toast.makeText(getContext(), getString(R.string.sensor_not_support), Toast.LENGTH_SHORT).show();
                     }
                 }
