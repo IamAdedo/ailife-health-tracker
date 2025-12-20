@@ -44,7 +44,6 @@ import androidx.preference.PreferenceManager;
 
 import com.ailife.betterhealth.R;
 
-
 public class HealthConnectManager {
 
     private ComponentActivity activity;
@@ -54,133 +53,127 @@ public class HealthConnectManager {
     public static void insertSteps(Context context, int steps) {
         HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(context);
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Instant endTime = Instant.now();
-            Instant startTime = endTime.minus(Duration.ofMinutes(Integer.parseInt(sp.getString("settingLogInterval", "15"))));
-            try {
-                StepsRecord stepsRecord = new StepsRecord(
-                        startTime,
-                        ZoneOffset.UTC,
-                        endTime,
-                        ZoneOffset.UTC,
-                        steps,
-                        getMetadata()
-                );
+        Instant endTime = Instant.now();
+        Instant startTime = endTime
+                .minus(Duration.ofMinutes(Integer.parseInt(sp.getString("settingLogInterval", "15"))));
+        try {
+            StepsRecord stepsRecord = new StepsRecord(
+                    startTime,
+                    ZoneOffset.UTC,
+                    endTime,
+                    ZoneOffset.UTC,
+                    steps,
+                    getMetadata());
 
-                healthConnectClient.insertRecords(List.of(stepsRecord), new Continuation<InsertRecordsResponse>() {
-                    @NonNull
-                    @Override
-                    public CoroutineContext getContext() {
-                        return EmptyCoroutineContext.INSTANCE;
-                    }
+            healthConnectClient.insertRecords(List.of(stepsRecord), new Continuation<InsertRecordsResponse>() {
+                @NonNull
+                @Override
+                public CoroutineContext getContext() {
+                    return EmptyCoroutineContext.INSTANCE;
+                }
 
-                    @Override
-                    public void resumeWith(@NonNull Object o) {
+                @Override
+                public void resumeWith(@NonNull Object o) {
 
-                    }
-                });
-            } catch (Exception e) {
-                // Run error handling here
-            }
+                }
+            });
+        } catch (Exception e) {
+            // Run error handling here
         }
     }
 
     public static void insertHeartRate(Context context, int heartRate) {
         HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(context);
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Instant endTime = Instant.now();
-            Instant startTime = endTime.minus(Duration.ofMinutes(Integer.parseInt(sp.getString("settingLogInterval", "15"))));
-            try {
-                HeartRateRecord heartRateRecord = new HeartRateRecord(
-                        startTime,
-                        ZoneOffset.UTC,
-                        endTime,
-                        ZoneOffset.UTC,
-                        List.of(new HeartRateRecord.Sample(endTime, heartRate)),
-                        getMetadata()
-                );
+        Instant endTime = Instant.now();
+        Instant startTime = endTime
+                .minus(Duration.ofMinutes(Integer.parseInt(sp.getString("settingLogInterval", "15"))));
+        try {
+            HeartRateRecord heartRateRecord = new HeartRateRecord(
+                    startTime,
+                    ZoneOffset.UTC,
+                    endTime,
+                    ZoneOffset.UTC,
+                    List.of(new HeartRateRecord.Sample(endTime, heartRate)),
+                    getMetadata());
 
-                healthConnectClient.insertRecords(List.of(heartRateRecord), new Continuation<InsertRecordsResponse>() {
-                    @NonNull
-                    @Override
-                    public CoroutineContext getContext() {
-                        return EmptyCoroutineContext.INSTANCE;
-                    }
+            healthConnectClient.insertRecords(List.of(heartRateRecord), new Continuation<InsertRecordsResponse>() {
+                @NonNull
+                @Override
+                public CoroutineContext getContext() {
+                    return EmptyCoroutineContext.INSTANCE;
+                }
 
-                    @Override
-                    public void resumeWith(@NonNull Object o) {
+                @Override
+                public void resumeWith(@NonNull Object o) {
 
-                    }
-                });
-            } catch (Exception e) {
-                // Run error handling here
-            }
+                }
+            });
+        } catch (Exception e) {
+            // Run error handling here
         }
     }
 
     public static void insertBloodOxygen(Context context, int bloodOxygen) {
         HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(context);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Instant startTime = Instant.now();
-            try {
-                OxygenSaturationRecord oxygenSaturationRecord = new OxygenSaturationRecord(
-                        startTime,
-                        ZoneOffset.UTC,
-                        new Percentage(bloodOxygen),
-                        getMetadata()
-                );
+        Instant startTime = Instant.now();
+        try {
+            OxygenSaturationRecord oxygenSaturationRecord = new OxygenSaturationRecord(
+                    startTime,
+                    ZoneOffset.UTC,
+                    new Percentage(bloodOxygen),
+                    getMetadata());
 
-                healthConnectClient.insertRecords(List.of(oxygenSaturationRecord), new Continuation<InsertRecordsResponse>() {
-                    @NonNull
-                    @Override
-                    public CoroutineContext getContext() {
-                        return EmptyCoroutineContext.INSTANCE;
-                    }
+            healthConnectClient.insertRecords(List.of(oxygenSaturationRecord),
+                    new Continuation<InsertRecordsResponse>() {
+                        @NonNull
+                        @Override
+                        public CoroutineContext getContext() {
+                            return EmptyCoroutineContext.INSTANCE;
+                        }
 
-                    @Override
-                    public void resumeWith(@NonNull Object o) {
+                        @Override
+                        public void resumeWith(@NonNull Object o) {
 
-                    }
-                });
-            } catch (Exception e) {
-                // Run error handling here
-            }
+                        }
+                    });
+        } catch (Exception e) {
+            // Run error handling here
         }
     }
 
-
-    public static void openSetting(Context context){
-        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.P && HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_UNAVAILABLE) {
+    public static void openSetting(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                && HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_UNAVAILABLE) {
             Intent intent = HealthConnectClient.getHealthConnectManageDataIntent(context);
             context.startActivity(intent);
-        }else{
+        } else {
             Toast.makeText(context, context.getString(R.string.error_android_version_low), Toast.LENGTH_SHORT).show();
         }
 
     }
 
-    public void requestPermission(Context context){
+    public void requestPermission(Context context) {
         context.startActivity(new Intent(context, HealthPermissionRequestActivity.class));
         /*
-        //requestPermission.launch(permissions);
-        ActivityResultContract<Set<String>, Set<String>> contract =
-                PermissionController.createRequestPermissionResultContract();
-
-        // 2. Create the intent
-        Intent intent = contract.createIntent(
-                context,
-                permissions()
-        );
-        Log.d("HealthConnect", "Requesting permissions " + intent.toString());
-        activity.startActivityForResult(intent,0);
-
+         * //requestPermission.launch(permissions);
+         * ActivityResultContract<Set<String>, Set<String>> contract =
+         * PermissionController.createRequestPermissionResultContract();
+         * 
+         * // 2. Create the intent
+         * Intent intent = contract.createIntent(
+         * context,
+         * permissions()
+         * );
+         * Log.d("HealthConnect", "Requesting permissions " + intent.toString());
+         * activity.startActivityForResult(intent,0);
+         * 
          */
     }
 
-    public void getPermission(ComponentActivity activity, HealthPermissionCallback callback){
+    public void getPermission(ComponentActivity activity, HealthPermissionCallback callback) {
         this.activity = activity;
-        if(checkHealthConnectStatus(activity)){
+        if (checkHealthConnectStatus(activity)) {
             HealthConnectClient healthConnectClient = HealthConnectClient.getOrCreate(activity);
             checkHealthConnectPermission(activity, callback);
         }
@@ -189,7 +182,8 @@ public class HealthConnectManager {
     public boolean checkHealthConnectStatus(Context context) {
 
         int availabilityStatus = HealthConnectClient.getSdkStatus(context);
-        if (Build.VERSION.SDK_INT<Build.VERSION_CODES.P || availabilityStatus == HealthConnectClient.SDK_UNAVAILABLE) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P
+                || availabilityStatus == HealthConnectClient.SDK_UNAVAILABLE) {
             Toast.makeText(context, context.getString(R.string.error_android_version_low), Toast.LENGTH_SHORT).show();
             return false;
         } else if (availabilityStatus == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
@@ -202,12 +196,12 @@ public class HealthConnectManager {
         return false;
     }
 
-    public void checkHealthConnectPermission(Context context, HealthPermissionCallback callback){
+    public void checkHealthConnectPermission(Context context, HealthPermissionCallback callback) {
         Log.d("HealthConnect", "Checking permissions");
-        if(handler==null){
+        if (handler == null) {
             handler = new Handler();
         }
-        if(runnable!=null){
+        if (runnable != null) {
             handler.removeCallbacks(runnable);
         }
         runnable = new Runnable() {
@@ -222,12 +216,14 @@ public class HealthConnectManager {
                             public void onClick(DialogInterface dialog, int which) {
                                 requestPermission(context);
                             }
-                        }).setNegativeButton(R.string.health_connect_dialog_already, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                callback.onGranted();
-                            }
-                        }).setNeutralButton(R.string.health_connect_dialog_cancel, new DialogInterface.OnClickListener() {
+                        }).setNegativeButton(R.string.health_connect_dialog_already,
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        callback.onGranted();
+                                    }
+                                })
+                        .setNeutralButton(R.string.health_connect_dialog_cancel, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
 
@@ -243,7 +239,7 @@ public class HealthConnectManager {
                     @Override
                     public CoroutineContext getContext() {
                         return Dispatchers.getMain();
-                        //return EmptyCoroutineContext.INSTANCE;
+                        // return EmptyCoroutineContext.INSTANCE;
                     }
 
                     @Override
@@ -253,21 +249,20 @@ public class HealthConnectManager {
                         } else {
                             Set<String> granted = (Set<String>) result;
                             Log.d("HealthConnect", "Permissions granted: " + granted);
-                            if(runnable!=null){
+                            if (runnable != null) {
                                 handler.removeCallbacks(runnable);
                             }
-                            if(granted.containsAll(permissions())){
+                            if (granted.containsAll(permissions())) {
                                 callback.onGranted();
-                            }else {
+                            } else {
                                 requestPermission(context);
                             }
                         }
                     }
-                }
-        );
+                });
     }
 
-    public static Set<String> permissions (){
+    public static Set<String> permissions() {
         Set<String> permissions = new HashSet<>();
         permissions.add(HealthPermission.getWritePermission(getKotlinClass(StepsRecord.class)));
         permissions.add(HealthPermission.getWritePermission(getKotlinClass(HeartRateRecord.class)));
@@ -275,7 +270,7 @@ public class HealthConnectManager {
         return permissions;
     }
 
-    private static Metadata getMetadata(){
+    private static Metadata getMetadata() {
         Device device = new Device(
                 Device.TYPE_WATCH,
                 "Better Health Tracker",
@@ -283,7 +278,4 @@ public class HealthConnectManager {
         return Metadata.autoRecorded(device);
     }
 
-
-
 }
-

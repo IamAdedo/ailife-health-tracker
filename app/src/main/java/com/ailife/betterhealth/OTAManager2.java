@@ -607,7 +607,7 @@ public class OTAManager2 {
 
         // Register receiver
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(onComplete, filter, Context.RECEIVER_EXPORTED);
         } else {
             context.registerReceiver(onComplete, filter);
