@@ -10,8 +10,11 @@ public abstract class BaseHealthSensor extends HealthSensor {
     protected int errorcount = 0;
     protected int[] buffer = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     protected PowerManager.WakeLock wakeLock;
+    protected long startTime = 0;
+    protected Context context;
 
     protected void acquireWakeLock(Context context) {
+        this.context = context;
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         if (powerManager != null) {
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "betterHealth::healthSensor");
@@ -31,6 +34,7 @@ public abstract class BaseHealthSensor extends HealthSensor {
             buffer[j] = 0;
         }
         errorcount = 0;
+        startTime = System.currentTimeMillis();
     }
 
     protected boolean calculateStableValue(int newValue, heartCallBack callBack) {
@@ -40,6 +44,21 @@ public abstract class BaseHealthSensor extends HealthSensor {
             }
             buffer[0] = newValue;
             callBack.onInstaVal(newValue, 0);
+
+            if (context != null) {
+                android.content.SharedPreferences sp = androidx.preference.PreferenceManager
+                        .getDefaultSharedPreferences(context);
+                String stopCondition = sp.getString("settingSensorStopCondition", "stable");
+                int timeout = sp.getInt("settingSensorTimeout", 20);
+
+                if (stopCondition.equals("timeout")) {
+                    if (System.currentTimeMillis() - startTime > timeout * 1000L) {
+                        callBack.onStableVal(newValue, 0);
+                        return true;
+                    }
+                    return false;
+                }
+            }
 
             if ((buffer[10] != 0)
                     && ((Arrays.stream(buffer).max().getAsInt() - Arrays.stream(buffer).min().getAsInt()) < 5)) {

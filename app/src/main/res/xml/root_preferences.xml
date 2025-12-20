@@ -16,7 +16,21 @@
             android:entries="@array/heart_type_entries"
             android:entryValues="@array/heart_type_entryValues"
             android:defaultValue="1"
-            app:useSimpleSummaryProvider="true"/>
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="settingSensorStopCondition"
+            android:title="@string/sensor_stop_condition"
+            android:entries="@array/stop_condition_entries"
+            android:entryValues="@array/stop_condition_entryValues"
+            android:defaultValue="stable"
+            app:useSimpleSummaryProvider="true" />
+        <SeekBarPreference
+            android:key="settingSensorTimeout"
+            android:title="@string/sensor_timeout"
+            android:max="60"
+            android:min="5"
+            android:defaultValue="20"
+            android:dependency="settingSensorStopCondition" />
         <Preference
             android:title="@string/open_sensor_auto_config"
             android:key="openAutoConfig"/>

@@ -106,4 +106,12 @@
     </string-array>
 
 
+    <string-array name="stop_condition_entries">
+        <item>@string/stop_condition_stable</item>
+        <item>@string/stop_condition_timeout</item>
+    </string-array>
+    <string-array name="stop_condition_entryValues">
+        <item>stable</item>
+        <item>timeout</item>
+    </string-array>
 </resources>

@@ -81,6 +81,22 @@ public class HealthSensor65599 extends BaseHealthSensor {
             buffer[x] = buffer[x - 1];
         }
         buffer[0] = v1;
+
+        if (context != null) {
+            android.content.SharedPreferences sp = androidx.preference.PreferenceManager
+                    .getDefaultSharedPreferences(context);
+            String stopCondition = sp.getString("settingSensorStopCondition", "stable");
+            int timeout = sp.getInt("settingSensorTimeout", 20);
+
+            if (stopCondition.equals("timeout")) {
+                if (System.currentTimeMillis() - startTime > timeout * 1000L) {
+                    callBack.onStableVal(v1, v2);
+                    return true;
+                }
+                return false;
+            }
+        }
+
         if (buffer[10] != 0 && (Arrays.stream(buffer).max().getAsInt() - Arrays.stream(buffer).min().getAsInt() < 5)) {
             callBack.onStableVal(v1, v2);
             return true;

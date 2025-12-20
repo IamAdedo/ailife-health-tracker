@@ -29,6 +29,8 @@
     <string name="category_api">Third party API</string>
     <string name="step_sensor_source">step sensor source</string>
     <string name="heart_sensor_source">heart sensor source</string>
+    <string name="sensor_stop_condition">Sensor stop condition</string>
+    <string name="sensor_timeout">Measurement timeout (secs)</string>
     <string name="open_sensor_auto_config">Hardware scanner</string>
     <string name="background_enable">Enable background logging</string>
     <string name="background_enable_dec">log your health data in background, a notification will be shown with your stats</string>
@@ -319,4 +321,6 @@
     <string name="widget_show_heart">Heart rate</string>
     <string name="widget_show_oxygen">Blood oxygen</string>
 
+    <string name="stop_condition_stable">Stable Value</string>
+    <string name="stop_condition_timeout">Timeout</string>
 </resources>
