@@ -17,6 +17,7 @@ import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import com.ailife.betterhealth.HWlayer;
@@ -77,7 +78,7 @@ public class APIService extends Service {
         if (sp.getBoolean("apiResumeLogger", false) && sp.getBoolean("settingBackgroundEnabled", false)
                 && !SensorService.isRunning()) {
             sp.edit().putBoolean("apiResumeLogger", false).apply();
-            startService(new Intent(this, SensorService.class));
+            ContextCompat.startForegroundService(this, new Intent(this, SensorService.class));
         }
         isRunning = false;
     }

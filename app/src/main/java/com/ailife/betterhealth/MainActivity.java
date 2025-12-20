@@ -94,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
     public void onPause() {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         if (sp.getBoolean("settingBackgroundEnabled", false)) {
-            startService(new Intent(this, SensorService.class));
+            ContextCompat.startForegroundService(this, new Intent(this, SensorService.class));
         }
         super.onPause();
     }
