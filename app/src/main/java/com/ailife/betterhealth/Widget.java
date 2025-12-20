@@ -31,9 +31,12 @@ public class Widget extends AppWidgetProvider {
 
         int totalsteps = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(), LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
+            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(),
+                    LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
 
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()), System.currentTimeMillis() / 1000L);
+            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context,
+                    (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()),
+                    System.currentTimeMillis() / 1000L);
 
             for (JSONObject jsonobj : arraylist) {
                 try {
@@ -44,21 +47,28 @@ public class Widget extends AppWidgetProvider {
             }
             int hr = 0;
             int oxygen = 0;
-            try {
-                hr = arraylist.get(arraylist.size()-1).getInt("heartrate");
-                oxygen = arraylist.get(arraylist.size()-1).getInt("bloodoxygen");
-            } catch (JSONException e) {
-                e.printStackTrace();
+            if (!arraylist.isEmpty()) {
+                try {
+                    hr = arraylist.get(arraylist.size() - 1).getInt("heartrate");
+                    oxygen = arraylist.get(arraylist.size() - 1).getInt("bloodoxygen");
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
             }
             // Construct the RemoteViews object
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
             views.setTextViewText(R.id.stepWidget, context.getString(R.string.widget_step) + totalsteps);
-            views.setTextViewText(R.id.distanceWidget, context.getString(R.string.widget_distance) + String.format("%.3f", BodyManager.getStepDistance(context, totalsteps)) + "km");
-            views.setTextViewText(R.id.energyWidget, context.getString(R.string.widget_energy) + String.format("%.2f", BodyManager.getStepCalories(context, totalsteps)) + "kcal");
-            views.setTextViewText(R.id.heartWidget,  hr==0 ? context.getString(R.string.waiting_data) : context.getString(R.string.widget_heart)+hr);
-            views.setTextViewText(R.id.oxygenWidget, oxygen==0 ? context.getString(R.string.waiting_data) : context.getString(R.string.widget_oxygen)+oxygen);
+            views.setTextViewText(R.id.distanceWidget, context.getString(R.string.widget_distance)
+                    + String.format("%.3f", BodyManager.getStepDistance(context, totalsteps)) + "km");
+            views.setTextViewText(R.id.energyWidget, context.getString(R.string.widget_energy)
+                    + String.format("%.2f", BodyManager.getStepCalories(context, totalsteps)) + "kcal");
+            views.setTextViewText(R.id.heartWidget,
+                    hr == 0 ? context.getString(R.string.waiting_data) : context.getString(R.string.widget_heart) + hr);
+            views.setTextViewText(R.id.oxygenWidget, oxygen == 0 ? context.getString(R.string.waiting_data)
+                    : context.getString(R.string.widget_oxygen) + oxygen);
 
-            Set<String> show = sp.getStringSet("settingWidget", new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.widget_default))));
+            Set<String> show = sp.getStringSet("settingWidget",
+                    new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.widget_default))));
             views.setViewVisibility(R.id.stepWidget, show.contains("steps") ? View.VISIBLE : View.GONE);
             views.setViewVisibility(R.id.distanceWidget, show.contains("distance") ? View.VISIBLE : View.GONE);
             views.setViewVisibility(R.id.energyWidget, show.contains("energy") ? View.VISIBLE : View.GONE);

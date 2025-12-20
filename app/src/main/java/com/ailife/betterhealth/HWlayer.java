@@ -633,11 +633,15 @@ public class HWlayer {
     }
 
     private static void stepFailed(Context context) {
-        Toast.makeText(context, context.getText(R.string.step_sensor_failed), Toast.LENGTH_SHORT).show();
+        new Handler(android.os.Looper.getMainLooper()).post(() -> {
+            Toast.makeText(context, context.getText(R.string.step_sensor_failed), Toast.LENGTH_SHORT).show();
+        });
     }
 
     private static void heartFailed(Context context) {
-        Toast.makeText(context, context.getText(R.string.heart_sensor_failed), Toast.LENGTH_SHORT).show();
+        new Handler(android.os.Looper.getMainLooper()).post(() -> {
+            Toast.makeText(context, context.getText(R.string.heart_sensor_failed), Toast.LENGTH_SHORT).show();
+        });
     }
 
 }
