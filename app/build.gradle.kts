@@ -11,8 +11,8 @@ android {
         applicationId = "com.ailife.betterhealth"
         minSdk = 24
         targetSdk = 35
-        versionCode = 45
-        versionName = "9.3"
+        versionCode = 46
+        versionName = "9.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -53,7 +53,6 @@ android {
 dependencies {
     implementation(libs.androidx.connect.client)
     implementation(libs.androidx.preference)
-    implementation(libs.okhttp)
     implementation(libs.mpandroidchart)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

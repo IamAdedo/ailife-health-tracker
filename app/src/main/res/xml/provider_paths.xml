@@ -3,4 +3,7 @@
     <external-path
         name="external_files"
         path="." />
+    <external-files-path
+        name="ota_files"
+        path="." />
 </paths>

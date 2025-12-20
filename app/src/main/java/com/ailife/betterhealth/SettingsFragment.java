@@ -212,7 +212,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
         switch (key) {
             case "checkUpdateNow":
-                OTAManager otaManager = new OTAManager(getContext());
+                OTAManager2 otaManager = new OTAManager2(getContext());
                 otaManager.checkUpdate(true);
                 return true;
             case "aboutdev":

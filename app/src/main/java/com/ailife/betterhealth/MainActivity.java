@@ -74,10 +74,8 @@ public class MainActivity extends AppCompatActivity {
 
             }
         });
-        if (sp.getBoolean("settingAutoUpdateEnabled", false)) {
-            OTAManager otaManager = new OTAManager(this);
-            otaManager.checkUpdate(false);
-        }
+        OTAManager2 otaManager = new OTAManager2(this);
+        otaManager.checkUpdate(false);
 
         RequestPermission();
         HWlayer hwlayer = HWlayer.getInstance(this);
