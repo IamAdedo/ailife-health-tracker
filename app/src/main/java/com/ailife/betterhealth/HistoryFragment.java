@@ -310,26 +310,28 @@ public class HistoryFragment extends Fragment {
                 final boolean[] sleepDataAvailable = { false };
                 if (sleepDetectEnabled && historymode == 0) {
                     String dayStart = sp.getString("settingDayStart", "15:00");
-                    try {
-                        LocalTime localTime = LocalTime.parse(dayStart, DateTimeFormatter.ofPattern("HH:mm"));
-                        int hour = localTime.get(ChronoField.CLOCK_HOUR_OF_DAY);
-                        int minute = localTime.get(ChronoField.MINUTE_OF_HOUR);
-                        Calendar calendar = Calendar.getInstance();
-                        calendar.set(datemodeyear, datemodemonth, datemodeday, hour, minute, 0);
-                        calendar.set(Calendar.MILLISECOND, 0);
-                        long sleepStop = calendar.getTimeInMillis() / 1000;
-                        long sleepStart = sleepStop - 86400;
-                        ArrayList<JSONObject> sleepArray = Logger.getInstance().readLog(getContext(), sleepStart,
-                                sleepStop);
-                        if (!sleepArray.isEmpty()) {
-                            sleepProcessorArr[0] = new SleepProcessor(getContext(), sleepArray);
-                            if (sleepProcessorArr[0].findSleepTime()) {
-                                sleepProcessorArr[0].doClassification();
-                                sleepDataAvailable[0] = true;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        try {
+                            LocalTime localTime = LocalTime.parse(dayStart, DateTimeFormatter.ofPattern("HH:mm"));
+                            int hour = localTime.get(ChronoField.CLOCK_HOUR_OF_DAY);
+                            int minute = localTime.get(ChronoField.MINUTE_OF_HOUR);
+                            Calendar calendar = Calendar.getInstance();
+                            calendar.set(datemodeyear, datemodemonth, datemodeday, hour, minute, 0);
+                            calendar.set(Calendar.MILLISECOND, 0);
+                            long sleepStop = calendar.getTimeInMillis() / 1000;
+                            long sleepStart = sleepStop - 86400;
+                            ArrayList<JSONObject> sleepArray = Logger.getInstance().readLog(getContext(), sleepStart,
+                                    sleepStop);
+                            if (!sleepArray.isEmpty()) {
+                                sleepProcessorArr[0] = new SleepProcessor(getContext(), sleepArray);
+                                if (sleepProcessorArr[0].findSleepTime()) {
+                                    sleepProcessorArr[0].doClassification();
+                                    sleepDataAvailable[0] = true;
+                                }
                             }
+                        } catch (Exception e) {
+                            e.printStackTrace();
                         }
-                    } catch (Exception e) {
-                        e.printStackTrace();
                     }
                 }
 

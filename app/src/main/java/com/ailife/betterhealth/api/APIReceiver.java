@@ -9,7 +9,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.widget.Toast;
 
-import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import com.ailife.betterhealth.BodyManager;
@@ -375,7 +374,7 @@ public class APIReceiver extends BroadcastReceiver {
                     context.stopService(new Intent(context, SensorService.class));
                     sp.edit().putInt("apiMeasureType", type).apply();
                     sp.edit().putBoolean("apiResumeLogger", true).apply();
-                    ContextCompat.startForegroundService(context, new Intent(context, APIService.class));
+                    context.startService(new Intent(context, APIService.class));
                     return null;
                 }
             } else {
@@ -384,7 +383,7 @@ public class APIReceiver extends BroadcastReceiver {
             }
         } else {
             sp.edit().putInt("apiMeasureType", type).apply();
-            ContextCompat.startForegroundService(context, new Intent(context, APIService.class));
+            context.startService(new Intent(context, APIService.class));
             return null;
         }
     }

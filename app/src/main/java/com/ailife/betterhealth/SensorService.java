@@ -326,18 +326,20 @@ public class SensorService extends Service {
         StringBuilder notification = new StringBuilder();
 
         int totalsteps = 0;
-        LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(),
-                LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(),
+                    LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
 
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
-                (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()),
-                System.currentTimeMillis() / 1000L);
+            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
+                    (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()),
+                    System.currentTimeMillis() / 1000L);
 
-        for (JSONObject jsonobj : arraylist) {
-            try {
-                totalsteps += jsonobj.getInt("steps");
-            } catch (JSONException e) {
-                e.printStackTrace();
+            for (JSONObject jsonobj : arraylist) {
+                try {
+                    totalsteps += jsonobj.getInt("steps");
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
             }
         }
         notification.append(getApplicationContext().getString(R.string.notification_step));
