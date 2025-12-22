@@ -10,9 +10,9 @@ android {
     defaultConfig {
         applicationId = "com.ailife.betterhealth"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 49
-        versionName = "9.8"
+        targetSdk = 36
+        versionCode = 50
+        versionName = "9.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
