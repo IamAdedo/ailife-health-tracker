@@ -30,6 +30,8 @@ public class MainActivity extends AppCompatActivity {
     TabLayout tabLayout;
     MyViewPagerAdapter myViewPagerAdapter;
     private static final String TAG = MainActivity.class.getSimpleName();
+    private static long lastServiceStartTime = 0;
+    private static final long SERVICE_START_COOLDOWN = 1000; // 1 second
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,8 +95,19 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onPause() {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
-        if (sp.getBoolean("settingBackgroundEnabled", false)) {
-            ServiceUtil.startForegroundServiceCompat(this, new Intent(this, SensorService.class));
+        long currentTime = System.currentTimeMillis();
+        if (sp.getBoolean("settingBackgroundEnabled", false) &&
+                !SensorService.isRunning() &&
+                (currentTime - lastServiceStartTime) > SERVICE_START_COOLDOWN) {
+            lastServiceStartTime = currentTime;
+            // Delay service start to let main thread finish initialization
+            new android.os.Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    ServiceUtil.startForegroundServiceCompat(MainActivity.this,
+                            new Intent(MainActivity.this, SensorService.class));
+                }
+            }, 500); // 500ms delay
         }
         super.onPause();
     }

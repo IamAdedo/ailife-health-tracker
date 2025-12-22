@@ -55,9 +55,8 @@ public class SensorService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.d(TAG, "SensorService created");
-        createNotificationChannel();
-        startForeground(1, getNotification());
+        Log.d(TAG, "onCreate called");
+        isRunning = true;
     }
 
     @Nullable
@@ -71,10 +70,26 @@ public class SensorService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         Log.d(TAG, "foreground service started");
-        createNotificationChannel();
-        startForeground(1, getNotification());
+        try {
+            Log.d(TAG, "creating notification channel...");
+            createNotificationChannel();
+            Log.d(TAG, "notification channel created");
+
+            Log.d(TAG, "getting notification...");
+            Notification notification = getNotification();
+            Log.d(TAG, "notification created, calling startForeground...");
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(1, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH);
+            } else {
+                startForeground(1, notification);
+            }
+            Log.d(TAG, "startForeground called successfully");
+        } catch (Exception e) {
+            Log.e(TAG, "Error calling startForeground: " + e.getMessage(), e);
+            throw e;
+        }
         hwlayer = HWlayer.getInstance(getApplicationContext());
-        isRunning = true;
         measureHandler = new Handler();
         measureRunnable = new Runnable() {
             @Override
