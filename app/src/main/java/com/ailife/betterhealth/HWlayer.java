@@ -27,7 +27,7 @@ import com.ailife.betterhealth.stepSensors.StepSensorJxstep;
 import com.ailife.betterhealth.stepSensors.StepSensorOldHsc;
 import com.ailife.betterhealth.stepSensors.StepSensorSmartCC;
 
-public class HWlayer {
+public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static final String TAG = "HWlayer";
 
     public static final String SMARTCC = "1";
@@ -105,7 +105,12 @@ public class HWlayer {
         if (sp == null) {
             sp = PreferenceManager.getDefaultSharedPreferences(context);
         }
+        sp.registerOnSharedPreferenceChangeListener(this);
+        reloadSettings();
+    }
 
+    private void reloadSettings() {
+        Log.d(TAG, "Reloading settings...");
         // Initialize Step Sensor
         switch (sp.getString("settingStepSensor", HSYSTEMASSIST)) {
             case SMARTCC:
@@ -149,6 +154,14 @@ public class HWlayer {
 
         if (!checkHeart()) {
             heartFailed(context);
+        }
+    }
+
+    @Override
+    public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+        if (key.equals("settingStepSensor") || key.equals("settingHeartSensor")) {
+            Log.d(TAG, "Sensor setting changed: " + key);
+            reloadSettings();
         }
     }
 

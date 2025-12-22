@@ -22,6 +22,7 @@ import androidx.preference.PreferenceManager;
 import com.ailife.betterhealth.HWlayer;
 import com.ailife.betterhealth.R;
 import com.ailife.betterhealth.SensorService;
+import com.ailife.betterhealth.ServiceUtil;
 import com.ailife.betterhealth.heartCallBack;
 
 public class APIService extends Service {
@@ -77,7 +78,7 @@ public class APIService extends Service {
         if (sp.getBoolean("apiResumeLogger", false) && sp.getBoolean("settingBackgroundEnabled", false)
                 && !SensorService.isRunning()) {
             sp.edit().putBoolean("apiResumeLogger", false).apply();
-            startService(new Intent(this, SensorService.class));
+            ServiceUtil.startForegroundServiceCompat(this, new Intent(this, SensorService.class));
         }
         isRunning = false;
     }

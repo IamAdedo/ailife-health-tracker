@@ -27,13 +27,11 @@ import com.smart.cc.stepcounter.PEDOMETERALG;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.TimeZone;
 
 public class SensorService extends Service {
 
@@ -53,6 +51,14 @@ public class SensorService extends Service {
     boolean finished = true;
     static boolean isRunning = false;
     StringBuilder debugInfo;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        Log.d(TAG, "SensorService created");
+        createNotificationChannel();
+        startForeground(1, getNotification());
+    }
 
     @Nullable
     @Override
@@ -326,20 +332,17 @@ public class SensorService extends Service {
         StringBuilder notification = new StringBuilder();
 
         int totalsteps = 0;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            LocalDateTime startdate = LocalDateTime.of(LocalDateTime.now().getYear(), LocalDateTime.now().getMonth(),
-                    LocalDateTime.now().getDayOfMonth(), 0, 0, 0);
+        long startTimestamp = TimeUtil.getStartOfDayTimestamp();
 
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
-                    (startdate.atZone(TimeZone.getDefault().toZoneId()).toEpochSecond()),
-                    System.currentTimeMillis() / 1000L);
+        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
+                startTimestamp,
+                System.currentTimeMillis() / 1000L);
 
-            for (JSONObject jsonobj : arraylist) {
-                try {
-                    totalsteps += jsonobj.getInt("steps");
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
+        for (JSONObject jsonobj : arraylist) {
+            try {
+                totalsteps += jsonobj.getInt("steps");
+            } catch (JSONException e) {
+                e.printStackTrace();
             }
         }
         notification.append(getApplicationContext().getString(R.string.notification_step));

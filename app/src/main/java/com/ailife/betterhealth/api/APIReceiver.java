@@ -16,6 +16,7 @@ import com.ailife.betterhealth.HWlayer;
 import com.ailife.betterhealth.HistoryUtil;
 import com.ailife.betterhealth.R;
 import com.ailife.betterhealth.SensorService;
+import com.ailife.betterhealth.ServiceUtil;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -374,7 +375,7 @@ public class APIReceiver extends BroadcastReceiver {
                     context.stopService(new Intent(context, SensorService.class));
                     sp.edit().putInt("apiMeasureType", type).apply();
                     sp.edit().putBoolean("apiResumeLogger", true).apply();
-                    context.startService(new Intent(context, APIService.class));
+                    ServiceUtil.startForegroundServiceCompat(context, new Intent(context, APIService.class));
                     return null;
                 }
             } else {
@@ -383,7 +384,7 @@ public class APIReceiver extends BroadcastReceiver {
             }
         } else {
             sp.edit().putInt("apiMeasureType", type).apply();
-            context.startService(new Intent(context, APIService.class));
+            ServiceUtil.startForegroundServiceCompat(context, new Intent(context, APIService.class));
             return null;
         }
     }
