@@ -202,6 +202,23 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        Sensor sensor31 = sensorManager.getDefaultSensor(31);
+        output.append(getString(R.string.scan_sensor_31));
+        if (sensor31 != null) {
+            output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor31.getVendor());
+            output.append(",");
+            output.append(sensor31.getName());
+            output.append(")");
+            // If both sensor 21 and 31 exist, add 21+31 option
+            if (sensor5 != null) {
+                heart.add(HWlayer.SENSOR21_31);
+            }
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         Sensor sensor43 = sensorManager.getDefaultSensor(43);
         output.append(getString(R.string.scan_sensor_43));
         if (sensor43 != null) {
@@ -415,6 +432,8 @@ public class AutoConfigActivity extends AppCompatActivity {
             heartSensor = HWlayer.SENSOR65599;
         } else if (heart.contains(HWlayer.SENSOR21_43)) {
             heartSensor = HWlayer.SENSOR21_43;
+        } else if (heart.contains(HWlayer.SENSOR21_31)) {
+            heartSensor = HWlayer.SENSOR21_31;
         } else if (heart.contains(HWlayer.SENSOR21)) {
             if (heart.contains(HWlayer.SENSOR21HSC)) {
                 heartSensor = HWlayer.SENSOR21HSC;
@@ -467,6 +486,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.SENSOR21_43:
                     output.append(getString(R.string.heart_sensor_5));
+                    break;
+                case HWlayer.SENSOR21_31:
+                    output.append(getString(R.string.heart_sensor_6));
                     break;
                 case HWlayer.FAKEHEART:
                     output.append(getString(R.string.heart_sensor_4));
