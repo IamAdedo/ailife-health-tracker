@@ -40,6 +40,8 @@
     <string name="detect_charging_dec">when charging, sometimes random value can be measured, this option will prevent this</string>
     <string name="auto_start">Start on boot</string>
     <string name="auto_start_dec">Start the background logger and in app pedometer when the device boots, this might not work if you are not using AOSP related systems</string>
+    <string name="wake_lock">force device awake</string>
+    <string name="wake_lock_dec">keep the device awake when background measurement is running, this helps prevent system killing the app on some devices at the expense of battery life</string>
     <string name="heartrate_warning">Unusual heart rate warning</string>
     <string name="heartrate_warning_dec">send a notification when heart rate is abnormal</string>
     <string name="heartrate_high">Heart rate upper limit</string>

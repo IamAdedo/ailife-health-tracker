@@ -51,6 +51,7 @@ public class SensorService extends Service {
     boolean finished = true;
     static boolean isRunning = false;
     StringBuilder debugInfo;
+    private PowerManager.WakeLock wakeLock;
 
     @Override
     public void onCreate() {
@@ -85,6 +86,19 @@ public class SensorService extends Service {
                 startForeground(1, notification);
             }
             Log.d(TAG, "startForeground called successfully");
+
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            if (sp.getBoolean("settingWakeLock", false)) {
+                PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+                if (wakeLock == null) {
+                    wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                            "BetterHealthTracker:SensorServiceWakeLock");
+                }
+                if (!wakeLock.isHeld()) {
+                    wakeLock.acquire();
+                    Log.d(TAG, "Wake lock acquired");
+                }
+            }
         } catch (Exception e) {
             Log.e(TAG, "Error calling startForeground: " + e.getMessage(), e);
             throw e;
@@ -188,6 +202,10 @@ public class SensorService extends Service {
         }
         if (measureHandler != null) {
             measureHandler.removeCallbacksAndMessages(null);
+        }
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+            Log.d(TAG, "Wake lock released");
         }
         Log.d(TAG, "foreground service stopped");
         isRunning = false;

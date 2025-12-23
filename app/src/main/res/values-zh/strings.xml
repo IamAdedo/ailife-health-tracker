@@ -37,6 +37,8 @@
     <string name="detect_charging_dec">充电时可能产生随机数据，此选项可避免此问题</string>
     <string name="auto_start">开机自启</string>
     <string name="auto_start_dec">设备启动时自动运行后台测量和计步功能（非AOSP系统可能不兼容）</string>
+    <string name="wake_lock">测量时保持唤醒 (Wake Lock)</string>
+    <string name="wake_lock_dec">在后台测量时保持设备唤醒。这可能解决某些设备上记录丢失的问题，但会增加耗电量。</string>
     <string name="heartrate_warning">异常心率提醒</string>
     <string name="heartrate_warning_dec">心率异常时发送通知</string>
     <string name="heartrate_high">心率上限</string>
