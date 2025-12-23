@@ -215,6 +215,7 @@
     <string name="scan_sensor_4">Android gyroscope (sensortype 4):</string>
     <string name="scan_heart_sensor">Scanning heart sensor...</string>
     <string name="scan_sensor_21">Android heart rate sensor (sensortype 21):</string>
+    <string name="scan_sensor_43">HSC ASR blood oxygen sensor (sensortype 43):</string>
     <string name="scan_sensor_65599">ZT heart rate sensor (sensortype 65599):</string>
     <string name="scan_sensor_65596">ZT blood oxygen sensor (sensortype 65596):</string>
     <string name="scan_sensor_65598">ZT blood pressure sensor (sensortype 65598):</string>
@@ -248,6 +249,7 @@
     <string name="heart_sensor_1">sensor type 65599</string>
     <string name="heart_sensor_2">sensor type 21 (new HSC)</string>
     <string name="heart_sensor_3">sensor type 21 (other)</string>
+    <string name="heart_sensor_5">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_sensor_4">fake</string>
     <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
     <string name="btn_auto_config">one-click\nautomatic configuration</string>
@@ -306,6 +308,7 @@
     <string name="heart_type_65599">sensor type 65599</string>
     <string name="heart_type_hsc">sensor type 21 (new HSC)</string>
     <string name="heart_type_21">sensor type 21 (other)</string>
+    <string name="heart_type_21_43">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_type_fake">fake</string>
 
     <string name="gender_none">other</string>

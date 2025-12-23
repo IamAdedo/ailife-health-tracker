@@ -202,6 +202,23 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        Sensor sensor43 = sensorManager.getDefaultSensor(43);
+        output.append(getString(R.string.scan_sensor_43));
+        if (sensor43 != null) {
+            output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor43.getVendor());
+            output.append(",");
+            output.append(sensor43.getName());
+            output.append(")");
+            // If both sensor 21 and 43 exist, add 21+43 option
+            if (sensor5 != null) {
+                heart.add(HWlayer.SENSOR21_43);
+            }
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         Sensor sensor6 = sensorManager.getDefaultSensor(65599);
         output.append(getString(R.string.scan_sensor_65599));
         if (sensor6 != null) {
@@ -396,6 +413,8 @@ public class AutoConfigActivity extends AppCompatActivity {
         }
         if (heart.contains(HWlayer.SENSOR65599)) {
             heartSensor = HWlayer.SENSOR65599;
+        } else if (heart.contains(HWlayer.SENSOR21_43)) {
+            heartSensor = HWlayer.SENSOR21_43;
         } else if (heart.contains(HWlayer.SENSOR21)) {
             if (heart.contains(HWlayer.SENSOR21HSC)) {
                 heartSensor = HWlayer.SENSOR21HSC;
@@ -445,6 +464,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.SENSOR21:
                     output.append(getString(R.string.heart_sensor_3));
+                    break;
+                case HWlayer.SENSOR21_43:
+                    output.append(getString(R.string.heart_sensor_5));
                     break;
                 case HWlayer.FAKEHEART:
                     output.append(getString(R.string.heart_sensor_4));
