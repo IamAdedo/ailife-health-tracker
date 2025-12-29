@@ -394,50 +394,40 @@ public class HistoryFragment extends Fragment {
         double distance = BodyManager.getStepDistance(getContext(), totalsteps);
         double energy = BodyManager.getStepCalories(getContext(), totalsteps);
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(totalsteps).append(" ").append(getString(R.string.total_step)).append(", ")
-                .append(String.format("%.3f", distance)).append(" ").append(getString(R.string.total_distance))
-                .append(", ")
-                .append(String.format("%.2f", energy)).append(" ").append(getString(R.string.total_energy));
-        totalstep.setText(sb.toString());
+        totalstep.setText(getString(R.string.history_step_detail, totalsteps, distance, energy));
 
         if (historymode == 0) {
             tvStepGoal.setVisibility(View.VISIBLE);
-            sb = new StringBuilder();
-            sb.append(getString(R.string.step_goal_1)).append(" ")
-                    .append((int) (100 * totalsteps / Integer.parseInt(sp.getString("settingStepTarget", "10000"))))
-                    .append(getString(R.string.step_goal_2));
-            tvStepGoal.setText(sb.toString());
+            tvStepGoal.setText(getString(R.string.history_step_goal_complete,
+                    (int) (100 * totalsteps / Integer.parseInt(sp.getString("settingStepTarget", "10000")))));
         } else {
             tvStepGoal.setVisibility(View.GONE);
         }
 
-        sb = new StringBuilder();
-        sb.append(getString(R.string.data_entries)).append(" ").append(arraylist.size()).append(", ")
-                .append(getString(R.string.valid_heart_rate)).append(" ").append(validhr).append(", ")
-                .append(getString(R.string.valid_blood_oxygen)).append(" ").append(validoxygen);
-        summary.setText(sb.toString());
+        summary.setText(getString(R.string.history_data_summary_detail, arraylist.size(), validhr, validoxygen));
 
         if (validhr > 0) {
-            sb = new StringBuilder();
-            sb.append(getString(R.string.average)).append(" ").append(hreccumulator / validhr);
+            String avgStr;
             if (hrMax > hrMin) {
-                sb.append(", ").append(getString(R.string.Max)).append(" ").append(hrMax)
-                        .append(", ").append(getString(R.string.Min)).append(" ").append(hrMin);
+                avgStr = getString(R.string.history_hr_summary_full, (int) (hreccumulator / validhr), hrMax, hrMin);
+            } else {
+                avgStr = getString(R.string.history_hr_summary_avg, (int) (hreccumulator / validhr));
             }
-            heartrateavg.setText(sb.toString());
+            heartrateavg.setText(avgStr);
         } else {
             heartrateavg.setText("");
         }
 
         if (validoxygen > 0) {
-            sb = new StringBuilder();
-            sb.append(getString(R.string.average)).append(" ").append(oxygencumulator / validoxygen);
+            String avgStr;
             if (oxygenMax > oxygenMin) {
-                sb.append(", ").append(getString(R.string.Max)).append(" ").append(oxygenMax)
-                        .append(", ").append(getString(R.string.Min)).append(" ").append(oxygenMin);
+                avgStr = getString(R.string.history_oxygen_summary_full, (int) (oxygencumulator / validoxygen),
+                        oxygenMax,
+                        oxygenMin);
+            } else {
+                avgStr = getString(R.string.history_oxygen_summary_avg, (int) (oxygencumulator / validoxygen));
             }
-            oxygenavg.setText(sb.toString());
+            oxygenavg.setText(avgStr);
         } else {
             oxygenavg.setText("");
         }
@@ -466,19 +456,17 @@ public class HistoryFragment extends Fragment {
         long wakeTime = sleepProcessor.getWakeTime() * 1000L;
         long duration = (wakeTime - sleepTime) / 60000L;
 
-        StringBuilder str = new StringBuilder();
-        str.append(format.format(new Date(sleepTime))).append(" ~ ").append(format.format(new Date(wakeTime)))
-                .append(" (").append(duration / 60).append("H").append(duration % 60).append("m)");
-        tvsleepTime.setText(str.toString());
+        tvsleepTime.setText(getString(R.string.sleep_time_summary, format.format(new Date(sleepTime)),
+                format.format(new Date(wakeTime)), (int) (duration / 60), (int) (duration % 60)));
 
-        tvawake.setText(getString(R.string.awake) + ":  " + (sleepProcessor.getAwakeTime() / 3600) + "H"
-                + ((sleepProcessor.getAwakeTime() / 60) % 60) + "m");
-        tvrem.setText(getString(R.string.rem) + ":  " + (sleepProcessor.getRemTime() / 3600) + "H"
-                + ((sleepProcessor.getRemTime() / 60) % 60) + "m");
-        tvlight.setText(getString(R.string.light_sleep) + ":  " + (sleepProcessor.getLightTime() / 3600) + "H"
-                + ((sleepProcessor.getLightTime() / 60) % 60) + "m");
-        tvdeep.setText(getString(R.string.deep_sleep) + ":  " + (sleepProcessor.getDeepTime() / 3600) + "H"
-                + ((sleepProcessor.getDeepTime() / 60) % 60) + "m");
+        tvawake.setText(getString(R.string.sleep_awake_duration, (int) (sleepProcessor.getAwakeTime() / 3600),
+                (int) ((sleepProcessor.getAwakeTime() / 60) % 60)));
+        tvrem.setText(getString(R.string.sleep_rem_duration, (int) (sleepProcessor.getRemTime() / 3600),
+                (int) ((sleepProcessor.getRemTime() / 60) % 60)));
+        tvlight.setText(getString(R.string.sleep_light_duration, (int) (sleepProcessor.getLightTime() / 3600),
+                (int) ((sleepProcessor.getLightTime() / 60) % 60)));
+        tvdeep.setText(getString(R.string.sleep_deep_duration, (int) (sleepProcessor.getDeepTime() / 3600),
+                (int) ((sleepProcessor.getDeepTime() / 60) % 60)));
 
         drawSleepChart(sleepProcessor);
     }

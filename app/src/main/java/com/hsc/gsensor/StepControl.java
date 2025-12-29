@@ -1,4 +1,5 @@
 package com.hsc.gsensor;
+
 import com.ailife.betterhealth.SystemProperties;
 
 /* loaded from: classes.dex */
@@ -14,8 +15,9 @@ public class StepControl {
     public static native int SetStepClean();
 
     static {
-        if (SystemProperties.get("sys.gsensor.info", "").equals("sc7a22")) {
-            try{
+        if (SystemProperties.get("sys.gsensor.info", "").equals("sc7a22")
+                || SystemProperties.get("step.counting.sensor.info", "").equals("sc7a22")) {
+            try {
                 System.loadLibrary("jni_step");
             } catch (UnsatisfiedLinkError unused) {
             }
