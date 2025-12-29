@@ -249,6 +249,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
                 HealthConnectManager.openSetting(getContext());
 
                 return true;
+            case "openSensorTester":
+                Intent testerIntent = new Intent(getContext(), SensorTesterActivity.class);
+                testerIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(testerIntent);
+
+                return true;
             case "resetSensor":
                 HWlayer hWlayer = HWlayer.getInstance(getContext());
                 hWlayer.resetSteps();

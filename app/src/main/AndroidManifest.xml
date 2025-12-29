@@ -72,6 +72,11 @@
             android:name=".AutoConfigActivity"
             android:exported="true" />
 
+        <activity
+            android:name=".SensorTesterActivity"
+            android:exported="false"
+            android:label="@string/sensor_tester_title" />
+
         <service
             android:name=".SensorService"
             android:exported="false"

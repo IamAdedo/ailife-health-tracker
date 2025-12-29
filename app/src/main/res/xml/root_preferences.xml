@@ -251,6 +251,9 @@
             android:title="@string/sysfs_use_shell"
             android:summary="@string/sysfs_use_shell_dec"
             android:defaultValue="false"/>
+        <Preference
+            android:key="openSensorTester"
+            android:title="@string/sensor_tester_title"/>
     </PreferenceCategory>
 
 

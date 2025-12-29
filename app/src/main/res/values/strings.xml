@@ -334,4 +334,11 @@
 
     <string name="stop_condition_stable">Stable Value</string>
     <string name="stop_condition_timeout">Timeout</string>
+
+    <!-- sensor tester -->
+    <string name="sensor_tester_title">Sensor Tester</string>
+    <string name="sensor_tester_select">Select Sensor:</string>
+    <string name="sensor_tester_start">Start Testing</string>
+    <string name="sensor_tester_stop">Stop Testing</string>
+    <string name="sensor_tester_log_format">[%1$s] Sensor: %2$s\nAccuracy: %3$d\nValues: %4$s\n\n</string>
 </resources>
