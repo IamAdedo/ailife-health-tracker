@@ -255,6 +255,7 @@
     <string name="heart_sensor_3">sensor type 21 (other)</string>
     <string name="heart_sensor_5">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_sensor_6">sensor type 21+31 (Wiite HR+O2)</string>
+    <string name="heart_sensor_7">sensor type 5 (light)</string>
     <string name="heart_sensor_4">fake</string>
     <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
     <string name="btn_auto_config">one-click\nautomatic configuration</string>
@@ -316,6 +317,7 @@
     <string name="heart_type_21_43">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_type_21_31">sensor type 21+31 (Wiite HR+O2)</string>
     <string name="heart_type_hsc_service">HSC service (intent based)</string>
+    <string name="heart_type_5">sensor type 5 (light)</string>
     <string name="heart_type_fake">fake</string>
 
     <string name="gender_none">other</string>

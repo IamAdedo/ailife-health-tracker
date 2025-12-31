@@ -275,6 +275,20 @@ public class AutoConfigActivity extends AppCompatActivity {
         } else {
             output.append(getString(R.string.auto_config_fail));
         }
+        output.append("\n");
+        Sensor sensor5_light = sensorManager.getDefaultSensor(5);
+        output.append(getString(R.string.scan_sensor_5));
+        if (sensor5_light != null) {
+            output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor5_light.getVendor());
+            output.append(",");
+            output.append(sensor5_light.getName());
+            output.append(")");
+            heart.add(HWlayer.SENSOR_TYPE_5);
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
         output.append(getString(R.string.scan_system_signature));
         output.append("\n");
@@ -405,6 +419,14 @@ public class AutoConfigActivity extends AppCompatActivity {
         } else {
             output.append(getString(R.string.auto_config_fail));
         }
+        output.append("\n");
+        if (SystemProperties.getBoolean("persist.sys.heartraue.light", false)) {
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR_TYPE_5);
+            foundUnsupported = true;
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
 
         if (foundUnsupported) {
@@ -440,6 +462,8 @@ public class AutoConfigActivity extends AppCompatActivity {
             } else {
                 heartSensor = HWlayer.SENSOR21;
             }
+        } else if (heart.contains(HWlayer.SENSOR_TYPE_5)) {
+            heartSensor = HWlayer.SENSOR_TYPE_5;
         }
 
         if (stepSensor == null || heartSensor == null) {
@@ -493,7 +517,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                 case HWlayer.FAKEHEART:
                     output.append(getString(R.string.heart_sensor_4));
                     break;
-
+                case HWlayer.SENSOR_TYPE_5:
+                    output.append(getString(R.string.heart_sensor_7));
+                    break;
             }
             output.append("\n");
         }
