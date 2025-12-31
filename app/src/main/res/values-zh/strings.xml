@@ -349,4 +349,11 @@
     <string name="sensor_tester_start">开始测试</string>
     <string name="sensor_tester_stop">停止测试</string>
     <string name="sensor_tester_log_format">[%1$s] 传感器：%2$s\n准确度：%3$d\n值：%4$s\n\n</string>
+    <!-- 悬浮窗 -->
+    <string name="category_overlay">悬浮窗显示</string>
+    <string name="overlay_type">以悬浮窗显示数据</string>
+    <string name="overlay_type_dec">显示包含所选健康数据的悬浮窗。取消全选即可隐藏，您也可以随意拖动它。</string>
+    <string name="overlay_type_steps">步数</string>
+    <string name="overlay_type_hr">心率</string>
+    <string name="overlay_type_oxygen">血氧</string>
 </resources>

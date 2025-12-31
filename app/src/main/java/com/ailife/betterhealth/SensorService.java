@@ -72,6 +72,11 @@ public class SensorService extends Service {
     private boolean touchDownAtEdge = false;
     private int minimizedSide = 0; // 0 = none, -1 = left, 1 = right
 
+    private int dpToPx(int dp) {
+        float density = getResources().getDisplayMetrics().density;
+        return Math.round((float) dp * density);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -504,7 +509,7 @@ public class SensorService extends Service {
                             isMoving = false;
 
                             int screenWidth = windowManager.getDefaultDisplay().getWidth();
-                            int margin = 20;
+                            int margin = dpToPx(12);
 
                             // Check if touch started at an edge for push-to-minimize
                             touchDownAtEdge = false;
@@ -521,12 +526,12 @@ public class SensorService extends Service {
                             float rawDx = event.getRawX() - initialTouchX;
                             float rawDy = event.getRawY() - initialTouchY;
 
-                            if (Math.abs(rawDx) > CLICK_THRESHOLD || Math.abs(rawDy) > CLICK_THRESHOLD) {
+                            if (Math.abs(rawDx) > dpToPx(4) || Math.abs(rawDy) > dpToPx(4)) {
                                 isMoving = true;
 
                                 if (isMinimized) {
                                     // Minimized Mode Logic
-                                    int expandThreshold = 50;
+                                    int expandThreshold = dpToPx(24);
                                     boolean shouldExpand = false;
 
                                     // Check for pull-to-expand
@@ -549,7 +554,7 @@ public class SensorService extends Service {
                                         int screenHeight = windowManager.getDefaultDisplay().getHeight();
                                         int viewHeight = overlayView.getHeight();
                                         if (viewHeight == 0)
-                                            viewHeight = 100;
+                                            viewHeight = dpToPx(50);
 
                                         // Clamp Y
                                         if (newY < 0)
@@ -573,10 +578,10 @@ public class SensorService extends Service {
 
                                 int viewWidth = overlayView.getWidth();
                                 if (viewWidth == 0)
-                                    viewWidth = 100;
+                                    viewWidth = dpToPx(50);
                                 int viewHeight = overlayView.getHeight();
                                 if (viewHeight == 0)
-                                    viewHeight = 100;
+                                    viewHeight = dpToPx(50);
 
                                 // Clamp boundaries
                                 if (newX < 0)
@@ -596,9 +601,9 @@ public class SensorService extends Service {
                                     boolean mostlyHorizontal = Math.abs(rawDx) > Math.abs(rawDy);
                                     boolean pushingIntoEdge = false;
 
-                                    if (minimizedSide == -1 && rawDx < -10) { // Pushing left
+                                    if (minimizedSide == -1 && rawDx < -dpToPx(4)) { // Pushing left
                                         pushingIntoEdge = true;
-                                    } else if (minimizedSide == 1 && rawDx > 10) { // Pushing right
+                                    } else if (minimizedSide == 1 && rawDx > dpToPx(4)) { // Pushing right
                                         pushingIntoEdge = true;
                                     }
 
@@ -655,7 +660,7 @@ public class SensorService extends Service {
         if (!isMinimized) {
             int currentWidth = overlayView.getWidth();
             // Store valid expanded width
-            if (currentWidth > 80) { // Should be larger than minimized width
+            if (currentWidth > dpToPx(40)) { // Should be larger than minimized width
                 lastExpandedWidth = currentWidth;
             }
             // Restore full visual state
@@ -665,33 +670,17 @@ public class SensorService extends Service {
             overlayView.setText(lastOverlayText);
         } else {
             // Apply minimized visual state
-            params.width = 60; // Minimized width
-            params.height = 120;
-
-            // Create LayerDrawable for grey bg + white bar
-            GradientDrawable background = new GradientDrawable();
-            background.setColor(0x88000000); // Semi-transparent black
-
-            GradientDrawable bar = new GradientDrawable();
-            bar.setColor(0xFFFFFFFF); // White
-            bar.setSize(10, 80); // Width, Height of the bar
-
-            // Check if we need to set bounds or padding for the bar
-            // Simpler approach: Use a LayerDrawable with Insets or Gravity if possible,
-            // or just center the bar in the background.
-            // Since GradientDrawable size doesn't strictly constrain it in LayerDrawable
-            // without gravity,
-            // let's try a different approach if needed. But let's try setting dimensions on
-            // the bar drawable.
+            params.width = dpToPx(22); // Minimized width (resized to 70%)
+            params.height = dpToPx(50);
 
             // Better approach for programmatic LayerDrawable with centering:
             ColorDrawable bgDrawable = new ColorDrawable(0x88000000);
             GradientDrawable barDrawable = new GradientDrawable();
             barDrawable.setColor(0xFFFFFFFF);
             barDrawable.setShape(GradientDrawable.RECTANGLE);
-            barDrawable.setSize(10, 80);
+            barDrawable.setSize(dpToPx(3), dpToPx(28));
             // Corner radius for the bar looks nice
-            barDrawable.setCornerRadius(5);
+            barDrawable.setCornerRadius(dpToPx(2));
 
             Drawable[] layers = { bgDrawable, barDrawable };
             LayerDrawable layerDrawable = new LayerDrawable(layers);
@@ -699,7 +688,7 @@ public class SensorService extends Service {
             // Center the bar
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 layerDrawable.setLayerGravity(1, Gravity.CENTER);
-                layerDrawable.setLayerSize(1, 10, 80);
+                layerDrawable.setLayerSize(1, dpToPx(3), dpToPx(28));
             } else {
                 // Fallback for older API: calculate insets loosely or just set gravity
                 // LayerDrawable.setLayerGravity wasn't available before API 23 properly for
@@ -718,7 +707,7 @@ public class SensorService extends Service {
                 params.x = 0;
             } else if (minimizedSide == 1) {
                 // Ensure we use the correct minimized width for the right edge snap
-                params.x = screenWidth - 60;
+                params.x = screenWidth - dpToPx(22);
             }
         }
     }
