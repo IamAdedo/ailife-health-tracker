@@ -28,10 +28,23 @@ public class HealthSensor21HSC extends BaseHealthSensor {
                 return;
             }
 
-            // HSC sensors in OpticalSensorManager seem to always consider worn=1
-            // but let's check if there's any worn detection logic we missed.
-            // In OpticalSensorManager, worn was hardcoded to 1 for HSC.
             int worn = 1;
+            if (event.values.length > 7) {
+                if (event.values[7] == 3 || event.values[7] == 1) {
+                    worn = 0;
+                }
+            }
+
+            if (worn == 0) {
+                currentCallBack.onError();
+                errorcount++;
+                if (errorcount > 5) {
+                    Log.d(TAG, "Watch not worn, stopping");
+                    currentCallBack.onGiveUp();
+                    stop();
+                }
+                return;
+            }
 
             errorcount = 0;
 
