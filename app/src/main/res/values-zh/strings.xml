@@ -220,6 +220,7 @@
     <string name="scan_sensor_65599">ZT 心率传感器（sensortype 65599）：</string>
     <string name="scan_sensor_65596">ZT 血氧传感器（sensortype 65596）：</string>
     <string name="scan_sensor_65598">ZT 血压传感器（sensortype 65598）：</string>
+    <string name="scan_sensor_5">Android 光线传感器（sensortype 5）：</string>
     <string name="scan_system_signature">扫描系统属性…</string>
     <string name="scan_sensor_signature_hsystemassist">HSystemAssist：</string>
     <string name="scan_sensor_sc7a22">SC7A22：</string>

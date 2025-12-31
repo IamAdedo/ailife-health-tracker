@@ -223,6 +223,7 @@
     <string name="scan_sensor_65599">ZT heart rate sensor (sensortype 65599):</string>
     <string name="scan_sensor_65596">ZT blood oxygen sensor (sensortype 65596):</string>
     <string name="scan_sensor_65598">ZT blood pressure sensor (sensortype 65598):</string>
+    <string name="scan_sensor_5">Android light sensor (sensortype 5):</string>
 
     <string name="scan_system_signature">Scanning system signature...</string>
     <string name="scan_sensor_sc7a22">SC7A22:</string>
