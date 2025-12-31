@@ -24,6 +24,7 @@ import com.ailife.betterhealth.healthSensors.HealthSensorFake;
 import com.ailife.betterhealth.healthSensors.HealthSensorHscService;
 import com.ailife.betterhealth.healthSensors.HealthSensor65599Alt;
 import com.ailife.betterhealth.healthSensors.HealthSensorHrs3300;
+import com.ailife.betterhealth.healthSensors.HealthSensorZyApp;
 import com.ailife.betterhealth.healthSensors.HealthSensorType5;
 import com.ailife.betterhealth.stepSensors.StepSensor;
 import com.ailife.betterhealth.stepSensors.StepSensorAndroid;
@@ -53,6 +54,7 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
     public static final String SENSOR_TYPE_5 = "8";
     public static final String SENSOR65599_ALT = "9";
     public static final String SENSOR_HRS3300 = "10";
+    public static final String SENSOR_ZYAPP = "11";
 
     private SharedPreferences sp = null;
     private SensorManager sensorManager = null;
@@ -179,6 +181,9 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
                 break;
             case SENSOR_HRS3300:
                 healthSensor = new HealthSensorHrs3300();
+                break;
+            case SENSOR_ZYAPP:
+                healthSensor = new HealthSensorZyApp();
                 break;
         }
 

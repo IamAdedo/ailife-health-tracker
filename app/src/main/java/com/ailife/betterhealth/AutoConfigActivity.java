@@ -297,6 +297,14 @@ public class AutoConfigActivity extends AppCompatActivity {
         } else {
             output.append(getString(R.string.auto_config_fail));
         }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_zyapp));
+        if (new java.io.File("/sys/heartrate/heartrate").exists()) {
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR_ZYAPP);
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
         output.append(getString(R.string.scan_system_signature));
         output.append("\n");
@@ -474,6 +482,8 @@ public class AutoConfigActivity extends AppCompatActivity {
             heartSensor = HWlayer.SENSOR_TYPE_5;
         } else if (heart.contains(HWlayer.SENSOR_HRS3300)) {
             heartSensor = HWlayer.SENSOR_HRS3300;
+        } else if (heart.contains(HWlayer.SENSOR_ZYAPP)) {
+            heartSensor = HWlayer.SENSOR_ZYAPP;
         }
 
         if (stepSensor == null || heartSensor == null) {
@@ -532,6 +542,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.SENSOR_HRS3300:
                     output.append(getString(R.string.heart_sensor_9));
+                    break;
+                case HWlayer.SENSOR_ZYAPP:
+                    output.append(getString(R.string.heart_sensor_10));
                     break;
             }
             output.append("\n");

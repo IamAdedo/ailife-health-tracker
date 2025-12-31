@@ -222,6 +222,7 @@
     <string name="scan_sensor_65598">ZT 血压传感器（sensortype 65598）：</string>
     <string name="scan_sensor_5">Android 光线传感器（sensortype 5）：</string>
     <string name="scan_sensor_hrs3300">HRS3300 sysfs 传感器:</string>
+    <string name="scan_sensor_zyapp">ZYApp sysfs 传感器:</string>
     <string name="scan_system_signature">扫描系统属性…</string>
     <string name="scan_sensor_signature_hsystemassist">HSystemAssist：</string>
     <string name="scan_sensor_sc7a22">SC7A22：</string>
@@ -256,6 +257,7 @@
     <string name="heart_sensor_7">传感器类型 5 (光线)</string>
     <string name="heart_sensor_8">传感器类型 65599+65596 (其它)</string>
     <string name="heart_sensor_9">HRS3300 sysfs</string>
+    <string name="heart_sensor_10">ZYApp sysfs</string>
     <string name="heart_sensor_4">假</string>
     <string name="auto_config_reminder">请在设置页面根据上述结果配置传感器，并填写身体参数</string>
     <string name="btn_auto_config">一键自动配置</string>
@@ -318,6 +320,7 @@
     <string name="heart_type_hsc_asr">传感器类型 21+31 (Wiite ASR 心率+血氧)</string>
     <string name="heart_type_65599_alt">传感器类型 65599+65596 (其它)</string>
     <string name="heart_type_hrs3300">HRS3300 sysfs</string>
+    <string name="heart_type_zyapp">ZYApp sysfs</string>
     <string name="heart_type_hsc_service">HSC 服务 (基于 Intent)</string>
     <string name="heart_type_5">传感器类型 5 (Light)</string>
     <string name="heart_type_fake">随机数产生器</string>
