@@ -128,4 +128,14 @@
         <item>stable</item>
         <item>timeout</item>
     </string-array>
+    <string-array name="overlay_entries">
+        <item>@string/overlay_type_steps</item>
+        <item>@string/overlay_type_hr</item>
+        <item>@string/overlay_type_oxygen</item>
+    </string-array>
+    <string-array name="overlay_entryValues">
+        <item>steps</item>
+        <item>heartrate</item>
+        <item>bloodoxygen</item>
+    </string-array>
 </resources>

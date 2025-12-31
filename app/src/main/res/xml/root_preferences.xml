@@ -117,6 +117,17 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/category_overlay">
+        <MultiSelectListPreference
+            android:key="settingOverlayTypes"
+            android:title="@string/overlay_type"
+            android:summary="@string/overlay_type_dec"
+            android:entries="@array/overlay_entries"
+            android:entryValues="@array/overlay_entryValues"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/category_widget">
         <MultiSelectListPreference
             android:key="settingWidget"

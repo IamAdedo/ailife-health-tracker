@@ -16,6 +16,11 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -52,6 +57,10 @@ public class SensorService extends Service {
     static boolean isRunning = false;
     StringBuilder debugInfo;
     private PowerManager.WakeLock wakeLock;
+    private WindowManager windowManager;
+    private TextView overlayView;
+    private WindowManager.LayoutParams params;
+    private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
 
     @Override
     public void onCreate() {
@@ -73,6 +82,20 @@ public class SensorService extends Service {
                 startForeground(1, notification);
             }
             Log.d(TAG, "startForeground called successfully in onCreate");
+
+            windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            preferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+                    if (key.equals("settingOverlayTypes")) {
+                        updateOverlay();
+                    }
+                }
+            };
+            sp.registerOnSharedPreferenceChangeListener(preferenceChangeListener);
+            updateOverlay();
+
         } catch (Exception e) {
             Log.e(TAG, "Error calling startForeground in onCreate: " + e.getMessage(), e);
         }
@@ -209,6 +232,11 @@ public class SensorService extends Service {
             wakeLock.release();
             Log.d(TAG, "Wake lock released");
         }
+        hideOverlay();
+        if (preferenceChangeListener != null) {
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            sp.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener);
+        }
         Log.d(TAG, "foreground service stopped");
         isRunning = false;
     }
@@ -300,6 +328,7 @@ public class SensorService extends Service {
         Log.d("debug", debugInfo.toString());
         updateNotification();
         updateWidget();
+        updateOverlay();
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         if (sp.getBoolean("settingHeartRateWarning", false) && heartrate != 0) {
             if (heartrate > Integer.parseInt(sp.getString("settingHeartHigh", "160"))) {
@@ -412,5 +441,127 @@ public class SensorService extends Service {
 
     public static boolean isRunning() {
         return isRunning;
+    }
+
+    private void showOverlay(String text) {
+        if (overlayView == null) {
+            overlayView = new TextView(this);
+            overlayView.setBackgroundColor(0x88000000);
+            overlayView.setTextColor(0xFFFFFFFF);
+            overlayView.setPadding(10, 5, 10, 5);
+            overlayView.setTextSize(18);
+
+            int layoutType;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                layoutType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+            } else {
+                layoutType = WindowManager.LayoutParams.TYPE_PHONE;
+            }
+
+            params = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    layoutType,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                    android.graphics.PixelFormat.TRANSLUCENT);
+
+            params.gravity = Gravity.TOP | Gravity.START;
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            params.x = sp.getInt("overlayX", 100);
+            params.y = sp.getInt("overlayY", 100);
+
+            overlayView.setOnTouchListener(new View.OnTouchListener() {
+                private int initialX;
+                private int initialY;
+                private float initialTouchX;
+                private float initialTouchY;
+
+                @Override
+                public boolean onTouch(View v, MotionEvent event) {
+                    switch (event.getAction()) {
+                        case MotionEvent.ACTION_DOWN:
+                            initialX = params.x;
+                            initialY = params.y;
+                            initialTouchX = event.getRawX();
+                            initialTouchY = event.getRawY();
+                            return true;
+                        case MotionEvent.ACTION_MOVE:
+                            params.x = initialX + (int) (event.getRawX() - initialTouchX);
+                            params.y = initialY + (int) (event.getRawY() - initialTouchY);
+                            windowManager.updateViewLayout(overlayView, params);
+                            return true;
+                        case MotionEvent.ACTION_UP:
+                            SharedPreferences.Editor editor = PreferenceManager
+                                    .getDefaultSharedPreferences(getApplicationContext()).edit();
+                            editor.putInt("overlayX", params.x);
+                            editor.putInt("overlayY", params.y);
+                            editor.apply();
+                            return true;
+                    }
+                    return false;
+                }
+            });
+        }
+
+        overlayView.setText(text);
+
+        if (overlayView.getParent() == null) {
+            try {
+                windowManager.addView(overlayView, params);
+            } catch (Exception e) {
+                Log.e(TAG, "Error adding overlay: " + e.getMessage());
+            }
+        } else {
+            windowManager.updateViewLayout(overlayView, params);
+        }
+    }
+
+    private void hideOverlay() {
+        if (windowManager != null && overlayView != null && overlayView.getParent() != null) {
+            windowManager.removeView(overlayView);
+        }
+    }
+
+    private void updateOverlay() {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        Set<String> overlayTypes = sp.getStringSet("settingOverlayTypes", new HashSet<String>());
+
+        if (overlayTypes.isEmpty()) {
+            hideOverlay();
+            return;
+        }
+
+        StringBuilder text = new StringBuilder();
+        if (overlayTypes.contains("steps")) {
+            int totalsteps = 0;
+            long startTimestamp = TimeUtil.getStartOfDayTimestamp();
+            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
+                    startTimestamp,
+                    System.currentTimeMillis() / 1000L);
+            for (JSONObject jsonobj : arraylist) {
+                try {
+                    totalsteps += jsonobj.getInt("steps");
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+            text.append(getString(R.string.notification_step)).append(totalsteps);
+        }
+        if (overlayTypes.contains("heartrate")) {
+            if (text.length() > 0)
+                text.append("\n");
+            text.append(getString(R.string.notification_hr)).append(heartrate);
+        }
+        if (overlayTypes.contains("bloodoxygen")) {
+            if (text.length() > 0)
+                text.append("\n");
+            text.append(getString(R.string.notification_oxygen)).append(oxygen);
+        }
+
+        if (text.length() == 0) {
+            hideOverlay();
+        } else {
+            showOverlay(text.toString());
+        }
     }
 }

@@ -354,4 +354,11 @@
     <string name="sensor_tester_start">Start Testing</string>
     <string name="sensor_tester_stop">Stop Testing</string>
     <string name="sensor_tester_log_format">[%1$s] Sensor: %2$s\nAccuracy: %3$d\nValues: %4$s\n\n</string>
+    <!-- overlay -->
+    <string name="category_overlay">Overlay Display</string>
+    <string name="overlay_type">Display data as overlay</string>
+    <string name="overlay_type_dec">Show a floating overlay with selected health data. Unselecting all will make it invisible, you can also drag it around</string>
+    <string name="overlay_type_steps">Steps</string>
+    <string name="overlay_type_hr">Heart Rate</string>
+    <string name="overlay_type_oxygen">Blood Oxygen</string>
 </resources>

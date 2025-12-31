@@ -188,6 +188,26 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
             });
         }
+        final Preference overlay = findPreference("settingOverlayTypes");
+        if (overlay != null) {
+            overlay.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newVal) {
+                    final java.util.Set<String> values = (java.util.Set<String>) newVal;
+                    if (!values.isEmpty()) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            if (!Settings.canDrawOverlays(getContext())) {
+                                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:" + getContext().getPackageName()));
+                                startActivity(intent);
+                                return false;
+                            }
+                        }
+                    }
+                    return true;
+                }
+            });
+        }
         IntentFilter filter = new IntentFilter();
         filter.addAction(APIReceiver.SETTING_REPLY_ACTION);
 
