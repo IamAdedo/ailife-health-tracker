@@ -89,7 +89,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
-        stopService(new Intent(this, SensorService.class));
+        // Delay stopping the service to avoid RemoteServiceException
+        // if it was just started in onPause and hasn't called startForeground yet
+        new android.os.Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                stopService(new Intent(MainActivity.this, SensorService.class));
+            }
+        }, 1000);
     }
 
     @Override
@@ -100,14 +107,8 @@ public class MainActivity extends AppCompatActivity {
                 !SensorService.isRunning() &&
                 (currentTime - lastServiceStartTime) > SERVICE_START_COOLDOWN) {
             lastServiceStartTime = currentTime;
-            // Delay service start to let main thread finish initialization
-            new android.os.Handler().postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    ServiceUtil.startForegroundServiceCompat(MainActivity.this,
-                            new Intent(MainActivity.this, SensorService.class));
-                }
-            }, 500); // 500ms delay
+            ServiceUtil.startForegroundServiceCompat(MainActivity.this,
+                    new Intent(MainActivity.this, SensorService.class));
         }
         super.onPause();
     }
