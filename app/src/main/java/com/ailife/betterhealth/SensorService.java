@@ -11,6 +11,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.BatteryManager;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -61,6 +65,12 @@ public class SensorService extends Service {
     private TextView overlayView;
     private WindowManager.LayoutParams params;
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
+    private boolean overlayDisabled = false;
+    private String lastOverlayText = "";
+    private boolean isMinimized = false;
+    private int lastExpandedWidth = 200;
+    private boolean touchDownAtEdge = false;
+    private int minimizedSide = 0; // 0 = none, -1 = left, 1 = right
 
     @Override
     public void onCreate() {
@@ -444,6 +454,8 @@ public class SensorService extends Service {
     }
 
     private void showOverlay(String text) {
+        if (overlayDisabled)
+            return;
         if (overlayView == null) {
             overlayView = new TextView(this);
             overlayView.setBackgroundColor(0x88000000);
@@ -475,6 +487,10 @@ public class SensorService extends Service {
                 private int initialY;
                 private float initialTouchX;
                 private float initialTouchY;
+                private long pressStartTime;
+                private boolean isMoving;
+                private final float CLICK_THRESHOLD = 10;
+                private final long LONG_PRESS_TIMEOUT = 1000;
 
                 @Override
                 public boolean onTouch(View v, MotionEvent event) {
@@ -484,13 +500,124 @@ public class SensorService extends Service {
                             initialY = params.y;
                             initialTouchX = event.getRawX();
                             initialTouchY = event.getRawY();
+                            pressStartTime = System.currentTimeMillis();
+                            isMoving = false;
+
+                            int screenWidth = windowManager.getDefaultDisplay().getWidth();
+                            int margin = 20;
+
+                            // Check if touch started at an edge for push-to-minimize
+                            touchDownAtEdge = false;
+                            if (params.x <= margin) {
+                                touchDownAtEdge = true;
+                                minimizedSide = -1; // Potential left dock
+                            } else if (params.x >= screenWidth - overlayView.getWidth() - margin) {
+                                touchDownAtEdge = true;
+                                minimizedSide = 1; // Potential right dock
+                            }
                             return true;
+
                         case MotionEvent.ACTION_MOVE:
-                            params.x = initialX + (int) (event.getRawX() - initialTouchX);
-                            params.y = initialY + (int) (event.getRawY() - initialTouchY);
-                            windowManager.updateViewLayout(overlayView, params);
+                            float rawDx = event.getRawX() - initialTouchX;
+                            float rawDy = event.getRawY() - initialTouchY;
+
+                            if (Math.abs(rawDx) > CLICK_THRESHOLD || Math.abs(rawDy) > CLICK_THRESHOLD) {
+                                isMoving = true;
+
+                                if (isMinimized) {
+                                    // Minimized Mode Logic
+                                    int expandThreshold = 50;
+                                    boolean shouldExpand = false;
+
+                                    // Check for pull-to-expand
+                                    if (minimizedSide == -1 && rawDx > expandThreshold) {
+                                        shouldExpand = true;
+                                    } else if (minimizedSide == 1 && rawDx < -expandThreshold) {
+                                        shouldExpand = true;
+                                    }
+
+                                    if (shouldExpand) {
+                                        isMinimized = false;
+                                        minimizedSide = 0;
+                                        updateMinimizedState();
+                                        // Reset touch anchor to prevent jumping
+                                        initialTouchX = event.getRawX();
+                                        initialX = params.x;
+                                    } else {
+                                        // Rail Lock: Only move Y, keep X locked to edge
+                                        int newY = initialY + (int) rawDy;
+                                        int screenHeight = windowManager.getDefaultDisplay().getHeight();
+                                        int viewHeight = overlayView.getHeight();
+                                        if (viewHeight == 0)
+                                            viewHeight = 100;
+
+                                        // Clamp Y
+                                        if (newY < 0)
+                                            newY = 0;
+                                        if (newY > screenHeight - viewHeight)
+                                            newY = screenHeight - viewHeight;
+
+                                        params.y = newY;
+                                        // Keep X at current edge position
+                                        windowManager.updateViewLayout(overlayView, params);
+                                        return true;
+                                    }
+                                }
+
+                                // Full Mode Logic (or just expanded)
+                                int newX = initialX + (int) rawDx;
+                                int newY = initialY + (int) rawDy;
+
+                                screenWidth = windowManager.getDefaultDisplay().getWidth();
+                                int screenHeight = windowManager.getDefaultDisplay().getHeight();
+
+                                int viewWidth = overlayView.getWidth();
+                                if (viewWidth == 0)
+                                    viewWidth = 100;
+                                int viewHeight = overlayView.getHeight();
+                                if (viewHeight == 0)
+                                    viewHeight = 100;
+
+                                // Clamp boundaries
+                                if (newX < 0)
+                                    newX = 0;
+                                if (newX > screenWidth - viewWidth)
+                                    newX = screenWidth - viewWidth;
+                                if (newY < 0)
+                                    newY = 0;
+                                if (newY > screenHeight - viewHeight)
+                                    newY = screenHeight - viewHeight;
+
+                                params.x = newX;
+                                params.y = newY;
+
+                                // Push-to-Minimize Logic
+                                if (!isMinimized && touchDownAtEdge) {
+                                    boolean mostlyHorizontal = Math.abs(rawDx) > Math.abs(rawDy);
+                                    boolean pushingIntoEdge = false;
+
+                                    if (minimizedSide == -1 && rawDx < -10) { // Pushing left
+                                        pushingIntoEdge = true;
+                                    } else if (minimizedSide == 1 && rawDx > 10) { // Pushing right
+                                        pushingIntoEdge = true;
+                                    }
+
+                                    if (mostlyHorizontal && pushingIntoEdge) {
+                                        isMinimized = true;
+                                        updateMinimizedState();
+                                    }
+                                }
+
+                                windowManager.updateViewLayout(overlayView, params);
+                            }
                             return true;
                         case MotionEvent.ACTION_UP:
+                            if (!isMoving && (System.currentTimeMillis() - pressStartTime) > LONG_PRESS_TIMEOUT) {
+                                // Long press detected
+                                overlayDisabled = true;
+                                hideOverlay();
+                                return true;
+                            }
                             SharedPreferences.Editor editor = PreferenceManager
                                     .getDefaultSharedPreferences(getApplicationContext()).edit();
                             editor.putInt("overlayX", params.x);
@@ -503,16 +630,96 @@ public class SensorService extends Service {
             });
         }
 
+        lastOverlayText = text;
         overlayView.setText(text);
 
         if (overlayView.getParent() == null) {
+            updateMinimizedState();
             try {
                 windowManager.addView(overlayView, params);
             } catch (Exception e) {
                 Log.e(TAG, "Error adding overlay: " + e.getMessage());
             }
         } else {
+            updateMinimizedState();
             windowManager.updateViewLayout(overlayView, params);
+        }
+    }
+
+    private void updateMinimizedState() {
+        if (overlayView == null || params == null)
+            return;
+
+        int screenWidth = windowManager.getDefaultDisplay().getWidth();
+
+        if (!isMinimized) {
+            int currentWidth = overlayView.getWidth();
+            // Store valid expanded width
+            if (currentWidth > 80) { // Should be larger than minimized width
+                lastExpandedWidth = currentWidth;
+            }
+            // Restore full visual state
+            params.width = WindowManager.LayoutParams.WRAP_CONTENT;
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            overlayView.setBackgroundColor(0x88000000); // Semi-transparent black
+            overlayView.setText(lastOverlayText);
+        } else {
+            // Apply minimized visual state
+            params.width = 60; // Minimized width
+            params.height = 120;
+
+            // Create LayerDrawable for grey bg + white bar
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(0x88000000); // Semi-transparent black
+
+            GradientDrawable bar = new GradientDrawable();
+            bar.setColor(0xFFFFFFFF); // White
+            bar.setSize(10, 80); // Width, Height of the bar
+
+            // Check if we need to set bounds or padding for the bar
+            // Simpler approach: Use a LayerDrawable with Insets or Gravity if possible,
+            // or just center the bar in the background.
+            // Since GradientDrawable size doesn't strictly constrain it in LayerDrawable
+            // without gravity,
+            // let's try a different approach if needed. But let's try setting dimensions on
+            // the bar drawable.
+
+            // Better approach for programmatic LayerDrawable with centering:
+            ColorDrawable bgDrawable = new ColorDrawable(0x88000000);
+            GradientDrawable barDrawable = new GradientDrawable();
+            barDrawable.setColor(0xFFFFFFFF);
+            barDrawable.setShape(GradientDrawable.RECTANGLE);
+            barDrawable.setSize(10, 80);
+            // Corner radius for the bar looks nice
+            barDrawable.setCornerRadius(5);
+
+            Drawable[] layers = { bgDrawable, barDrawable };
+            LayerDrawable layerDrawable = new LayerDrawable(layers);
+
+            // Center the bar
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                layerDrawable.setLayerGravity(1, Gravity.CENTER);
+                layerDrawable.setLayerSize(1, 10, 80);
+            } else {
+                // Fallback for older API: calculate insets loosely or just set gravity
+                // LayerDrawable.setLayerGravity wasn't available before API 23 properly for
+                // this usage in some contexts?
+                // setLayerGravity is API 23.
+                // For older versions, we might settle for a simpler look or just padding.
+                // Given minSdk is 24, we are safe to use setLayerGravity.
+            }
+            // Actually, setLayerSize is API 23+.
+
+            overlayView.setBackground(layerDrawable);
+            overlayView.setText("");
+
+            // Snap to edge
+            if (minimizedSide == -1) {
+                params.x = 0;
+            } else if (minimizedSide == 1) {
+                // Ensure we use the correct minimized width for the right edge snap
+                params.x = screenWidth - 60;
+            }
         }
     }
 
@@ -523,6 +730,10 @@ public class SensorService extends Service {
     }
 
     private void updateOverlay() {
+        if (overlayDisabled) {
+            hideOverlay();
+            return;
+        }
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         Set<String> overlayTypes = sp.getStringSet("settingOverlayTypes", new HashSet<String>());
 
