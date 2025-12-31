@@ -30,9 +30,11 @@ public class HealthSensorFake extends BaseHealthSensor {
                     callBack.onWait();
                     handler.postDelayed(this, 1000L);
                 } else if (errorcount < 20) {
-                    do {
-                        fakeval = fakeval + random.nextInt(10) - 5;
-                    } while (!(fakeval > 55 && fakeval < 85));
+                    fakeval = fakeval + random.nextInt(11) - 5; // -5 to +5
+                    if (fakeval < 55)
+                        fakeval = 55;
+                    if (fakeval > 85)
+                        fakeval = 85;
                     callBack.onInstaVal(fakeval, 0);
                     handler.postDelayed(this, 1000L);
                 } else {
@@ -63,9 +65,11 @@ public class HealthSensorFake extends BaseHealthSensor {
                     callBack.onWait();
                     handler.postDelayed(this, 1000L);
                 } else if (errorcount < 20) {
-                    do {
-                        fakeval = fakeval + random.nextInt(5) - 2;
-                    } while (!(fakeval > 85 && fakeval < 100));
+                    fakeval = fakeval + random.nextInt(5) - 2; // -2 to +2
+                    if (fakeval < 90)
+                        fakeval = 90;
+                    if (fakeval > 100)
+                        fakeval = 100;
                     callBack.onInstaVal(fakeval, 0);
                     handler.postDelayed(this, 1000L);
                 } else {
