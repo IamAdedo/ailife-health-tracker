@@ -311,6 +311,7 @@
     <string name="heart_type_21">传感器类型 21（其他）</string>
     <string name="heart_type_21_43">传感器类型 21+43 (HSC ASR 心率+血氧)</string>
     <string name="heart_type_21_31">传感器类型 21+31 (Wiite 心率+血氧)</string>
+    <string name="heart_type_hsc_service">HSC 服务 (基于 Intent)</string>
     <string name="heart_type_fake">随机数产生器</string>
 
     <string name="gender_none">其他</string>

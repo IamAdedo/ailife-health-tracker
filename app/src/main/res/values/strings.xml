@@ -315,6 +315,7 @@
     <string name="heart_type_21">sensor type 21 (other)</string>
     <string name="heart_type_21_43">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_type_21_31">sensor type 21+31 (Wiite HR+O2)</string>
+    <string name="heart_type_hsc_service">HSC service (intent based)</string>
     <string name="heart_type_fake">fake</string>
 
     <string name="gender_none">other</string>
