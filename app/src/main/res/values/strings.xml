@@ -251,12 +251,13 @@
     <string name="step_sensor_4">emulated in app</string>
     <string name="step_sensor_5">hsc old api</string>
     <string name="step_sensor_6">jxstep sysfs</string>
-    <string name="heart_sensor_1">sensor type 65599</string>
+    <string name="heart_sensor_1">sensor type 65599+65596</string>
     <string name="heart_sensor_2">sensor type 21 (new HSC)</string>
     <string name="heart_sensor_3">sensor type 21 (other)</string>
     <string name="heart_sensor_5">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_sensor_6">sensor type 21+31 (Wiite HR+O2)</string>
     <string name="heart_sensor_7">sensor type 5 (light)</string>
+    <string name="heart_sensor_8">sensor type 65599+65596 (Alt)</string>
     <string name="heart_sensor_4">fake</string>
     <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
     <string name="btn_auto_config">one-click\nautomatic configuration</string>
@@ -312,11 +313,13 @@
     <string name="step_type_fake">emulated in app</string>
     <string name="step_type_jxstep">jxstep sysfs (/sys/sensor_data/step_counts)</string>
 
-    <string name="heart_type_65599">sensor type 65599</string>
+    <string name="heart_type_65599">sensor type 65599+65596</string>
     <string name="heart_type_hsc">sensor type 21 (new HSC)</string>
     <string name="heart_type_21">sensor type 21 (other)</string>
     <string name="heart_type_21_43">sensor type 21+43 (HSC ASR HR+O2)</string>
     <string name="heart_type_21_31">sensor type 21+31 (Wiite HR+O2)</string>
+    <string name="heart_type_hsc_asr">sensor type 21+31 (Wiite ASR HR+O2)</string>
+    <string name="heart_type_65599_alt">sensor type 65599+65596 (Alt)</string>
     <string name="heart_type_hsc_service">HSC service (intent based)</string>
     <string name="heart_type_5">sensor type 5 (light)</string>
     <string name="heart_type_fake">fake</string>

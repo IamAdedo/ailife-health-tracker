@@ -188,7 +188,7 @@
     <string name="step_sensor_2">Asistencia del sistema HSC</string>
     <string name="step_sensor_3">Tipo de sensor 19</string>
     <string name="step_sensor_4">Emulado en la aplicación</string>
-    <string name="heart_sensor_1">Tipo de sensor 65599</string>
+    <string name="heart_sensor_1">Tipo de sensor 65599+65596</string>
     <string name="heart_sensor_2">Tipo de sensor 21 (nuevo HSC)</string>
     <string name="heart_sensor_3">tipo de sensor 21 (otro)</string>
     <string name="heart_sensor_4">falso</string>
@@ -241,7 +241,7 @@
     <string name="step_type_hsc">asistencia del HSC</string>
     <string name="step_type_19">tipo de sensor 19</string>
     <string name="step_type_fake">emulado en la aplicación</string>
-    <string name="heart_type_65599">tipo de sensor 65599</string>
+    <string name="heart_type_65599">tipo de sensor 65599+65596</string>
     <string name="heart_type_hsc">tipo de sensor 21 (nuevo HSC)</string>
     <string name="heart_type_21">tipo de sensor 21 (otro)</string>
     <string name="heart_type_fake">Falso</string>

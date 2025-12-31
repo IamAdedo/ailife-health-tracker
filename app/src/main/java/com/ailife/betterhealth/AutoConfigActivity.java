@@ -245,7 +245,7 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(",");
             output.append(sensor6.getName());
             output.append(")");
-            heart.add(HWlayer.SENSOR65599);
+            heart.add(HWlayer.SENSOR65599_65596);
         } else {
             output.append(getString(R.string.auto_config_fail));
         }
@@ -450,8 +450,8 @@ public class AutoConfigActivity extends AppCompatActivity {
         } else if (step.contains(HWlayer.FAKESTEP)) {
             stepSensor = HWlayer.FAKESTEP;
         }
-        if (heart.contains(HWlayer.SENSOR65599)) {
-            heartSensor = HWlayer.SENSOR65599;
+        if (heart.contains(HWlayer.SENSOR65599_65596)) {
+            heartSensor = HWlayer.SENSOR65599_65596;
         } else if (heart.contains(HWlayer.SENSOR21_43)) {
             heartSensor = HWlayer.SENSOR21_43;
         } else if (heart.contains(HWlayer.SENSOR21_31)) {
@@ -499,7 +499,7 @@ public class AutoConfigActivity extends AppCompatActivity {
         if (heartSensor != null) {
             output.append(getString(R.string.auto_config_heart_suggestion));
             switch (heartSensor) {
-                case HWlayer.SENSOR65599:
+                case HWlayer.SENSOR65599_65596:
                     output.append(getString(R.string.heart_sensor_1));
                     break;
                 case HWlayer.SENSOR21HSC:

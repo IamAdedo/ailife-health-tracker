@@ -10,7 +10,7 @@ import com.ailife.betterhealth.heartCallBack;
 import java.util.Arrays;
 
 public class HealthSensor65599 extends BaseHealthSensor {
-    private static final String TAG = "HealthSensor65599";
+    private static final String TAG = "HealthSensor65599_65596";
     private SensorManager sensorManager;
     private Sensor mSensor;
     private heartCallBack currentCallBack;

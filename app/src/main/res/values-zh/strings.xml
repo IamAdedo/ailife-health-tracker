@@ -247,12 +247,13 @@
     <string name="step_sensor_4">应用模拟</string>
     <string name="step_sensor_5">hsc 旧 API</string>
     <string name="step_sensor_6">jxstep sysfs</string>
-    <string name="heart_sensor_1">传感器类型 65599</string>
+    <string name="heart_sensor_1">传感器类型 65599+65596</string>
     <string name="heart_sensor_2">传感器类型 21（新版 HSC）</string>
     <string name="heart_sensor_3">传感器类型 21（其他）</string>
     <string name="heart_sensor_5">传感器类型 21+43 (HSC ASR 心率+血氧)</string>
     <string name="heart_sensor_6">传感器类型 21+31 (Wiite 心率+血氧)</string>
-    <string name="heart_sensor_7">传感器类型 5 (Light)</string>
+    <string name="heart_sensor_7">传感器类型 5 (光线)</string>
+    <string name="heart_sensor_8">传感器类型 65599+65596 (其它)</string>
     <string name="heart_sensor_4">假</string>
     <string name="auto_config_reminder">请在设置页面根据上述结果配置传感器，并填写身体参数</string>
     <string name="btn_auto_config">一键自动配置</string>
@@ -308,11 +309,12 @@
     <string name="step_type_hsc_old">HSC 旧版 API</string>
     <string name="step_type_jxstep">jxstep sysfs (/sys/sensor_data/step_counts)</string>
 
-    <string name="heart_type_65599">传感器类型 65599</string>
+    <string name="heart_type_65599">传感器类型 65599+65596</string>
     <string name="heart_type_hsc">传感器类型 21（新版 HSC）</string>
     <string name="heart_type_21">传感器类型 21（其他）</string>
     <string name="heart_type_21_43">传感器类型 21+43 (HSC ASR 心率+血氧)</string>
-    <string name="heart_type_21_31">传感器类型 21+31 (Wiite 心率+血氧)</string>
+    <string name="heart_type_hsc_asr">传感器类型 21+31 (Wiite ASR 心率+血氧)</string>
+    <string name="heart_type_65599_alt">传感器类型 65599+65596 (其它)</string>
     <string name="heart_type_hsc_service">HSC 服务 (基于 Intent)</string>
     <string name="heart_type_5">传感器类型 5 (Light)</string>
     <string name="heart_type_fake">随机数产生器</string>

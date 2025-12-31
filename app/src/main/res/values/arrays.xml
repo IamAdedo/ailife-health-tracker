@@ -57,6 +57,7 @@
         <item>@string/heart_type_21_31</item>
         <item>@string/heart_type_hsc_service</item>
         <item>@string/heart_type_5</item>
+        <item>@string/heart_type_65599_alt</item>
         <item>@string/heart_type_fake</item>
     </string-array>
     <string-array name="heart_type_entryValues">
@@ -67,6 +68,7 @@
         <item>6</item>
         <item>7</item>
         <item>8</item>
+        <item>9</item>
         <item>4</item>
     </string-array>
     <string-array name="gender_entries">

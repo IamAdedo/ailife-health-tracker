@@ -194,7 +194,7 @@
     <string name="step_sensor_2">hsystemassist</string>
     <string name="step_sensor_3">sensor tipo 19</string>
     <string name="step_sensor_4">emulado na aplicação</string>
-    <string name="heart_sensor_1">sensor tipo 65599</string>
+    <string name="heart_sensor_1">sensor tipo 65599+65596</string>
     <string name="heart_sensor_2">sensor tipo 21 (novo HSC)</string>
     <string name="heart_sensor_3">sensor tipo 21 (outro)</string>
     <string name="heart_sensor_4">falso</string>
@@ -251,7 +251,7 @@
     <string name="step_type_19">Sensor tipo 19</string>
     <string name="step_type_fake">Emulado na aplicação</string>
 
-    <string name="heart_type_65599">Sensor tipo 65599</string>
+    <string name="heart_type_65599">Sensor tipo 65599+65596</string>
     <string name="heart_type_hsc">Sensor tipo 21 (novo HSC)</string>
     <string name="heart_type_21">Sensor tipo 21 (outro)</string>
     <string name="heart_type_fake">Falso</string>

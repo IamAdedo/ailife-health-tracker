@@ -22,6 +22,7 @@ import com.ailife.betterhealth.healthSensors.HealthSensor21x43;
 import com.ailife.betterhealth.healthSensors.HealthSensor65599;
 import com.ailife.betterhealth.healthSensors.HealthSensorFake;
 import com.ailife.betterhealth.healthSensors.HealthSensorHscService;
+import com.ailife.betterhealth.healthSensors.HealthSensor65599Alt;
 import com.ailife.betterhealth.healthSensors.HealthSensorType5;
 import com.ailife.betterhealth.stepSensors.StepSensor;
 import com.ailife.betterhealth.stepSensors.StepSensorAndroid;
@@ -41,7 +42,7 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
     public static final String HSCOLDAPI = "5";
     public static final String JXSTEP = "6";
 
-    public static final String SENSOR65599 = "1";
+    public static final String SENSOR65599_65596 = "1";
     public static final String SENSOR21HSC = "2";
     public static final String SENSOR21 = "3";
     public static final String FAKEHEART = "4";
@@ -49,6 +50,7 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
     public static final String SENSOR21_31 = "6";
     public static final String SENSOR_HSC_SERVICE = "7";
     public static final String SENSOR_TYPE_5 = "8";
+    public static final String SENSOR65599_ALT = "9";
 
     private SharedPreferences sp = null;
     private SensorManager sensorManager = null;
@@ -145,8 +147,8 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
         }
 
         // Initialize Health Sensor
-        switch (sp.getString("settingHeartSensor", SENSOR65599)) {
-            case SENSOR65599:
+        switch (sp.getString("settingHeartSensor", SENSOR65599_65596)) {
+            case SENSOR65599_65596:
                 healthSensor = new HealthSensor65599();
                 break;
             case SENSOR21HSC:
@@ -169,6 +171,9 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
                 break;
             case SENSOR_TYPE_5:
                 healthSensor = new HealthSensorType5();
+                break;
+            case SENSOR65599_ALT:
+                healthSensor = new HealthSensor65599Alt();
                 break;
         }
 
@@ -214,19 +219,19 @@ public class HWlayer implements SharedPreferences.OnSharedPreferenceChangeListen
     }
 
     public boolean checkHeart() {
-        if (sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART))
+        if (sp.getString("settingHeartSensor", SENSOR65599_65596).equals(FAKEHEART))
             return true;
         return healthSensor.isHeartRateAvailable(context);
     }
 
     public boolean checkOxygen() {
-        if (sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART))
+        if (sp.getString("settingHeartSensor", SENSOR65599_65596).equals(FAKEHEART))
             return true;
         return healthSensor.isBloodOxygenAvailable(context);
     }
 
     public boolean checkPressure() {
-        if (sp.getString("settingHeartSensor", SENSOR65599).equals(FAKEHEART))
+        if (sp.getString("settingHeartSensor", SENSOR65599_65596).equals(FAKEHEART))
             return true;
         return healthSensor.isBloodPressureAvailable(context);
     }
