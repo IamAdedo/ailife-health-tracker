@@ -58,19 +58,6 @@ public class SensorService extends Service {
         super.onCreate();
         Log.d(TAG, "onCreate called");
         isRunning = true;
-    }
-
-    @Nullable
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
-
-    HWlayer hwlayer;
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.d(TAG, "foreground service started");
         try {
             Log.d(TAG, "creating notification channel...");
             createNotificationChannel();
@@ -85,8 +72,24 @@ public class SensorService extends Service {
             } else {
                 startForeground(1, notification);
             }
-            Log.d(TAG, "startForeground called successfully");
+            Log.d(TAG, "startForeground called successfully in onCreate");
+        } catch (Exception e) {
+            Log.e(TAG, "Error calling startForeground in onCreate: " + e.getMessage(), e);
+        }
+    }
 
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    HWlayer hwlayer;
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        Log.d(TAG, "onStartCommand called");
+        try {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             if (sp.getBoolean("settingWakeLock", false)) {
                 PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
@@ -100,8 +103,7 @@ public class SensorService extends Service {
                 }
             }
         } catch (Exception e) {
-            Log.e(TAG, "Error calling startForeground: " + e.getMessage(), e);
-            throw e;
+            Log.e(TAG, "Error in onStartCommand: " + e.getMessage(), e);
         }
         hwlayer = HWlayer.getInstance(getApplicationContext());
         measureHandler = new Handler();

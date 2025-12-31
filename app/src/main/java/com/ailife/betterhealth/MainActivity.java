@@ -96,11 +96,11 @@ public class MainActivity extends AppCompatActivity {
             public void run() {
                 stopService(new Intent(MainActivity.this, SensorService.class));
             }
-        }, 1000);
+        }, 2000);
     }
 
     @Override
-    public void onPause() {
+    public void onStop() {
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         long currentTime = System.currentTimeMillis();
         if (sp.getBoolean("settingBackgroundEnabled", false) &&
@@ -110,7 +110,7 @@ public class MainActivity extends AppCompatActivity {
             ServiceUtil.startForegroundServiceCompat(MainActivity.this,
                     new Intent(MainActivity.this, SensorService.class));
         }
-        super.onPause();
+        super.onStop();
     }
 
     public void RequestPermission() {
