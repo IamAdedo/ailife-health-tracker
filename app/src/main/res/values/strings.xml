@@ -224,6 +224,7 @@
     <string name="scan_sensor_65596">ZT blood oxygen sensor (sensortype 65596):</string>
     <string name="scan_sensor_65598">ZT blood pressure sensor (sensortype 65598):</string>
     <string name="scan_sensor_5">Android light sensor (sensortype 5):</string>
+    <string name="scan_sensor_hrs3300">HRS3300 sysfs sensor:</string>
 
     <string name="scan_system_signature">Scanning system signature...</string>
     <string name="scan_sensor_sc7a22">SC7A22:</string>
@@ -258,6 +259,7 @@
     <string name="heart_sensor_6">sensor type 21+31 (Wiite HR+O2)</string>
     <string name="heart_sensor_7">sensor type 5 (light)</string>
     <string name="heart_sensor_8">sensor type 65599+65596 (Alt)</string>
+    <string name="heart_sensor_9">sensor type 10 (HRS3300 sysfs)</string>
     <string name="heart_sensor_4">fake</string>
     <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
     <string name="btn_auto_config">one-click\nautomatic configuration</string>
@@ -320,6 +322,7 @@
     <string name="heart_type_21_31">sensor type 21+31 (Wiite HR+O2)</string>
     <string name="heart_type_hsc_asr">sensor type 21+31 (Wiite ASR HR+O2)</string>
     <string name="heart_type_65599_alt">sensor type 65599+65596 (Alt)</string>
+    <string name="heart_type_hrs3300">HRS3300 sysfs</string>
     <string name="heart_type_hsc_service">HSC service (intent based)</string>
     <string name="heart_type_5">sensor type 5 (light)</string>
     <string name="heart_type_fake">fake</string>
