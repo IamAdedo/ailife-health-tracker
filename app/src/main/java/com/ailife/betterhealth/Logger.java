@@ -9,6 +9,8 @@ import android.util.Log;
 import androidx.core.content.FileProvider;
 import androidx.preference.PreferenceManager;
 
+import com.ailife.betterhealth.database.HealthDatabase;
+import com.ailife.betterhealth.database.HealthRecord;
 import com.ailife.betterhealth.healthConnect.HealthConnectManager;
 
 import org.json.JSONArray;
@@ -27,78 +29,59 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 
 import java.lang.String;
 
 public class Logger {
     private static Logger logger;
     private static final String TAG = Logger.class.getSimpleName();
+    private HealthDatabase database;
 
     public void createFile(Context context) {
-        File file = new File(context.getExternalFilesDir(null).getAbsolutePath() + "/log.json");
-        if (!file.exists()) {
-            try {
-                file.createNewFile();
-            } catch (IOException ioe) {
-                ioe.printStackTrace();
-            }
+        // Initialize database instead of creating JSON file
+        if (database == null) {
+            database = HealthDatabase.getInstance(context.getApplicationContext());
         }
+        // Legacy method - no longer creates JSON file
+        Log.d(TAG, "Database initialized");
     }
 
-    private void LogFile(Context context, int steps, int hr, int oxygen) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        /*
-        try{
-            FileWriter fileWriter = new FileWriter(context.getExternalFilesDir(null).getAbsolutePath()+"/log.txt", true);
-            fileWriter.write("\n"+data+", time:"+sdf.format(new Date()));
-            fileWriter.close();
-        }catch(IOException e){
-            e.printStackTrace();
-        }
+    private void LogDatabase(Context context, int steps, int hr, int oxygen) {
+        // Write to database on background thread
+        new Thread(() -> {
+            try {
+                if (database == null) {
+                    database = HealthDatabase.getInstance(context.getApplicationContext());
+                }
 
-         */
-        File fileJson = new File(context.getExternalFilesDir(null).getAbsolutePath()+"/log.json");
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                long unixtime = System.currentTimeMillis() / 1000L;
 
-        String strFileJson = null;
-        try {
-            strFileJson = getStringFromFile(fileJson.toString());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        if(strFileJson.isEmpty()){
-            strFileJson=new JSONArray().toString();
-        }
-        JSONArray jsonarr = null;
-        try {
-            jsonarr = new JSONArray(strFileJson);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        JSONObject newlog = new JSONObject();
-        long unixtime = System.currentTimeMillis() / 1000L;
-        try {
-            newlog.put("time",sdf.format(new Date()));
-            newlog.put("steps",steps);
-            newlog.put("heartrate",hr);
-            newlog.put("bloodoxygen",oxygen);
-            newlog.put("unix", unixtime);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        if (jsonarr != null) {
-            jsonarr.put(newlog);
-        }
-        try {
-            writeJsonFile(fileJson, jsonarr.toString(4));
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        Log.d(TAG, "logged data");
+                HealthRecord record = new HealthRecord(
+                        0, // id (auto-generated)
+                        sdf.format(new Date()),
+                        steps,
+                        hr,
+                        oxygen,
+                        unixtime
+                );
+
+                long id = database.healthRecordDao().insert(record);
+                Log.d(TAG, "Logged data to database, record ID: " + id);
+
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to log to database", e);
+            }
+        }).start();
     }
 
 
     public void Log(Context context, int steps, int hr, int oxygen) {
-        LogFile(context, steps, hr, oxygen);
+        // Write to database (no longer writes to JSON)
+        LogDatabase(context, steps, hr, oxygen);
+
+        // HealthConnect sync (unchanged)
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         if(sp.getBoolean("settingHealthConnect", false)){
             if(steps!=0) {
@@ -113,11 +96,12 @@ public class Logger {
         }
     }
 
-    public static Logger getInstance() {
+    public static Logger getInstance(Context context) {
         if (logger == null) {
             synchronized (Logger.class) {
                 if (logger == null) {
                     logger = new Logger();
+                    logger.database = HealthDatabase.getInstance(context.getApplicationContext());
                 }
             }
         }
@@ -170,57 +154,61 @@ public class Logger {
     }
 
     public ArrayList<JSONObject> readLog(Context context, long start, long end){
+        // Read from database (no longer reads from JSON)
         ArrayList<JSONObject> arraylist = new ArrayList<JSONObject>();
 
-        File fileJson = new File(context.getExternalFilesDir(null).getAbsolutePath()+"/log.json");
-        String strFileJson = null;
         try {
-            strFileJson = getStringFromFile(fileJson.toString());
+            if (database == null) {
+                database = HealthDatabase.getInstance(context.getApplicationContext());
+            }
+
+            List<HealthRecord> records = database.healthRecordDao().getRecordsByTimeRange(start, end);
+
+            for (HealthRecord record : records) {
+                JSONObject obj = new JSONObject();
+                try {
+                    obj.put("time", record.getTime());
+                    obj.put("steps", record.getSteps());
+                    obj.put("heartrate", record.getHeartrate());
+                    obj.put("bloodoxygen", record.getBloodoxygen());
+                    obj.put("unix", record.getUnix());
+                    arraylist.add(obj);
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            Log.d(TAG, "Read " + arraylist.size() + " records from database");
+
         } catch (Exception e) {
-            e.printStackTrace();
-        }
-        if(strFileJson.isEmpty()){
-            strFileJson=new JSONArray().toString();
-        }
-        JSONArray jsonarr = null;
-        try {
-            jsonarr = new JSONArray(strFileJson);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        if(jsonarr == null||jsonarr.length()==0){
-            return new ArrayList<JSONObject>();
-        }
-        for (int i=jsonarr.length()-1;i>=0;i--){
-            JSONObject workingobj = null;
-            try {
-                workingobj = jsonarr.getJSONObject(i);
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-            if(workingobj.optLong("unix")>end){
-                continue;
-            }
-            if(workingobj.optLong("unix")<start){
-                break;
-            }
-            arraylist.add(workingobj);
+            Log.e(TAG, "Failed to read from database", e);
         }
 
-        Collections.reverse(arraylist);
         return arraylist;
-
     }
 
 
     public void OpenFile(Context context){
-        File file = new File(context.getExternalFilesDir(null).getAbsolutePath() + "/log.json");
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        Uri uri = FileProvider.getUriForFile(context, context.getApplicationContext().getPackageName() + ".provider", file);
-        intent.setDataAndType(uri, "text/plain");
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        context.startActivity(intent);
-        Log.d(TAG, "file opened");
+        // Export database to JSON first, then open
+        try {
+            com.ailife.betterhealth.database.DataExporter exporter =
+                new com.ailife.betterhealth.database.DataExporter(context);
+            File file = exporter.exportToJson();
+
+            if (file != null && file.exists()) {
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                Uri uri = FileProvider.getUriForFile(context,
+                    context.getApplicationContext().getPackageName() + ".provider", file);
+                intent.setDataAndType(uri, "text/plain");
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                context.startActivity(intent);
+                Log.d(TAG, "Exported file opened: " + file.getAbsolutePath());
+            } else {
+                Log.e(TAG, "Failed to export database");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error opening file", e);
+        }
     }
 
 

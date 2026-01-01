@@ -23,6 +23,8 @@ import android.widget.Toast;
 
 import com.google.android.material.tabs.TabLayout;
 import com.smart.cc.stepcounter.PEDOMETERALG;
+import com.ailife.betterhealth.database.JsonDatabaseMigrator;
+import com.ailife.betterhealth.database.MigrationDialog;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -38,6 +40,33 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Check if migration is needed and show blocking dialog
+        JsonDatabaseMigrator migrator = new JsonDatabaseMigrator(this);
+        if (migrator.isMigrationNeeded()) {
+            // Show migration dialog - this will block until migration completes
+            MigrationDialog migrationDialog = new MigrationDialog(this);
+            migrationDialog.showAndMigrate(new MigrationDialog.MigrationCallback() {
+                @Override
+                public void onMigrationComplete() {
+                    // Migration successful, continue with app initialization
+                    initializeApp();
+                }
+
+                @Override
+                public void onMigrationFailed() {
+                    // Migration failed - user will see retry button in dialog
+                    // Do nothing here, dialog handles retry
+                }
+            });
+            return; // Don't continue initialization until migration completes
+        }
+
+        // No migration needed, proceed normally
+        initializeApp();
+    }
+
+    private void initializeApp() {
         setContentView(R.layout.activity_main);
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
         viewpager = findViewById(R.id.viewpager);
@@ -85,7 +114,7 @@ public class MainActivity extends AppCompatActivity {
         HWlayer hwlayer = HWlayer.getInstance(this);
         hwlayer.showAutoConfigDialog(this);
 
-        Logger.getInstance().createFile(getApplicationContext());
+        Logger.getInstance(getApplicationContext()).createFile(getApplicationContext());
     }
 
     @Override

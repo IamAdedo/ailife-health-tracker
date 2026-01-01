@@ -397,7 +397,7 @@ public class SensorService extends Service {
     }
 
     private void setFinished() {
-        Logger.getInstance().Log(getApplicationContext(), steps, heartrate, oxygen);
+        Logger.getInstance(getApplicationContext()).Log(getApplicationContext(), steps, heartrate, oxygen);
         debugInfo.append(getString(R.string.debug_time));
         Calendar calendar = Calendar.getInstance();
         debugInfo.append(calendar.get(Calendar.HOUR_OF_DAY));
@@ -478,7 +478,7 @@ public class SensorService extends Service {
         int totalsteps = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
 
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
+        ArrayList<JSONObject> arraylist = Logger.getInstance(getApplicationContext()).readLog(getApplicationContext(),
                 startTimestamp,
                 System.currentTimeMillis() / 1000L);
 
@@ -802,7 +802,7 @@ public class SensorService extends Service {
         if (overlayTypes.contains("steps")) {
             int totalsteps = 0;
             long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-            ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(getApplicationContext(),
+            ArrayList<JSONObject> arraylist = Logger.getInstance(getApplicationContext()).readLog(getApplicationContext(),
                     startTimestamp,
                     System.currentTimeMillis() / 1000L);
             for (JSONObject jsonobj : arraylist) {

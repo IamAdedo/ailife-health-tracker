@@ -28,6 +28,19 @@
     <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE"/>
     <uses-permission android:name="android.permission.health.WRITE_BLOOD_PRESSURE"/>
 
+    <!-- Custom permissions for ContentProvider -->
+    <permission
+        android:name="com.ailife.betterhealth.READ_HEALTH_DATA"
+        android:protectionLevel="dangerous"
+        android:label="@string/permission_read_health_label"
+        android:description="@string/permission_read_health_desc" />
+
+    <permission
+        android:name="com.ailife.betterhealth.WRITE_HEALTH_DATA"
+        android:protectionLevel="dangerous"
+        android:label="@string/permission_write_health_label"
+        android:description="@string/permission_write_health_desc" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -99,6 +112,15 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
+        </provider>
+
+        <!-- Health Data ContentProvider -->
+        <provider
+            android:name=".database.HealthContentProvider"
+            android:authorities="com.ailife.betterhealth.provider"
+            android:exported="true"
+            android:readPermission="com.ailife.betterhealth.READ_HEALTH_DATA"
+            android:writePermission="com.ailife.betterhealth.WRITE_HEALTH_DATA">
         </provider>
 
         <receiver

@@ -29,13 +29,16 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.ailife.betterhealth.api.APIReceiver;
+import com.ailife.betterhealth.database.DataExporter;
 import com.ailife.betterhealth.healthConnect.HealthConnectManager;
 import com.ailife.betterhealth.healthConnect.HealthPermissionCallback;
 
+import java.io.File;
 import java.util.List;
 
 public class SettingsFragment extends PreferenceFragmentCompat {
 
+    private static final int REQUEST_CODE_IMPORT = 1001;
     private BroadcastReceiver receiver;
 
     @Override
@@ -256,8 +259,52 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
                 return true;
             case "openlogfile":
-                Logger.getInstance().OpenFile(getContext());
+                Logger.getInstance(getContext()).OpenFile(getContext());
+                return true;
 
+            case "exportData":
+                // Export database to JSON
+                new Thread(() -> {
+                    DataExporter exporter = new DataExporter(getContext());
+                    File exportFile = exporter.exportToJson();
+
+                    getActivity().runOnUiThread(() -> {
+                        if (exportFile != null && exportFile.exists()) {
+                            Toast.makeText(getContext(),
+                                    getString(R.string.export_success, exportFile.getName()),
+                                    Toast.LENGTH_LONG).show();
+
+                            // Open file picker to share/save the file
+                            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                            shareIntent.setType("application/json");
+                            Uri uri = androidx.core.content.FileProvider.getUriForFile(
+                                    getContext(),
+                                    getContext().getPackageName() + ".provider",
+                                    exportFile);
+                            shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
+                            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(Intent.createChooser(shareIntent, getString(R.string.export_title)));
+                        } else {
+                            Toast.makeText(getContext(),
+                                    getString(R.string.export_failed),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }).start();
+                return true;
+
+            case "importData":
+                // Import data from JSON file
+                Intent importIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                importIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                importIntent.setType("application/json");
+                try {
+                    startActivityForResult(importIntent, REQUEST_CODE_IMPORT);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(getContext(),
+                            getString(R.string.import_no_file_picker),
+                            Toast.LENGTH_SHORT).show();
+                }
                 return true;
             case "openAutoConfig":
                 Intent intent = new Intent(getContext(), AutoConfigActivity.class);
@@ -300,6 +347,66 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getActivity().getTheme().applyStyle(R.style.AppTheme, true);
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == REQUEST_CODE_IMPORT && resultCode == android.app.Activity.RESULT_OK) {
+            if (data != null && data.getData() != null) {
+                Uri uri = data.getData();
+
+                // Import data from selected file on background thread
+                new Thread(() -> {
+                    try {
+                        // Copy URI content to temp file
+                        java.io.InputStream inputStream = getContext().getContentResolver().openInputStream(uri);
+                        File tempFile = new File(getContext().getCacheDir(), "import_temp.json");
+                        java.io.FileOutputStream outputStream = new java.io.FileOutputStream(tempFile);
+
+                        byte[] buffer = new byte[1024];
+                        int length;
+                        while ((length = inputStream.read(buffer)) > 0) {
+                            outputStream.write(buffer, 0, length);
+                        }
+                        inputStream.close();
+                        outputStream.close();
+
+                        // Import from temp file
+                        DataExporter exporter = new DataExporter(getContext());
+                        DataExporter.ImportResult result = exporter.importFromJson(tempFile);
+
+                        // Delete temp file
+                        tempFile.delete();
+
+                        // Show result on UI thread
+                        getActivity().runOnUiThread(() -> {
+                            if (result.success) {
+                                Toast.makeText(getContext(),
+                                        getString(R.string.import_result,
+                                                result.importedCount,
+                                                result.skippedCount,
+                                                result.errorCount),
+                                        Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(getContext(),
+                                        getString(R.string.import_failed, result.message),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        getActivity().runOnUiThread(() -> {
+                            Toast.makeText(getContext(),
+                                    getString(R.string.import_failed, e.getMessage()),
+                                    Toast.LENGTH_SHORT).show();
+                        });
+                    }
+                }).start();
+            }
+        }
     }
 
     private boolean noBatteryOptimization() {

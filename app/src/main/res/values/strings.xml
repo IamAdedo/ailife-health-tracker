@@ -15,6 +15,34 @@
     <string name="health_connect_dialog_already">Already granted</string>
     <string name="health_connect_dialog_cancel">Cancel</string>
 
+    <!-- content provider permissions -->
+    <string name="permission_read_health_label">Read Health Data</string>
+    <string name="permission_read_health_desc">Allows third-party apps to read your health data from Better Health Tracker</string>
+    <string name="permission_write_health_label">Write Health Data</string>
+    <string name="permission_write_health_desc">Allows third-party apps to write health data to Better Health Tracker</string>
+
+    <!-- migration dialog -->
+    <string name="migration_title">Migrating Data</string>
+    <string name="migration_message">Please wait while we upgrade your data storage.\nThis will only happen once.</string>
+    <string name="migration_in_progress">Migrating your health data…</string>
+    <string name="migration_completed">Migration completed successfully!</string>
+    <string name="migration_failed">Migration failed. Please retry.</string>
+    <string name="migration_retry">Retry</string>
+
+    <!-- import/export -->
+    <string name="export_data">Export Data</string>
+    <string name="export_data_dec">Export all health data to JSON file</string>
+    <string name="import_data">Import Data</string>
+    <string name="import_data_dec">Import health data from JSON file</string>
+    <string name="export_success">Data exported to: %s</string>
+    <string name="export_failed">Export failed</string>
+    <string name="export_title">Export Health Data</string>
+    <string name="import_no_file_picker">No file picker app found</string>
+    <string name="import_failed">Import failed: %s</string>
+    <string name="import_result">Imported: %1$d, Skipped (duplicates): %2$d, Errors: %3$d</string>
+    <string name="import_file_not_exist">File does not exist</string>
+    <string name="import_file_empty">File is empty</string>
+
     <!-- preferences page -->
     <string name="category_background">Background Logging</string>
     <string name="category_health_connect">Health Connect</string>

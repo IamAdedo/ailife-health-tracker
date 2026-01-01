@@ -298,7 +298,7 @@ public class HistoryFragment extends Fragment {
 
                 perfectStart = start;
                 perfectEnd = end;
-                arraylist = Logger.getInstance().readLog(getContext(), perfectStart, perfectEnd);
+                arraylist = Logger.getInstance(getContext()).readLog(getContext(), perfectStart, perfectEnd);
 
                 final boolean hasData = readData();
                 if (hasData) {
@@ -320,7 +320,7 @@ public class HistoryFragment extends Fragment {
                             calendar.set(Calendar.MILLISECOND, 0);
                             long sleepStop = calendar.getTimeInMillis() / 1000;
                             long sleepStart = sleepStop - 86400;
-                            ArrayList<JSONObject> sleepArray = Logger.getInstance().readLog(getContext(), sleepStart,
+                            ArrayList<JSONObject> sleepArray = Logger.getInstance(getContext()).readLog(getContext(), sleepStart,
                                     sleepStop);
                             if (!sleepArray.isEmpty()) {
                                 sleepProcessorArr[0] = new SleepProcessor(getContext(), sleepArray);

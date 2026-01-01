@@ -1,99 +1,74 @@
 package com.ailife.betterhealth;
 
 import android.content.Context;
-import android.os.Build;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
+import com.ailife.betterhealth.database.HealthDatabase;
+import com.ailife.betterhealth.database.HealthRecord;
 
 public class HistoryUtil {
+
+    /**
+     * Read total steps for today
+     * Optimized: Uses direct database SUM query instead of iterating through records
+     */
     public static int readTodayStep(Context context) {
-        int totalsteps = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, startTimestamp,
-                System.currentTimeMillis() / 1000L);
-        for (JSONObject jsonobj : arraylist) {
-            try {
-                totalsteps += jsonobj.getInt("steps");
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-        return totalsteps;
+        long endTimestamp = System.currentTimeMillis() / 1000L;
+
+        HealthDatabase db = HealthDatabase.getInstance(context);
+        Integer total = db.healthRecordDao().getTotalSteps(startTimestamp, endTimestamp);
+        return (total != null) ? total : 0;
     }
 
+    /**
+     * Read last heart rate measurement for today
+     * Optimized: Uses direct database query with ORDER BY DESC LIMIT 1
+     */
     public static int readLastHeart(Context context) {
-        int val = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, startTimestamp,
-                System.currentTimeMillis() / 1000L);
-        for (int i = arraylist.size() - 1; i >= 0; i--) {
-            try {
-                val = arraylist.get(i).getInt("heartrate");
-                if (val != 0) {
-                    break;
-                }
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-        return val;
+        long endTimestamp = System.currentTimeMillis() / 1000L;
+
+        HealthDatabase db = HealthDatabase.getInstance(context);
+        HealthRecord record = db.healthRecordDao().getLastHeartRate(startTimestamp, endTimestamp);
+        return (record != null) ? record.getHeartrate() : 0;
     }
 
+    /**
+     * Read timestamp of last heart rate measurement for today
+     * Optimized: Uses direct database query with ORDER BY DESC LIMIT 1
+     */
     public static long readLastHeartTime(Context context) {
-        long val = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, startTimestamp,
-                System.currentTimeMillis() / 1000L);
-        for (int i = arraylist.size() - 1; i >= 0; i--) {
-            try {
-                if (arraylist.get(i).getInt("heartrate") != 0) {
-                    val = arraylist.get(i).getLong("unix");
-                    break;
-                }
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-        return val;
+        long endTimestamp = System.currentTimeMillis() / 1000L;
+
+        HealthDatabase db = HealthDatabase.getInstance(context);
+        HealthRecord record = db.healthRecordDao().getLastHeartRate(startTimestamp, endTimestamp);
+        return (record != null) ? record.getUnix() : 0;
     }
 
+    /**
+     * Read last blood oxygen measurement for today
+     * Optimized: Uses direct database query with ORDER BY DESC LIMIT 1
+     */
     public static int readLastOxygen(Context context) {
-        int val = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, startTimestamp,
-                System.currentTimeMillis() / 1000L);
-        for (int i = arraylist.size() - 1; i >= 0; i--) {
-            try {
-                val = arraylist.get(i).getInt("bloodoxygen");
-                if (val != 0) {
-                    break;
-                }
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-        return val;
+        long endTimestamp = System.currentTimeMillis() / 1000L;
+
+        HealthDatabase db = HealthDatabase.getInstance(context);
+        HealthRecord record = db.healthRecordDao().getLastBloodOxygen(startTimestamp, endTimestamp);
+        return (record != null) ? record.getBloodoxygen() : 0;
     }
 
+    /**
+     * Read timestamp of last blood oxygen measurement for today
+     * Optimized: Uses direct database query with ORDER BY DESC LIMIT 1
+     */
     public static long readLastOxygenTime(Context context) {
-        long val = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context, startTimestamp,
-                System.currentTimeMillis() / 1000L);
-        for (int i = arraylist.size() - 1; i >= 0; i--) {
-            try {
-                if (arraylist.get(i).getInt("bloodoxygen") != 0) {
-                    val = arraylist.get(i).getLong("unix");
-                    break;
-                }
-            } catch (JSONException e) {
-                e.printStackTrace();
-            }
-        }
-        return val;
-    }
+        long endTimestamp = System.currentTimeMillis() / 1000L;
 
+        HealthDatabase db = HealthDatabase.getInstance(context);
+        HealthRecord record = db.healthRecordDao().getLastBloodOxygen(startTimestamp, endTimestamp);
+        return (record != null) ? record.getUnix() : 0;
+    }
 }

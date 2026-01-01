@@ -14,6 +14,34 @@
     <string name="health_connect_dialog_already">已授予</string>
     <string name="health_connect_dialog_cancel">取消</string>
 
+    <!-- 内容提供程序权限 -->
+    <string name="permission_read_health_label">读取健康数据</string>
+    <string name="permission_read_health_desc">允许第三方应用读取您在健康追踪器中的健康数据</string>
+    <string name="permission_write_health_label">写入健康数据</string>
+    <string name="permission_write_health_desc">允许第三方应用向健康追踪器写入健康数据</string>
+
+    <!-- 数据迁移对话框 -->
+    <string name="migration_title">正在迁移数据</string>
+    <string name="migration_message">请稍候，正在升级您的数据存储方式。\n此操作仅执行一次。</string>
+    <string name="migration_in_progress">正在迁移您的健康数据…</string>
+    <string name="migration_completed">迁移成功完成！</string>
+    <string name="migration_failed">迁移失败，请重试。</string>
+    <string name="migration_retry">重试</string>
+
+    <!-- 导入/导出 -->
+    <string name="export_data">导出数据</string>
+    <string name="export_data_dec">将所有健康数据导出为 JSON 文件</string>
+    <string name="import_data">导入数据</string>
+    <string name="import_data_dec">从 JSON 文件导入健康数据</string>
+    <string name="export_success">数据已导出到：%s</string>
+    <string name="export_failed">导出失败</string>
+    <string name="export_title">导出健康数据</string>
+    <string name="import_no_file_picker">未找到文件选择器应用</string>
+    <string name="import_failed">导入失败：%s</string>
+    <string name="import_result">已导入：%1$d 条，已跳过（重复）：%2$d 条，错误：%3$d 条</string>
+    <string name="import_file_not_exist">文件不存在</string>
+    <string name="import_file_empty">文件为空</string>
+
     <!-- 设置页面 -->
     <string name="category_background">后台纪录</string>
     <string name="category_health_connect">Health Connect</string>

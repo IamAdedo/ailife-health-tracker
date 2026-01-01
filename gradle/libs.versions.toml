@@ -19,6 +19,7 @@ material = "1.12.0"
 viewpager2 = "1.1.0"
 activity = "1.9.3"
 constraintlayout = "2.2.0"
+room = "2.5.2"
 
 [libraries]
 androidx-connect-client = { module = "androidx.health.connect:connect-client", version = "1.1.0-rc01" }
@@ -45,6 +46,8 @@ androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", vers
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpandroidchart" }
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
 
 [plugins]

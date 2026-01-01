@@ -113,7 +113,7 @@ public class SensorFragment extends Fragment {
             @Override
             public void onStop() {
                 if (currentHeartRate != 0 || currentOxygen != 0) {
-                    Logger.getInstance().Log(getContext(), 0, currentHeartRate, currentOxygen);
+                    Logger.getInstance(getContext()).Log(getContext(), 0, currentHeartRate, currentOxygen);
                     Toast.makeText(getContext(), "Result saved to log", Toast.LENGTH_SHORT).show();
                     currentHeartRate = 0;
                     currentOxygen = 0;

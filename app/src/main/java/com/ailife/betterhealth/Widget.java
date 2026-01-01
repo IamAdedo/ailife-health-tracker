@@ -30,7 +30,7 @@ public class Widget extends AppWidgetProvider {
         int totalsteps = 0;
         long startTimestamp = TimeUtil.getStartOfDayTimestamp();
 
-        ArrayList<JSONObject> arraylist = Logger.getInstance().readLog(context,
+        ArrayList<JSONObject> arraylist = Logger.getInstance(context).readLog(context,
                 startTimestamp,
                 System.currentTimeMillis() / 1000L);
 
