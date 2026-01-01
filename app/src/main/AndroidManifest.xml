@@ -31,13 +31,13 @@
     <!-- Custom permissions for ContentProvider -->
     <permission
         android:name="com.ailife.betterhealth.READ_HEALTH_DATA"
-        android:protectionLevel="dangerous"
+        android:protectionLevel="normal"
         android:label="@string/permission_read_health_label"
         android:description="@string/permission_read_health_desc" />
 
     <permission
         android:name="com.ailife.betterhealth.WRITE_HEALTH_DATA"
-        android:protectionLevel="dangerous"
+        android:protectionLevel="normal"
         android:label="@string/permission_write_health_label"
         android:description="@string/permission_write_health_desc" />
 
@@ -117,7 +117,7 @@
         <!-- Health Data ContentProvider -->
         <provider
             android:name=".database.HealthContentProvider"
-            android:authorities="com.ailife.betterhealth.provider"
+            android:authorities="com.ailife.betterhealth.healthprovider"
             android:exported="true"
             android:readPermission="com.ailife.betterhealth.READ_HEALTH_DATA"
             android:writePermission="com.ailife.betterhealth.WRITE_HEALTH_DATA">

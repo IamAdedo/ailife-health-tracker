@@ -20,7 +20,7 @@ import java.util.List;
 public class HealthContentProvider extends ContentProvider {
 
     private static final String TAG = "HealthContentProvider";
-    public static final String AUTHORITY = "com.ailife.betterhealth.provider";
+    public static final String AUTHORITY = "com.ailife.betterhealth.healthprovider";
 
     // URI codes
     private static final int RECORDS = 1;

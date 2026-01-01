@@ -214,6 +214,16 @@
             android:summary="@string/setting_api_en_dec"
             android:defaultValue="false"/>
         <SwitchPreferenceCompat
+            android:key="settingContentProviderEnabled"
+            android:title="Content Provider API"
+            android:summary="Enable ContentProvider API for external apps to read health data"
+            android:defaultValue="true"/>
+        <SwitchPreferenceCompat
+            android:key="settingContentProviderWriteEnabled"
+            android:title="Content Provider Write"
+            android:summary="Allow external apps to write health data via ContentProvider"
+            android:defaultValue="false"/>
+        <SwitchPreferenceCompat
             android:key="settingApiPopup"
             android:title="@string/api_popup"
             android:summary="@string/api_popup_dec"
