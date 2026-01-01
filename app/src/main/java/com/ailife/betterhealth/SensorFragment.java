@@ -45,6 +45,9 @@ public class SensorFragment extends Fragment {
     int animation = 0;
     int animateFrame = 0;
 
+    int currentHeartRate = 0;
+    int currentOxygen = 0;
+
     HWlayer hwlayer;
 
     @Override
@@ -93,6 +96,12 @@ public class SensorFragment extends Fragment {
 
             @Override
             public void onStableVal(int i, int j) {
+                if (updateMain == tvHeart) {
+                    currentHeartRate = i;
+                } else if (updateMain == tvOxygen) {
+                    currentOxygen = i;
+                }
+
                 if (j == 0) {
                     updateMain.setText(String.valueOf(i));
                 } else {
@@ -102,6 +111,13 @@ public class SensorFragment extends Fragment {
 
             @Override
             public void onStop() {
+                if (currentHeartRate != 0 || currentOxygen != 0) {
+                    Logger.getInstance().Log(getContext(), 0, currentHeartRate, currentOxygen);
+                    Toast.makeText(getContext(), "Result saved to log", Toast.LENGTH_SHORT).show();
+                    currentHeartRate = 0;
+                    currentOxygen = 0;
+                }
+
                 handler.removeCallbacks(runnable);
                 updateSub.setText(getString(R.string.text_measured_at) + " " + getString(R.string.text_measured_now));
                 btnHeart.setText(getString(R.string.btn_refresh));
@@ -157,13 +173,59 @@ public class SensorFragment extends Fragment {
     }
 
     private void preloadData() {
-        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
-        if (sp.getBoolean("settingBackgroundEnabled", false)) {
-            tvStep.setText(String.valueOf(HistoryUtil.readTodayStep(getContext())));
-        } else {
-            tvStep.setText(getString(R.string.logger_disabled));
-        }
+        tvPressure.setText(getString(R.string.text_waiting));
+        tvPressureSub.setText(getString(R.string.text_waiting));
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                if (getContext() == null)
+                    return;
+
+                final int steps = HistoryUtil.readTodayStep(getContext());
+                final int lastHeart = HistoryUtil.readLastHeart(getContext());
+                final long lastHeartTime = HistoryUtil.readLastHeartTime(getContext());
+                final int lastOxygen = HistoryUtil.readLastOxygen(getContext());
+                final long lastOxygenTime = HistoryUtil.readLastOxygenTime(getContext());
+
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!isAdded() || getContext() == null)
+                                return;
+
+                            SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
+                            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+
+                            if (sp.getBoolean("settingBackgroundEnabled", false)) {
+                                tvStep.setText(String.valueOf(steps));
+                            } else {
+                                tvStep.setText(getString(R.string.logger_disabled));
+                            }
+
+                            if (lastHeart != 0) {
+                                tvHeart.setText(String.valueOf(lastHeart));
+                                tvHeartSub.setText(getString(R.string.text_measured_at) + " "
+                                        + sdf.format(new Date(lastHeartTime * 1000)));
+                            } else {
+                                tvHeart.setText(getString(R.string.text_waiting));
+                                tvHeartSub.setText(getString(R.string.text_waiting));
+                            }
+
+                            if (lastOxygen != 0) {
+                                tvOxygen.setText(String.valueOf(lastOxygen));
+                                tvOxygenSub.setText(getString(R.string.text_measured_at) + " "
+                                        + sdf.format(new Date(lastOxygenTime * 1000)));
+                            } else {
+                                tvOxygen.setText(getString(R.string.text_waiting));
+                                tvOxygenSub.setText(getString(R.string.text_waiting));
+                            }
+                        }
+                    });
+                }
+            }
+        }).start();
 
         // Delay step sensor reading to allow sensor callback to fire first
         stepRunnable = new Runnable() {
@@ -175,26 +237,6 @@ public class SensorFragment extends Fragment {
             }
         };
         handler.postDelayed(stepRunnable, 300);
-
-        Date measureTime;
-        if (HistoryUtil.readLastHeart(getContext()) != 0) {
-            tvHeart.setText(String.valueOf(HistoryUtil.readLastHeart(getContext())));
-            measureTime = new Date(HistoryUtil.readLastHeartTime(getContext()) * 1000);
-            tvHeartSub.setText(getString(R.string.text_measured_at) + " " + sdf.format(measureTime));
-        } else {
-            tvHeart.setText(getString(R.string.text_waiting));
-            tvHeartSub.setText(getString(R.string.text_waiting));
-        }
-        if (HistoryUtil.readLastOxygen(getContext()) != 0) {
-            tvOxygen.setText(String.valueOf(HistoryUtil.readLastOxygen(getContext())));
-            measureTime = new Date(HistoryUtil.readLastOxygenTime(getContext()));
-            tvOxygenSub.setText(getString(R.string.text_measured_at) + " " + sdf.format(measureTime));
-        } else {
-            tvOxygen.setText(getString(R.string.text_waiting));
-            tvOxygenSub.setText(getString(R.string.text_waiting));
-        }
-        tvPressure.setText(getString(R.string.text_waiting));
-        tvPressureSub.setText(getString(R.string.text_waiting));
 
     }
 
@@ -216,6 +258,8 @@ public class SensorFragment extends Fragment {
                 } else {
                     updateMain = tvHeart;
                     updateSub = tvHeartSub;
+                    currentHeartRate = 0;
+                    currentOxygen = 0;
                     if (hwlayer.heartrate(callBack)) {
                         btnHeart.setText(getString(R.string.btn_stop));
                         runnable.run();
@@ -236,6 +280,8 @@ public class SensorFragment extends Fragment {
                 } else {
                     updateMain = tvOxygen;
                     updateSub = tvOxygenSub;
+                    currentHeartRate = 0;
+                    currentOxygen = 0;
                     if (hwlayer.bloodoxygen(callBack)) {
                         btnOxygen.setText(getString(R.string.btn_stop));
                         runnable.run();
