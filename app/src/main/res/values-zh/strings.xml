@@ -357,4 +357,9 @@
     <string name="overlay_type_hr">心率</string>
     <string name="overlay_type_oxygen">血氧</string>
     <string name="overlay_hidden_toast">悬浮窗已隐藏，直到服务重启</string>
+    <string name="warning_title">警告</string>
+    <string name="service_stopped_abnormally">传感器服务在 %1$s 异常停止</string>
+    <string name="service_crashed_warning">传感器服务似乎在 %1$s 附近崩溃或被杀</string>
+    <string name="service_exit_info">\n\n退出原因: %1$s\n描述: %2$s\n时间戳: %3$s</string>
+    <string name="dialog_ok">确定</string>
 </resources>

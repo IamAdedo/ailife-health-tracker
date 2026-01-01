@@ -372,7 +372,13 @@ public class APIReceiver extends BroadcastReceiver {
                     }
                     return i;
                 } else {
-                    context.stopService(new Intent(context, SensorService.class));
+                    Intent stopIntent = new Intent(context, SensorService.class);
+                    stopIntent.putExtra("intentional_stop", true);
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        context.startForegroundService(stopIntent);
+                    } else {
+                        context.startService(stopIntent);
+                    }
                     sp.edit().putInt("apiMeasureType", type).apply();
                     sp.edit().putBoolean("apiResumeLogger", true).apply();
                     ServiceUtil.startForegroundServiceCompat(context, new Intent(context, APIService.class));

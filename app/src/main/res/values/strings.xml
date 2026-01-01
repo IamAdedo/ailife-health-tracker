@@ -361,5 +361,10 @@
     <string name="overlay_type_steps">Steps</string>
     <string name="overlay_type_hr">Heart Rate</string>
     <string name="overlay_type_oxygen">Blood Oxygen</string>
+    <string name="warning_title">Warning</string>
+    <string name="service_stopped_abnormally">Sensor service stopped abnormally at %1$s</string>
+    <string name="service_crashed_warning">Sensor service appears to have crashed or was killed around %1$s</string>
+    <string name="service_exit_info">\n\nExit Reason: %1$s\nDescription: %2$s\nTimestamp: %3$s</string>
+    <string name="dialog_ok">OK</string>
     <string name="overlay_hidden_toast">Floating window hidden until service restart</string>
 </resources>

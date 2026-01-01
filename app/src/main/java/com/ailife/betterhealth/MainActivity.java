@@ -91,12 +91,63 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onResume() {
         super.onResume();
+
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(this);
+        long abnormalStopTime = sp.getLong("service_abnormal_stop_time", 0);
+        if (abnormalStopTime > 0) {
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
+                    java.util.Locale.getDefault());
+            String dateString = sdf.format(new java.util.Date(abnormalStopTime));
+            String message = getString(R.string.service_stopped_abnormally, dateString);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                message += getExitReason();
+            }
+
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.warning_title))
+                    .setMessage(message)
+                    .setPositiveButton(getString(R.string.dialog_ok), null)
+                    .show();
+
+            android.util.Log.w(TAG, "Showing abnormal stop warning: " + dateString);
+            sp.edit().remove("service_abnormal_stop_time").apply();
+            sp.edit().remove("service_last_alive_time").apply(); // Clear heartbeat too
+        } else {
+            // Check for force kill / crash using heartbeat
+            long lastAliveTime = sp.getLong("service_last_alive_time", 0);
+            if (lastAliveTime > 0 && !SensorService.isRunning()) {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
+                        java.util.Locale.getDefault());
+                String dateString = sdf.format(new java.util.Date(lastAliveTime));
+                String message = getString(R.string.service_crashed_warning, dateString);
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    message += getExitReason();
+                }
+
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle(getString(R.string.warning_title))
+                        .setMessage(message)
+                        .setPositiveButton(getString(R.string.dialog_ok), null)
+                        .show();
+                android.util.Log.w(TAG, "Showing crash warning (heartbeat detection): " + dateString);
+                sp.edit().remove("service_last_alive_time").apply();
+            }
+        }
+
         // Delay stopping the service to avoid RemoteServiceException
         // if it was just started in onPause and hasn't called startForeground yet
         stopServiceRunnable = new Runnable() {
             @Override
             public void run() {
-                stopService(new Intent(MainActivity.this, SensorService.class));
+                Intent stopIntent = new Intent(MainActivity.this, SensorService.class);
+                stopIntent.putExtra("intentional_stop", true);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(stopIntent);
+                } else {
+                    startService(stopIntent);
+                }
             }
         };
         serviceHandler.postDelayed(stopServiceRunnable, 2000);
@@ -139,5 +190,23 @@ public class MainActivity extends AppCompatActivity {
                 ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.BODY_SENSORS }, 1);
             }
         }
+    }
+
+    private String getExitReason() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            java.util.List<android.app.ApplicationExitInfo> exitReasons = am.getHistoricalProcessExitReasons(
+                    getPackageName(), 0, 1);
+            if (!exitReasons.isEmpty()) {
+                android.app.ApplicationExitInfo info = exitReasons.get(0);
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
+                        java.util.Locale.getDefault());
+                return getString(R.string.service_exit_info,
+                        info.getReason(),
+                        info.getDescription() != null ? info.getDescription() : "N/A",
+                        sdf.format(new java.util.Date(info.getTimestamp())));
+            }
+        }
+        return "";
     }
 }

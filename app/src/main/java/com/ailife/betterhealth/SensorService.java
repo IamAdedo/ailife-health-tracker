@@ -42,6 +42,8 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 
 public class SensorService extends Service {
 
@@ -60,6 +62,8 @@ public class SensorService extends Service {
     int oxygen;
     boolean finished = true;
     static boolean isRunning = false;
+    private boolean isIntentionalStop = false;
+    private BroadcastReceiver shutdownReceiver;
     StringBuilder debugInfo;
     private PowerManager.WakeLock wakeLock;
     private WindowManager windowManager;
@@ -117,6 +121,19 @@ public class SensorService extends Service {
         }
     }
 
+    private void registerShutdownReceiver() {
+        shutdownReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (Intent.ACTION_SHUTDOWN.equals(intent.getAction())) {
+                    isIntentionalStop = true;
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(Intent.ACTION_SHUTDOWN);
+        registerReceiver(shutdownReceiver, filter);
+    }
+
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
@@ -128,6 +145,26 @@ public class SensorService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         Log.d(TAG, "onStartCommand called");
+        if (intent != null && intent.getBooleanExtra("intentional_stop", false)) {
+            isIntentionalStop = true;
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        isIntentionalStop = false;
+
+        if (shutdownReceiver == null) {
+            registerShutdownReceiver();
+        }
+
+        // Check for evidence of a crash from a previous run (Heartbeat persistence)
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        if (prefs.contains("service_last_alive_time")) {
+            long lastAlive = prefs.getLong("service_last_alive_time", 0);
+            prefs.edit().putLong("service_abnormal_stop_time", lastAlive).apply();
+            prefs.edit().remove("service_last_alive_time").apply();
+            Log.w(TAG, "Detected previous abnormal stop (sticky restart) at " + lastAlive);
+        }
+
         try {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             if (sp.getBoolean("settingWakeLock", false)) {
@@ -220,13 +257,11 @@ public class SensorService extends Service {
                 }
                 // ------------------loop-----------------//
                 SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+                // Heartbeat: Update last alive time
+                sp.edit().putLong("service_last_alive_time", System.currentTimeMillis()).apply();
+
                 m_Handler.removeCallbacksAndMessages(null);
-                m_Handler.postDelayed(mRunnable, Integer.parseInt(sp.getString("settingLogInterval", "15")) * 60000L);// move
-                                                                                                                      // this
-                                                                                                                      // inside
-                                                                                                                      // the
-                                                                                                                      // run
-                                                                                                                      // method
+                m_Handler.postDelayed(mRunnable, Integer.parseInt(sp.getString("settingLogInterval", "15")) * 60000L);
             }
         };
         mRunnable.run(); // missing
@@ -254,7 +289,36 @@ public class SensorService extends Service {
             sp.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener);
         }
         Log.d(TAG, "foreground service stopped");
+
+        if (!isIntentionalStop) {
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            sp.edit().putLong("service_abnormal_stop_time", System.currentTimeMillis()).apply();
+            Log.w(TAG, "Service stopped abnormally at " + System.currentTimeMillis());
+        } else {
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            sp.edit().remove("service_last_alive_time").apply();
+        }
+
+        if (shutdownReceiver != null) {
+            try {
+                unregisterReceiver(shutdownReceiver);
+            } catch (IllegalArgumentException e) {
+                // Receiver not registered
+            }
+            shutdownReceiver = null;
+        }
+
         isRunning = false;
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        Log.d(TAG, "onTaskRemoved called");
+        // Do not flag as abnormal stop here. If the service is truly killed,
+        // onDestroy will be called (flagging it) or the heartbeat will detect the
+        // crash.
+        // Marking it here causes false positives if the service continues running.
+        super.onTaskRemoved(rootIntent);
     }
 
     private void measureHeartRate() {
