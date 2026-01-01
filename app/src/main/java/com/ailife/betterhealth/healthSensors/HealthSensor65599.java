@@ -143,7 +143,9 @@ public class HealthSensor65599 extends BaseHealthSensor {
             sensorManager.unregisterListener(mDataListener);
         }
         if (currentCallBack != null) {
-            currentCallBack.onStop();
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
         }
         releaseWakeLock();
         sensorManager = null;

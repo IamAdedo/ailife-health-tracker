@@ -133,7 +133,9 @@ public class HealthSensorZyApp extends BaseHealthSensor implements SensorEventLi
         }
 
         if (currentCallBack != null) {
-            currentCallBack.onStop();
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
         }
         releaseWakeLock();
         handler = null;

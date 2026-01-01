@@ -39,8 +39,7 @@ public class HealthSensorFake extends BaseHealthSensor {
                     handler.postDelayed(this, 1000L);
                 } else {
                     callBack.onStableVal(fakeval, 0);
-                    callBack.onStop();
-                    busy = false;
+                    stop();
                 }
                 errorcount++;
             }
@@ -74,8 +73,7 @@ public class HealthSensorFake extends BaseHealthSensor {
                     handler.postDelayed(this, 1000L);
                 } else {
                     callBack.onStableVal(fakeval, 0);
-                    callBack.onStop();
-                    busy = false;
+                    stop();
                 }
                 errorcount++;
             }
@@ -99,8 +97,7 @@ public class HealthSensorFake extends BaseHealthSensor {
                     handler.postDelayed(this, 1000L);
                 } else {
                     callBack.onStableVal(113, 75);
-                    callBack.onStop();
-                    busy = false;
+                    stop();
                 }
                 errorcount++;
             }
@@ -113,13 +110,14 @@ public class HealthSensorFake extends BaseHealthSensor {
     public void stop() {
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
-            if (currentCallBack != null) {
-                currentCallBack.onStop();
-            }
         }
         handler = null;
         runnable = null;
-        currentCallBack = null;
+        if (currentCallBack != null) {
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
+        }
         busy = false;
         errorcount = 0;
     }
