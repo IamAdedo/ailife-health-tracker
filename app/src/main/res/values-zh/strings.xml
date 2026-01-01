@@ -356,4 +356,5 @@
     <string name="overlay_type_steps">步数</string>
     <string name="overlay_type_hr">心率</string>
     <string name="overlay_type_oxygen">血氧</string>
+    <string name="overlay_hidden_toast">悬浮窗已隐藏，直到服务重启</string>
 </resources>

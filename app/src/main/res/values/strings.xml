@@ -361,4 +361,5 @@
     <string name="overlay_type_steps">Steps</string>
     <string name="overlay_type_hr">Heart Rate</string>
     <string name="overlay_type_oxygen">Blood Oxygen</string>
+    <string name="overlay_hidden_toast">Floating window hidden until service restart</string>
 </resources>

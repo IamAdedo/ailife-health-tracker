@@ -32,6 +32,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = MainActivity.class.getSimpleName();
     private static long lastServiceStartTime = 0;
     private static final long SERVICE_START_COOLDOWN = 1000; // 1 second
+    private android.os.Handler serviceHandler = new android.os.Handler();
+    private Runnable stopServiceRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,12 +93,21 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         // Delay stopping the service to avoid RemoteServiceException
         // if it was just started in onPause and hasn't called startForeground yet
-        new android.os.Handler().postDelayed(new Runnable() {
+        stopServiceRunnable = new Runnable() {
             @Override
             public void run() {
                 stopService(new Intent(MainActivity.this, SensorService.class));
             }
-        }, 2000);
+        };
+        serviceHandler.postDelayed(stopServiceRunnable, 2000);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (serviceHandler != null && stopServiceRunnable != null) {
+            serviceHandler.removeCallbacks(stopServiceRunnable);
+        }
     }
 
     @Override

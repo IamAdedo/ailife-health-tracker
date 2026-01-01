@@ -26,6 +26,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -619,6 +620,8 @@ public class SensorService extends Service {
                         case MotionEvent.ACTION_UP:
                             if (!isMoving && (System.currentTimeMillis() - pressStartTime) > LONG_PRESS_TIMEOUT) {
                                 // Long press detected
+                                Toast.makeText(getApplicationContext(), R.string.overlay_hidden_toast,
+                                        Toast.LENGTH_LONG).show();
                                 overlayDisabled = true;
                                 hideOverlay();
                                 return true;
