@@ -18,6 +18,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.util.Log;
 import android.view.Gravity;
@@ -67,8 +68,9 @@ public class SensorService extends Service {
     StringBuilder debugInfo;
     private PowerManager.WakeLock wakeLock;
     private WindowManager windowManager;
-    private TextView overlayView;
-    private WindowManager.LayoutParams params;
+    private static TextView overlayView;
+    private static Handler uiHandler;
+    private static WindowManager.LayoutParams params;
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
     private boolean overlayDisabled = false;
     private String lastOverlayText = "";
@@ -87,6 +89,7 @@ public class SensorService extends Service {
         super.onCreate();
         Log.d(TAG, "onCreate called");
         isRunning = true;
+        uiHandler = new Handler(Looper.getMainLooper());
         try {
             Log.d(TAG, "creating notification channel...");
             createNotificationChannel();
@@ -283,7 +286,12 @@ public class SensorService extends Service {
             wakeLock.release();
             Log.d(TAG, "Wake lock released");
         }
-        hideOverlay();
+        if (uiHandler != null) {
+            uiHandler.removeCallbacksAndMessages(null);
+            uiHandler.post(this::hideOverlay);
+        } else {
+            hideOverlay();
+        }
         if (preferenceChangeListener != null) {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             sp.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener);
@@ -473,41 +481,44 @@ public class SensorService extends Service {
     }
 
     private void updateNotification() {
-        StringBuilder notification = new StringBuilder();
+        new Thread(() -> {
+            StringBuilder notification = new StringBuilder();
 
-        int totalsteps = 0;
-        long startTimestamp = TimeUtil.getStartOfDayTimestamp();
+            int totalsteps = 0;
+            long startTimestamp = TimeUtil.getStartOfDayTimestamp();
 
-        ArrayList<JSONObject> arraylist = Logger.getInstance(getApplicationContext()).readLog(getApplicationContext(),
-                startTimestamp,
-                System.currentTimeMillis() / 1000L);
+            ArrayList<JSONObject> arraylist = Logger.getInstance(getApplicationContext()).readLog(
+                    getApplicationContext(),
+                    startTimestamp,
+                    System.currentTimeMillis() / 1000L);
 
-        for (JSONObject jsonobj : arraylist) {
-            try {
-                totalsteps += jsonobj.getInt("steps");
-            } catch (JSONException e) {
-                e.printStackTrace();
+            for (JSONObject jsonobj : arraylist) {
+                try {
+                    totalsteps += jsonobj.getInt("steps");
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
             }
-        }
-        notification.append(getApplicationContext().getString(R.string.notification_step));
-        notification.append(totalsteps);
-        notification.append(" ");
-        if (heartrate != 0) {
-            notification.append(getApplicationContext().getString(R.string.notification_hr));
-            notification.append(heartrate);
-        }
-        notification.append(" ");
-        if (oxygen != 0) {
-            notification.append(getApplicationContext().getString(R.string.notification_oxygen));
-            notification.append(oxygen);
-        }
-        builder.setContentTitle(notification);
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        if (sp.getBoolean("settingDebugService", false)) {
-            builder.setContentText(debugInfo.toString());
-        }
-        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        notificationManager.notify(1, builder.build());
+            notification.append(getApplicationContext().getString(R.string.notification_step));
+            notification.append(totalsteps);
+            notification.append(" ");
+            if (heartrate != 0) {
+                notification.append(getApplicationContext().getString(R.string.notification_hr));
+                notification.append(heartrate);
+            }
+            notification.append(" ");
+            if (oxygen != 0) {
+                notification.append(getApplicationContext().getString(R.string.notification_oxygen));
+                notification.append(oxygen);
+            }
+            builder.setContentTitle(notification);
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            if (sp.getBoolean("settingDebugService", false)) {
+                builder.setContentText(debugInfo.toString());
+            }
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+            notificationManager.notify(1, builder.build());
+        }).start();
     }
 
     private void updateWidget() {
@@ -526,20 +537,18 @@ public class SensorService extends Service {
     private void showOverlay(String text) {
         if (overlayDisabled)
             return;
-        if (overlayView == null) {
-            overlayView = new TextView(this);
-            overlayView.setBackgroundColor(0x88000000);
-            overlayView.setTextColor(0xFFFFFFFF);
-            overlayView.setPadding(10, 5, 10, 5);
-            overlayView.setTextSize(18);
+        if (windowManager == null) {
+            windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        }
 
-            int layoutType;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                layoutType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
-            } else {
-                layoutType = WindowManager.LayoutParams.TYPE_PHONE;
-            }
+        int layoutType;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            layoutType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        } else {
+            layoutType = WindowManager.LayoutParams.TYPE_PHONE;
+        }
 
+        if (params == null) {
             params = new WindowManager.LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
@@ -551,6 +560,14 @@ public class SensorService extends Service {
             SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
             params.x = sp.getInt("overlayX", 100);
             params.y = sp.getInt("overlayY", 100);
+        }
+
+        if (overlayView == null) {
+            overlayView = new TextView(getApplicationContext());
+            overlayView.setBackgroundColor(0x88000000);
+            overlayView.setTextColor(0xFFFFFFFF);
+            overlayView.setPadding(10, 5, 10, 5);
+            overlayView.setTextSize(18);
 
             overlayView.setOnTouchListener(new View.OnTouchListener() {
                 private int initialX;
@@ -564,6 +581,8 @@ public class SensorService extends Service {
 
                 @Override
                 public boolean onTouch(View v, MotionEvent event) {
+                    if (params == null)
+                        return false;
                     switch (event.getAction()) {
                         case MotionEvent.ACTION_DOWN:
                             initialX = params.x;
@@ -781,37 +800,67 @@ public class SensorService extends Service {
 
     private void hideOverlay() {
         if (windowManager != null && overlayView != null && overlayView.getParent() != null) {
-            windowManager.removeView(overlayView);
+            try {
+                windowManager.removeView(overlayView);
+            } catch (Exception e) {
+                Log.e(TAG, "Error removing overlay: " + e.getMessage());
+            }
         }
+        overlayView = null;
+        params = null;
     }
 
     private void updateOverlay() {
-        if (overlayDisabled) {
-            hideOverlay();
+        if (uiHandler == null)
             return;
-        }
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        Set<String> overlayTypes = sp.getStringSet("settingOverlayTypes", new HashSet<String>());
+        uiHandler.post(() -> {
+            if (!isRunning)
+                return;
+            if (overlayDisabled) {
+                hideOverlay();
+                return;
+            }
+            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+            final Set<String> overlayTypes = sp.getStringSet("settingOverlayTypes", new HashSet<String>());
 
-        if (overlayTypes.isEmpty()) {
-            hideOverlay();
-            return;
-        }
+            if (overlayTypes.isEmpty()) {
+                hideOverlay();
+                return;
+            }
 
+            if (overlayTypes.contains("steps")) {
+                new Thread(() -> {
+                    int totalsteps = 0;
+                    long startTimestamp = TimeUtil.getStartOfDayTimestamp();
+                    ArrayList<JSONObject> arraylist = Logger.getInstance(getApplicationContext()).readLog(
+                            getApplicationContext(),
+                            startTimestamp,
+                            System.currentTimeMillis() / 1000L);
+                    for (JSONObject jsonobj : arraylist) {
+                        try {
+                            totalsteps += jsonobj.getInt("steps");
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    final int finalSteps = totalsteps;
+                    if (uiHandler != null) {
+                        uiHandler.post(() -> {
+                            if (isRunning) {
+                                buildAndShowOverlay(overlayTypes, finalSteps);
+                            }
+                        });
+                    }
+                }).start();
+            } else {
+                buildAndShowOverlay(overlayTypes, 0);
+            }
+        });
+    }
+
+    private void buildAndShowOverlay(Set<String> overlayTypes, int totalsteps) {
         StringBuilder text = new StringBuilder();
         if (overlayTypes.contains("steps")) {
-            int totalsteps = 0;
-            long startTimestamp = TimeUtil.getStartOfDayTimestamp();
-            ArrayList<JSONObject> arraylist = Logger.getInstance(getApplicationContext()).readLog(getApplicationContext(),
-                    startTimestamp,
-                    System.currentTimeMillis() / 1000L);
-            for (JSONObject jsonobj : arraylist) {
-                try {
-                    totalsteps += jsonobj.getInt("steps");
-                } catch (JSONException e) {
-                    e.printStackTrace();
-                }
-            }
             text.append(getString(R.string.notification_step)).append(totalsteps);
         }
         if (overlayTypes.contains("heartrate")) {
