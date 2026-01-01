@@ -1,5 +1,6 @@
 package com.ailife.betterhealth;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
@@ -179,14 +180,15 @@ public class SensorFragment extends Fragment {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                if (getContext() == null)
+                final Context context = getContext();
+                if (context == null)
                     return;
 
-                final int steps = HistoryUtil.readTodayStep(getContext());
-                final int lastHeart = HistoryUtil.readLastHeart(getContext());
-                final long lastHeartTime = HistoryUtil.readLastHeartTime(getContext());
-                final int lastOxygen = HistoryUtil.readLastOxygen(getContext());
-                final long lastOxygenTime = HistoryUtil.readLastOxygenTime(getContext());
+                final int steps = HistoryUtil.readTodayStep(context);
+                final int lastHeart = HistoryUtil.readLastHeart(context);
+                final long lastHeartTime = HistoryUtil.readLastHeartTime(context);
+                final int lastOxygen = HistoryUtil.readLastOxygen(context);
+                final long lastOxygenTime = HistoryUtil.readLastOxygenTime(context);
 
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(new Runnable() {
@@ -196,7 +198,7 @@ public class SensorFragment extends Fragment {
                                 return;
 
                             SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss");
-                            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+                            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
 
                             if (sp.getBoolean("settingBackgroundEnabled", false)) {
                                 tvStep.setText(String.valueOf(steps));
