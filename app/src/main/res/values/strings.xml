@@ -252,6 +252,7 @@
     <string name="scan_sensor_65599">ZT heart rate sensor (sensortype 65599):</string>
     <string name="scan_sensor_65596">ZT blood oxygen sensor (sensortype 65596):</string>
     <string name="scan_sensor_65598">ZT blood pressure sensor (sensortype 65598):</string>
+    <string name="scan_sensor_65537">ZT blood oxygen sensor alternative (sensortype 65537):</string>
     <string name="scan_sensor_5">Android light sensor (sensortype 5):</string>
     <string name="scan_sensor_hrs3300">HRS3300 sysfs sensor:</string>
     <string name="scan_sensor_zyapp">ZYApp sysfs sensor:</string>
@@ -260,6 +261,7 @@
     <string name="scan_sensor_sc7a22">SC7A22:</string>
     <string name="scan_sensor_signature_hsystemassist">HSystemAssist:</string>
     <string name="scan_sensor_bd6122">BD6122:</string>
+    <string name="scan_sensor_bd166x">BD166X:</string>
     <string name="scan_sensor_gh3018">GH3018:</string>
     <string name="scan_sensor_8009">HM8009:</string>
     <string name="scan_sensor_3300">HRS3300:</string>
@@ -292,6 +294,8 @@
     <string name="heart_sensor_9">sensor type 10 (HRS3300 sysfs)</string>
     <string name="heart_sensor_10">sensor type 11 (ZYApp sysfs)</string>
     <string name="heart_sensor_11">sensor type 43+44 (ZT ASR HR+O2)</string>
+    <string name="heart_sensor_12">BD166X native</string>
+    <string name="heart_sensor_13">GH3018 native</string>
     <string name="heart_sensor_4">fake</string>
     <string name="auto_config_reminder">please set your sensor in settings page according to the above result, and don\'t forget to set your body specification too</string>
     <string name="btn_auto_config">one-click\nautomatic configuration</string>
@@ -357,6 +361,8 @@
     <string name="heart_type_hrs3300">HRS3300 sysfs</string>
     <string name="heart_type_zyapp">ZYApp sysfs</string>
     <string name="heart_type_zt_asr">ZT ASR (43+44)</string>
+    <string name="heart_type_bd166x">BD166X (native)</string>
+    <string name="heart_type_gh3018">GH3018 (native)</string>
     <string name="heart_type_hsc_service">HSC service (intent based)</string>
     <string name="heart_type_5">sensor type 5 (light)</string>
     <string name="heart_type_fake">fake</string>

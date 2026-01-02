@@ -293,6 +293,19 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        Sensor sensor65537 = sensorManager.getDefaultSensor(65537);
+        output.append(getString(R.string.scan_sensor_65537));
+        if (sensor65537 != null) {
+            output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor65537.getVendor());
+            output.append(",");
+            output.append(sensor65537.getName());
+            output.append(")");
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         Sensor sensor5_light = sensorManager.getDefaultSensor(5);
         output.append(getString(R.string.scan_sensor_5));
         if (sensor5_light != null) {
@@ -404,6 +417,22 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        output.append(getString(R.string.scan_sensor_bd166x));
+        if (SystemProperties.getBoolean("persist.sys.bd166x", false) || model.contains("166x")) {
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR_BD166X);
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_gh3018));
+        if (SystemProperties.getBoolean("heartraue.gh3018", false) || model.contains("3018")) {
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR_GH3018);
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         output.append(getString(R.string.scan_sensor_1622));
         if (model.contains("1622") || SystemProperties.getBoolean("heartraue.bd6122", false)
                 || dwmodel.equals("bd1662")) {
@@ -503,6 +532,10 @@ public class AutoConfigActivity extends AppCompatActivity {
             heartSensor = HWlayer.SENSOR_ZYAPP;
         } else if (heart.contains(HWlayer.SENSOR_ZT_ASR)) {
             heartSensor = HWlayer.SENSOR_ZT_ASR;
+        } else if (heart.contains(HWlayer.SENSOR_BD166X)) {
+            heartSensor = HWlayer.SENSOR_BD166X;
+        } else if (heart.contains(HWlayer.SENSOR_GH3018)) {
+            heartSensor = HWlayer.SENSOR_GH3018;
         }
 
         if (stepSensor == null || heartSensor == null) {
@@ -567,6 +600,12 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.SENSOR_ZT_ASR:
                     output.append(getString(R.string.heart_sensor_11));
+                    break;
+                case HWlayer.SENSOR_BD166X:
+                    output.append(getString(R.string.heart_sensor_12));
+                    break;
+                case HWlayer.SENSOR_GH3018:
+                    output.append(getString(R.string.heart_sensor_13));
                     break;
             }
             output.append("\n");

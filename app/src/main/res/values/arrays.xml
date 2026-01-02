@@ -61,6 +61,8 @@
         <item>@string/heart_type_hrs3300</item>
         <item>@string/heart_type_zyapp</item>
         <item>@string/heart_type_zt_asr</item>
+        <item>@string/heart_type_bd166x</item>
+        <item>@string/heart_type_gh3018</item>
         <item>@string/heart_type_fake</item>
     </string-array>
     <string-array name="heart_type_entryValues">
@@ -74,6 +76,8 @@
         <item>9</item>
         <item>10</item>
         <item>12</item>
+        <item>13</item>
+        <item>14</item>
         <item>11</item>
         <item>4</item>
     </string-array>
