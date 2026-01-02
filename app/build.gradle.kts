@@ -11,8 +11,8 @@ android {
         applicationId = "com.ailife.betterhealth"
         minSdk = 24
         targetSdk = 36
-        versionCode = 74
-        versionName = "13.2"
+        versionCode = 75
+        versionName = "13.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

@@ -60,6 +60,7 @@
         <item>@string/heart_type_65599_alt</item>
         <item>@string/heart_type_hrs3300</item>
         <item>@string/heart_type_zyapp</item>
+        <item>@string/heart_type_zt_asr</item>
         <item>@string/heart_type_fake</item>
     </string-array>
     <string-array name="heart_type_entryValues">
@@ -72,6 +73,7 @@
         <item>8</item>
         <item>9</item>
         <item>10</item>
+        <item>12</item>
         <item>11</item>
         <item>4</item>
     </string-array>

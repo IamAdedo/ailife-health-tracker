@@ -236,6 +236,23 @@ public class AutoConfigActivity extends AppCompatActivity {
             output.append(getString(R.string.auto_config_fail));
         }
         output.append("\n");
+        Sensor sensor44 = sensorManager.getDefaultSensor(44);
+        output.append(getString(R.string.scan_sensor_44));
+        if (sensor44 != null) {
+            output.append(getString(R.string.auto_config_pass));
+            output.append(" (");
+            output.append(sensor44.getVendor());
+            output.append(",");
+            output.append(sensor44.getName());
+            output.append(")");
+            // If both sensor 43 and 44 exist, add ZT ASR option
+            if (sensor43 != null) {
+                heart.add(HWlayer.SENSOR_ZT_ASR);
+            }
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
         Sensor sensor6 = sensorManager.getDefaultSensor(65599);
         output.append(getString(R.string.scan_sensor_65599));
         if (sensor6 != null) {
@@ -484,6 +501,8 @@ public class AutoConfigActivity extends AppCompatActivity {
             heartSensor = HWlayer.SENSOR_HRS3300;
         } else if (heart.contains(HWlayer.SENSOR_ZYAPP)) {
             heartSensor = HWlayer.SENSOR_ZYAPP;
+        } else if (heart.contains(HWlayer.SENSOR_ZT_ASR)) {
+            heartSensor = HWlayer.SENSOR_ZT_ASR;
         }
 
         if (stepSensor == null || heartSensor == null) {
@@ -545,6 +564,9 @@ public class AutoConfigActivity extends AppCompatActivity {
                     break;
                 case HWlayer.SENSOR_ZYAPP:
                     output.append(getString(R.string.heart_sensor_10));
+                    break;
+                case HWlayer.SENSOR_ZT_ASR:
+                    output.append(getString(R.string.heart_sensor_11));
                     break;
             }
             output.append("\n");
