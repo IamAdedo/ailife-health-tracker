@@ -22,6 +22,8 @@ import androidx.preference.PreferenceManager;
 
 import com.hsc.gsensor.StepControl;
 import com.smart.cc.stepcounter.PEDOMETERALG;
+import com.smart.cc.stepcounter.JniHall;
+import com.smart.cc.heart.HeartRateGh3018;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -335,6 +337,22 @@ public class AutoConfigActivity extends AppCompatActivity {
         } else {
             output.append(getString(R.string.auto_config_fail));
         }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_bd166x));
+        if (JniHall.isLibraryLoaded()) {
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR_BD166X);
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
+        output.append("\n");
+        output.append(getString(R.string.scan_sensor_gh3018));
+        if (HeartRateGh3018.isLibraryLoaded()) {
+            output.append(getString(R.string.auto_config_pass));
+            heart.add(HWlayer.SENSOR_GH3018);
+        } else {
+            output.append(getString(R.string.auto_config_fail));
+        }
         output.append("\n\n");
         output.append(getString(R.string.scan_system_signature));
         output.append("\n");
@@ -371,7 +389,6 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_gh3018));
         if (SystemProperties.getBoolean("heartraue.gh3018", false) || model.contains("3018")) {
             output.append(getString(R.string.auto_config_pass));
-            foundUnsupported = true;
         } else {
             output.append(getString(R.string.auto_config_fail));
         }
@@ -420,15 +437,6 @@ public class AutoConfigActivity extends AppCompatActivity {
         output.append(getString(R.string.scan_sensor_bd166x));
         if (SystemProperties.getBoolean("persist.sys.bd166x", false) || model.contains("166x")) {
             output.append(getString(R.string.auto_config_pass));
-            heart.add(HWlayer.SENSOR_BD166X);
-        } else {
-            output.append(getString(R.string.auto_config_fail));
-        }
-        output.append("\n");
-        output.append(getString(R.string.scan_sensor_gh3018));
-        if (SystemProperties.getBoolean("heartraue.gh3018", false) || model.contains("3018")) {
-            output.append(getString(R.string.auto_config_pass));
-            heart.add(HWlayer.SENSOR_GH3018);
         } else {
             output.append(getString(R.string.auto_config_fail));
         }

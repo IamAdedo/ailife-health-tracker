@@ -34,6 +34,12 @@ public class HealthSensorGh3018 extends BaseHealthSensor {
             return false;
 
         Log.d(TAG, "Starting measurement type: " + measureType);
+
+        if (!HeartRateGh3018.isLibraryLoaded()) {
+            Log.e(TAG, "Native library gh30x_jni not loaded");
+            return false;
+        }
+
         this.currentMeasureType = measureType;
         this.currentCallBack = callBack;
         this.busy = true;
@@ -86,11 +92,13 @@ public class HealthSensorGh3018 extends BaseHealthSensor {
             handler.removeCallbacks(runnable);
         }
 
-        try {
-            HeartRateGh3018.devOff();
-            HeartRateGh3018.closeDev();
-        } catch (Exception e) {
-            Log.e(TAG, "Error stopping native sensor: " + e.getMessage());
+        if (HeartRateGh3018.isLibraryLoaded()) {
+            try {
+                HeartRateGh3018.devOff();
+                HeartRateGh3018.closeDev();
+            } catch (Exception e) {
+                Log.e(TAG, "Error stopping native sensor: " + e.getMessage());
+            }
         }
 
         if (currentCallBack != null) {
@@ -105,12 +113,12 @@ public class HealthSensorGh3018 extends BaseHealthSensor {
 
     @Override
     public boolean isHeartRateAvailable(Context context) {
-        return true;
+        return HeartRateGh3018.isLibraryLoaded();
     }
 
     @Override
     public boolean isBloodOxygenAvailable(Context context) {
-        return true;
+        return HeartRateGh3018.isLibraryLoaded();
     }
 
     @Override

@@ -34,6 +34,12 @@ public class HealthSensorBd166x extends BaseHealthSensor {
             return false;
 
         Log.d(TAG, "Starting measurement type: " + measureType);
+
+        if (!JniHall.isLibraryLoaded()) {
+            Log.e(TAG, "Native library myled_jni not loaded");
+            return false;
+        }
+
         this.currentMeasureType = measureType;
         this.currentCallBack = callBack;
         this.busy = true;
@@ -91,11 +97,13 @@ public class HealthSensorBd166x extends BaseHealthSensor {
             handler.removeCallbacks(runnable);
         }
 
-        try {
-            JniHall.devOff();
-            JniHall.closeDev();
-        } catch (Exception e) {
-            Log.e(TAG, "Error stopping native sensor: " + e.getMessage());
+        if (JniHall.isLibraryLoaded()) {
+            try {
+                JniHall.devOff();
+                JniHall.closeDev();
+            } catch (Exception e) {
+                Log.e(TAG, "Error stopping native sensor: " + e.getMessage());
+            }
         }
 
         if (currentCallBack != null) {
@@ -110,8 +118,7 @@ public class HealthSensorBd166x extends BaseHealthSensor {
 
     @Override
     public boolean isHeartRateAvailable(Context context) {
-        // Since we are "pretending" it exists and it's in system
-        return true;
+        return JniHall.isLibraryLoaded();
     }
 
     @Override

@@ -58,8 +58,7 @@ public class HealthSensorZyApp extends BaseHealthSensor implements SensorEventLi
         String path = (measureType == 1) ? PATH_HR : PATH_O2;
         if (!SysFsUtil.writeFile(context, path, "1")) {
             Log.e(TAG, "Failed to enable sensor at " + path);
-            // Don't return false yet, some devices might not need this explicitly or it
-            // might fail but still work
+            return false;
         }
 
         // Initialize off-body sensor

@@ -5,12 +5,19 @@ import android.util.Log;
 public class JniHall {
     private static final String TAG = "JniHall";
 
+    private static boolean isLoaded = false;
+
     static {
         try {
             System.loadLibrary("myled_jni");
+            isLoaded = true;
         } catch (UnsatisfiedLinkError e) {
             Log.e(TAG, "Failed to load library myled_jni: " + e.getMessage());
         }
+    }
+
+    public static boolean isLibraryLoaded() {
+        return isLoaded;
     }
 
     public static native int closeDev();
