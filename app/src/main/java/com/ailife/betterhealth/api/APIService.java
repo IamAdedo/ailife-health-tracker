@@ -97,7 +97,11 @@ public class APIService extends Service {
 
             @Override
             public void onInstaVal(int i, int j) {
-
+                Intent it = new Intent(APIReceiver.DATA_REPLY_ACTION);
+                it.putExtra(APIReceiver.DATA, APIReceiver.DATA_HR);
+                it.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_NONE);
+                it.putExtra(APIReceiver.RESULT_INSTANT, i);
+                sendBroadcast(it);
             }
 
             @Override
@@ -147,7 +151,11 @@ public class APIService extends Service {
 
             @Override
             public void onInstaVal(int i, int j) {
-
+                Intent it = new Intent(APIReceiver.DATA_REPLY_ACTION);
+                it.putExtra(APIReceiver.DATA, APIReceiver.DATA_OXYGEN);
+                it.putExtra(APIReceiver.ERROR, APIReceiver.ERROR_NONE);
+                it.putExtra(APIReceiver.RESULT_INSTANT, i);
+                sendBroadcast(it);
             }
 
             @Override

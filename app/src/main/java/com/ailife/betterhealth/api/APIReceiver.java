@@ -49,6 +49,7 @@ public class APIReceiver extends BroadcastReceiver {
     public static final String ERROR_BUSY = "BUSY";
     public static final String ERROR_NOT_WEARING = "FALL";
     public static final String RESULT = "RESULT";
+    public static final String RESULT_INSTANT = "RESULT_INSTANT";
     public static final String SETTING_API_ACTION = "com.ailife.betterhealth.SETTING_API";
     public static final String MODE = "MODE";
     public static final String MODE_READ = "READ";
@@ -61,6 +62,7 @@ public class APIReceiver extends BroadcastReceiver {
     public static final String KEY_WEIGHT = "WEIGHT";
     public static final String KEY_AGE = "AGE";
     public static final String KEY_GENDER = "GENDER";
+    public static final String KEY_GOAL_STEP = "GOAL_STEP";
     public static final String VALUE = "VALUE";
     public static final String VALUE_STEP = "STEP";
     public static final String VALUE_HR = "HR";
@@ -245,6 +247,12 @@ public class APIReceiver extends BroadcastReceiver {
                     intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
                     return intent;
                 }
+            case KEY_GOAL_STEP:
+                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
+                    sp.edit().putString("settingStepTarget", String.valueOf(extra.getInt(VALUE))).apply();
+                }
+                intent.putExtra(VALUE, sp.getString("settingStepTarget", "10000"));
+                return intent;
             default:
                 intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
                 return intent;
@@ -252,114 +260,140 @@ public class APIReceiver extends BroadcastReceiver {
     }
 
     private Intent handleSetting(Context context, Bundle extra) {
-        Intent intent = new Intent(SETTING_REPLY_ACTION);
-        intent.putExtra(ERROR, ERROR_NONE);
-        intent.putExtra(KEY, extra.getString(KEY));
-        intent.putExtra(MODE, extra.getString(MODE));
+        String key = extra.getString(KEY);
+        String mode = extra.getString(MODE);
+        Object value = extra.get(VALUE);
+        android.util.Log.d("APIReceiver", "handleSetting: key=" + key + ", mode=" + mode + ", value=" + value + " (type=" + (value != null ? value.getClass().getSimpleName() : "null") + ")");
 
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences sp = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
 
         if (!sp.getBoolean("settingSettingApi", false)) {
+            android.util.Log.w("APIReceiver", "Permission Denied: settingSettingApi is false");
+            Intent intent = new Intent(SETTING_REPLY_ACTION);
             intent.putExtra(ERROR, ERROR_PERMISSION_DENIED);
+            intent.putExtra(KEY, key);
+            intent.putExtra(MODE, mode);
             return intent;
         }
-        if (extra.getString(KEY) == null) {
+        
+        if (key == null) {
+            Intent intent = new Intent(SETTING_REPLY_ACTION);
             intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
             return intent;
         }
-        switch (Objects.requireNonNull(extra.getString(KEY))) {
-            case KEY_BACKGROUND_EN:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    sp.edit().putBoolean("settingBackgroundEnabled", extra.getBoolean(VALUE)).apply();
-                }
-                intent.putExtra(VALUE, sp.getBoolean("settingBackgroundEnabled", false));
-                return intent;
-            case KEY_TYPE:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    HashSet<String> set = new HashSet<>();
-                    if (extra.getString(VALUE) == null) {
-                        intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
-                        return intent;
-                    }
-                    if (extra.getString(VALUE).contains(VALUE_STEP)) {
-                        set.add("steps");
-                    }
-                    if (extra.getString(VALUE).contains(VALUE_HR)) {
-                        set.add("heartrate");
-                    }
-                    if (extra.getString(VALUE).contains(VALUE_OXYGEN)) {
-                        set.add("bloodoxygen");
-                    }
-                    sp.edit().putStringSet("SettingLogType", set).apply();
-                }
-                StringBuilder str = new StringBuilder();
-                Set<String> set = sp.getStringSet("apiMeasureType",
-                        new HashSet<>(Arrays.asList(context.getResources().getStringArray(R.array.log_type_default))));
-                if (set.contains("steps")) {
-                    str.append(VALUE_STEP);
-                    str.append(",");
-                }
-                if (set.contains("heartrate")) {
-                    str.append(VALUE_HR);
-                    str.append(",");
-                }
-                if (set.contains("bloodoxygen")) {
-                    str.append(VALUE_OXYGEN);
-                    str.append(",");
-                }
-                intent.putExtra(VALUE, str.toString());
-                return intent;
-            case KEY_INTERVAL:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    if (extra.getInt(VALUE) == 1 || extra.getInt(VALUE) == 3 || extra.getInt(VALUE) == 5
-                            || extra.getInt(VALUE) == 10 || extra.getInt(VALUE) == 15 || extra.getInt(VALUE) == 20
-                            || extra.getInt(VALUE) == 30 || extra.getInt(VALUE) == 60) {
-                        sp.edit().putString("settingLogInterval", String.valueOf(extra.getInt(VALUE))).apply();
-                    } else {
-                        intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
-                        return intent;
-                    }
-                }
-                intent.putExtra(VALUE, sp.getString("settingLogInterval", "15"));
-                return intent;
-            case KEY_HEIGHT:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    sp.edit().putString("settingHeight", String.valueOf(extra.getInt(VALUE))).apply();
-                }
-                intent.putExtra(VALUE, sp.getString("settingHeight", "180"));
-                return intent;
-            case KEY_WEIGHT:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    sp.edit().putString("settingWeight", String.valueOf(extra.getInt(VALUE))).apply();
-                }
-                intent.putExtra(VALUE, sp.getString("settingWeight", "65"));
-                return intent;
-            case KEY_AGE:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    sp.edit().putString("settingAge", String.valueOf(extra.getInt(VALUE))).apply();
-                }
-                intent.putExtra(VALUE, sp.getString("settingAge", "25"));
-                return intent;
-            case KEY_GENDER:
-                if (Objects.equals(extra.getString(MODE), MODE_WRITE)) {
-                    if (extra.getInt(VALUE) == 0 || extra.getInt(VALUE) == 1 || extra.getInt(VALUE) == 2) {
-                        sp.edit().putString("settingGender", String.valueOf(extra.getInt(VALUE))).apply();
-                    } else {
-                        intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
-                        return intent;
-                    }
-                }
-                intent.putExtra(VALUE, sp.getString("settingGender", "1"));
-                return intent;
 
-            default:
-                intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
-                return intent;
+        Intent intent = new Intent(SETTING_REPLY_ACTION);
+        intent.putExtra(ERROR, ERROR_NONE);
+        intent.putExtra(KEY, key);
+        intent.putExtra(MODE, mode);
+
+        try {
+            switch (key) {
+                case "settingSettingApi":
+                    intent.putExtra(VALUE, sp.getBoolean("settingSettingApi", false));
+                    break;
+                case KEY_BACKGROUND_EN:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        boolean val = extra.getBoolean(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing BACKGROUND: " + val);
+                        sp.edit().putBoolean("settingBackgroundEnabled", val).commit();
+                    }
+                    intent.putExtra(VALUE, sp.getBoolean("settingBackgroundEnabled", false));
+                    break;
+                case KEY_TYPE:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        HashSet<String> set = new HashSet<>();
+                        String val = extra.getString(VALUE);
+                        if (val == null) {
+                            intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                            return intent;
+                        }
+                        android.util.Log.d("APIReceiver", "Writing TYPE: " + val);
+                        if (val.contains(VALUE_STEP)) set.add("steps");
+                        if (val.contains(VALUE_HR)) set.add("heartrate");
+                        if (val.contains(VALUE_OXYGEN)) set.add("bloodoxygen");
+                        sp.edit().putStringSet("settingLogType", set).commit();
+                    }
+                    StringBuilder str = new StringBuilder();
+                    Set<String> set = sp.getStringSet("settingLogType",
+                            new HashSet<>(java.util.Arrays.asList(context.getResources().getStringArray(R.array.log_type_default))));
+                    if (set.contains("steps")) { str.append(VALUE_STEP); str.append(","); }
+                    if (set.contains("heartrate")) { str.append(VALUE_HR); str.append(","); }
+                    if (set.contains("bloodoxygen")) { str.append(VALUE_OXYGEN); str.append(","); }
+                    intent.putExtra(VALUE, str.toString());
+                    break;
+                case KEY_INTERVAL:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        int val = extra.getInt(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing INTERVAL: " + val);
+                        if (val == 1 || val == 3 || val == 5 || val == 10 || val == 15 || val == 20 || val == 30 || val == 60) {
+                            sp.edit().putString("settingLogInterval", String.valueOf(val)).commit();
+                        } else {
+                            intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                            return intent;
+                        }
+                    }
+                    intent.putExtra(VALUE, sp.getString("settingLogInterval", "15"));
+                    break;
+                case KEY_HEIGHT:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        int val = extra.getInt(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing HEIGHT: " + val);
+                        sp.edit().putString("settingHeight", String.valueOf(val)).commit();
+                    }
+                    intent.putExtra(VALUE, sp.getString("settingHeight", "180"));
+                    break;
+                case KEY_WEIGHT:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        int val = extra.getInt(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing WEIGHT: " + val);
+                        sp.edit().putString("settingWeight", String.valueOf(val)).commit();
+                    }
+                    intent.putExtra(VALUE, sp.getString("settingWeight", "65"));
+                    break;
+                case KEY_AGE:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        int val = extra.getInt(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing AGE: " + val);
+                        sp.edit().putString("settingAge", String.valueOf(val)).commit();
+                    }
+                    intent.putExtra(VALUE, sp.getString("settingAge", "25"));
+                    break;
+                case KEY_GENDER:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        int val = extra.getInt(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing GENDER: " + val);
+                        if (val == 0 || val == 1 || val == 2) {
+                            sp.edit().putString("settingGender", String.valueOf(val)).commit();
+                        } else {
+                            intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                            return intent;
+                        }
+                    }
+                    intent.putExtra(VALUE, sp.getString("settingGender", "1"));
+                    break;
+                case KEY_GOAL_STEP:
+                    if (Objects.equals(mode, MODE_WRITE)) {
+                        int val = extra.getInt(VALUE);
+                        android.util.Log.d("APIReceiver", "Writing GOAL_STEP: " + val);
+                        sp.edit().putString("settingStepTarget", String.valueOf(val)).commit();
+                    }
+                    intent.putExtra(VALUE, sp.getString("settingStepTarget", "10000"));
+                    break;
+                default:
+                    intent.putExtra(ERROR, ERROR_WRONG_EXTRA);
+                    return intent;
+            }
+        } catch (Exception e) {
+            android.util.Log.e("APIReceiver", "Error in handleSetting: " + e.getMessage(), e);
+            intent.putExtra(ERROR, "INTERNAL_ERROR: " + e.getMessage());
         }
-
+        
+        android.util.Log.d("APIReceiver", "handleSetting returning: key=" + key + ", value=" + intent.getExtras().get(VALUE));
+        return intent;
     }
 
-    private Intent measureNow(Context context, Intent intent, int type, int urgency) {
+        private Intent measureNow(Context context, Intent intent, int type, int urgency) {
         Intent i = intent;
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
         if (HWlayer.getInstance(context).isBusy()) {

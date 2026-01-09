@@ -12,7 +12,7 @@ public class StepSensorAndroid extends StepSensor {
     private SensorManager sensorManager;
     private Sensor sensor;
     private SensorEventListener listener;
-    private int steps = 0;
+    private int steps = -1;
 
     @Override
     public boolean init(Context context) {
@@ -27,7 +27,7 @@ public class StepSensorAndroid extends StepSensor {
             Log.d(TAG, "Step counter sensor not found");
             return false;
         }
-        if(listener != null) {
+        if (listener != null) {
             Log.d(TAG, "Listener already registered, skipping");
             return true;
         }
