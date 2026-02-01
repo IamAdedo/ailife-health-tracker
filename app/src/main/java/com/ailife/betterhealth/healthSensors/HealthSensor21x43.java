@@ -122,6 +122,7 @@ public class HealthSensor21x43 extends BaseHealthSensor {
 
         // Acquire wake lock to keep device awake during measurement
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         // Register sensor listener
         boolean registered = sensorManager.registerListener(
@@ -143,18 +144,23 @@ public class HealthSensor21x43 extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
 
         if (sensorManager != null && mDataListener != null) {
             sensorManager.unregisterListener(mDataListener);
         }
+        sensorManager = null;
+        mSensor = null;
+        isWorn = true;
 
-        releaseWakeLock();
-        busy = false;
+        super.stop();
 
         if (currentCallBack != null) {
-            currentCallBack.onStop();
+            heartCallBack temp = currentCallBack;
             currentCallBack = null;
+            temp.onStop();
         }
     }
 

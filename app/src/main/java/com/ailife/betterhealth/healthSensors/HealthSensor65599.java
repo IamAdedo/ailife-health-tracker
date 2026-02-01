@@ -82,22 +82,12 @@ public class HealthSensor65599 extends BaseHealthSensor {
         }
         buffer[0] = v1;
 
-        if (context != null) {
-            android.content.SharedPreferences sp = androidx.preference.PreferenceManager
-                    .getDefaultSharedPreferences(context);
-            String stopCondition = sp.getString("settingSensorStopCondition", "stable");
-            int timeout = sp.getInt("settingSensorTimeout", 20);
-
-            if (stopCondition.equals("timeout")) {
-                if (System.currentTimeMillis() - startTime > timeout * 1000L) {
-                    callBack.onStableVal(v1, v2);
-                    return true;
-                }
-                return false;
-            }
+        if (isTimeoutMode) {
+            return false;
         }
 
         if (buffer[10] != 0 && (Arrays.stream(buffer).max().getAsInt() - Arrays.stream(buffer).min().getAsInt() < 5)) {
+            stopTimeout();
             callBack.onStableVal(v1, v2);
             return true;
         }
@@ -133,26 +123,29 @@ public class HealthSensor65599 extends BaseHealthSensor {
         this.busy = true;
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
         sensorManager.registerListener(mDataListener, mSensor, SensorManager.SENSOR_DELAY_FASTEST);
         return true;
     }
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         if (sensorManager != null) {
             sensorManager.unregisterListener(mDataListener);
         }
+        sensorManager = null;
+        mSensor = null;
+        currentMeasureType = 0;
+
+        super.stop();
+
         if (currentCallBack != null) {
             heartCallBack temp = currentCallBack;
             currentCallBack = null;
             temp.onStop();
         }
-        releaseWakeLock();
-        sensorManager = null;
-        mSensor = null;
-        currentCallBack = null;
-        busy = false;
-        currentMeasureType = 0;
     }
 
     @Override

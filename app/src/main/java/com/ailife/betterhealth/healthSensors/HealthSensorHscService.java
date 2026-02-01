@@ -46,6 +46,7 @@ public class HealthSensorHscService extends BaseHealthSensor {
         this.busy = true;
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         IntentFilter filter = new IntentFilter(ACTION_IOTSERVICES);
         dataReceiver = new BroadcastReceiver() {
@@ -103,6 +104,8 @@ public class HealthSensorHscService extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         if (dataReceiver != null && context != null) {
             try {
                 context.unregisterReceiver(dataReceiver);
@@ -121,15 +124,16 @@ public class HealthSensorHscService extends BaseHealthSensor {
                 Log.w(TAG, "Error stopping service", e);
             }
         }
+        dataReceiver = null;
+        currentMeasureType = 0;
+
+        super.stop();
 
         if (currentCallBack != null) {
-            currentCallBack.onStop();
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
         }
-        releaseWakeLock();
-        dataReceiver = null;
-        currentCallBack = null;
-        busy = false;
-        currentMeasureType = 0;
     }
 
     @Override

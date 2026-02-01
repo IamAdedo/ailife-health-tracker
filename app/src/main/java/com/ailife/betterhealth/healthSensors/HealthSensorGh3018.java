@@ -46,6 +46,7 @@ public class HealthSensorGh3018 extends BaseHealthSensor {
 
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         try {
             HeartRateGh3018.openDev();
@@ -87,6 +88,8 @@ public class HealthSensorGh3018 extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
@@ -100,15 +103,16 @@ public class HealthSensorGh3018 extends BaseHealthSensor {
                 Log.e(TAG, "Error stopping native sensor: " + e.getMessage());
             }
         }
-
-        if (currentCallBack != null) {
-            currentCallBack.onStop();
-            currentCallBack = null;
-        }
-        releaseWakeLock();
-        busy = false;
         handler = null;
         runnable = null;
+
+        super.stop();
+
+        if (currentCallBack != null) {
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
+        }
     }
 
     @Override

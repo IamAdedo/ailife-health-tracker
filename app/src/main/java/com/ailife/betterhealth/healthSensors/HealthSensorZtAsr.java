@@ -115,6 +115,7 @@ public class HealthSensorZtAsr extends BaseHealthSensor {
 
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         boolean registered = sensorManager.registerListener(
                 mDataListener,
@@ -134,18 +135,22 @@ public class HealthSensorZtAsr extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
 
         if (sensorManager != null && mDataListener != null) {
             sensorManager.unregisterListener(mDataListener);
         }
+        sensorManager = null;
+        mSensor = null;
 
-        releaseWakeLock();
-        busy = false;
+        super.stop();
 
         if (currentCallBack != null) {
-            currentCallBack.onStop();
+            heartCallBack temp = currentCallBack;
             currentCallBack = null;
+            temp.onStop();
         }
     }
 

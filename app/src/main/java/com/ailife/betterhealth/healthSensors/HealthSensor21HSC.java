@@ -91,32 +91,43 @@ public class HealthSensor21HSC extends BaseHealthSensor {
         this.busy = true;
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
         sensorManager.registerListener(mDataListener, mSensor, SensorManager.SENSOR_DELAY_FASTEST);
         return true;
     }
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         if (currentMeasureType == 2) {
             HSCMode("1"); // Reset to HR mode when stopping oxygen measurement
         }
         if (sensorManager != null) {
             sensorManager.unregisterListener(mDataListener);
         }
-        if (currentCallBack != null) {
-            currentCallBack.onStop();
-        }
-        releaseWakeLock();
         sensorManager = null;
         mSensor = null;
-        currentCallBack = null;
-        busy = false;
         currentMeasureType = 0;
+
+        super.stop();
+
+        if (currentCallBack != null) {
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
+        }
     }
 
     private void HSCMode(String mode) {
-        if (!Objects.equals(SystemProperties.get("persist.sys.heartrate_test_mode", "0"), mode)) {
-            SystemProperties.setWroot("persist.sys.heartrate_test_mode", mode);
+        String key = "persist.sys.heartrate_test_mode";
+        if (!Objects.equals(SystemProperties.get(key, "0"), mode)) {
+            Log.d(TAG, "Setting " + key + " to " + mode + " (trying normal set)");
+            SystemProperties.set(key, mode);
+            if (!Objects.equals(SystemProperties.get(key, "0"), mode)) {
+                Log.d(TAG, "Normal set failed, falling back to root");
+                SystemProperties.setWroot(key, mode);
+            }
         }
     }
 

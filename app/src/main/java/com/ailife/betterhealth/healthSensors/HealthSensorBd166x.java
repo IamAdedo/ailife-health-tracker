@@ -46,6 +46,7 @@ public class HealthSensorBd166x extends BaseHealthSensor {
 
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         try {
             JniHall.openDev();
@@ -92,6 +93,8 @@ public class HealthSensorBd166x extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
@@ -105,15 +108,16 @@ public class HealthSensorBd166x extends BaseHealthSensor {
                 Log.e(TAG, "Error stopping native sensor: " + e.getMessage());
             }
         }
-
-        if (currentCallBack != null) {
-            currentCallBack.onStop();
-            currentCallBack = null;
-        }
-        releaseWakeLock();
-        busy = false;
         handler = null;
         runnable = null;
+
+        super.stop();
+
+        if (currentCallBack != null) {
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
+        }
     }
 
     @Override

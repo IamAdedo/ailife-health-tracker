@@ -51,6 +51,7 @@ public class HealthSensorHrs3300 extends BaseHealthSensor {
         this.busy = true;
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         handler = new Handler(Looper.getMainLooper());
         runnable = new Runnable() {
@@ -116,6 +117,10 @@ public class HealthSensorHrs3300 extends BaseHealthSensor {
         }
         buffer[0] = v1;
 
+        if (isTimeoutMode) {
+            return false;
+        }
+
         if (buffer[10] != 0) {
             int max = buffer[0];
             int min = buffer[0];
@@ -135,24 +140,26 @@ public class HealthSensorHrs3300 extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
         }
-        // Disable sensor
         if (context != null) {
             SysFsUtil.writeFile(context, PATH_ENABLE, "0");
         }
-
-        if (currentCallBack != null) {
-            currentCallBack.onStop();
-        }
-        releaseWakeLock();
         handler = null;
         runnable = null;
-        currentCallBack = null;
-        busy = false;
         currentMeasureType = 0;
+
+        super.stop();
+
+        if (currentCallBack != null) {
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
+        }
     }
 
     @Override

@@ -65,6 +65,7 @@ public class HealthSensor21 extends BaseHealthSensor {
         this.busy = true;
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
         sensorManager.registerListener(mDataListener, mSensor, SensorManager.SENSOR_DELAY_FASTEST);
         return true;
     }
@@ -81,17 +82,21 @@ public class HealthSensor21 extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         if (sensorManager != null) {
             sensorManager.unregisterListener(mDataListener);
         }
-        if (currentCallBack != null) {
-            currentCallBack.onStop();
-        }
-        releaseWakeLock();
         sensorManager = null;
         mSensor = null;
-        currentCallBack = null;
-        busy = false;
+
+        super.stop();
+
+        if (currentCallBack != null) {
+            heartCallBack temp = currentCallBack;
+            currentCallBack = null;
+            temp.onStop();
+        }
     }
 
     @Override

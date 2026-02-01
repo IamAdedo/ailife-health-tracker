@@ -19,6 +19,7 @@ public class HealthSensorFake extends BaseHealthSensor {
         stop();
         busy = true;
         currentCallBack = callBack;
+        startTimeout(callBack);
         fakeval = 65;
         Random random = new Random(System.currentTimeMillis());
         Log.d(TAG, "start fake heart rate");
@@ -53,6 +54,7 @@ public class HealthSensorFake extends BaseHealthSensor {
         stop();
         busy = true;
         currentCallBack = callBack;
+        startTimeout(callBack);
         fakeval = 95;
         Random random = new Random(System.currentTimeMillis());
         Log.d(TAG, "start fake blood oxygen");
@@ -87,6 +89,7 @@ public class HealthSensorFake extends BaseHealthSensor {
         stop();
         busy = true;
         currentCallBack = callBack;
+        startTimeout(callBack);
         Log.d(TAG, "start fake blood pressure");
         handler = new Handler(Looper.getMainLooper());
         runnable = new Runnable() {
@@ -108,18 +111,22 @@ public class HealthSensorFake extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
         }
         handler = null;
         runnable = null;
+        errorcount = 0;
+
+        super.stop();
+
         if (currentCallBack != null) {
             heartCallBack temp = currentCallBack;
             currentCallBack = null;
             temp.onStop();
         }
-        busy = false;
-        errorcount = 0;
     }
 
     @Override

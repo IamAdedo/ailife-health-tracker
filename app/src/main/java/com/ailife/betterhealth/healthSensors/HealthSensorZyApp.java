@@ -53,6 +53,7 @@ public class HealthSensorZyApp extends BaseHealthSensor implements SensorEventLi
         this.busy = true;
         resetBuffer();
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         // Enable sensor via sysfs
         String path = (measureType == 1) ? PATH_HR : PATH_O2;
@@ -114,6 +115,8 @@ public class HealthSensorZyApp extends BaseHealthSensor implements SensorEventLi
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
         if (handler != null && runnable != null) {
             handler.removeCallbacks(runnable);
@@ -130,19 +133,20 @@ public class HealthSensorZyApp extends BaseHealthSensor implements SensorEventLi
                 SysFsUtil.writeFile(context, path, "0");
             }
         }
+        handler = null;
+        runnable = null;
+        sensorManager = null;
+        offBodySensor = null;
+        currentMeasureType = 0;
+        isOnBody = true;
+
+        super.stop();
 
         if (currentCallBack != null) {
             heartCallBack temp = currentCallBack;
             currentCallBack = null;
             temp.onStop();
         }
-        releaseWakeLock();
-        handler = null;
-        runnable = null;
-        currentCallBack = null;
-        busy = false;
-        currentMeasureType = 0;
-        isOnBody = true;
     }
 
     @Override

@@ -99,7 +99,7 @@ public class HealthSensor21x31 extends BaseHealthSensor {
         }
 
         Log.d(TAG, "Starting measurement with sensor type " + sensorType +
-                   " (vendor: " + mSensor.getVendor() + ", name: " + mSensor.getName() + ")");
+                " (vendor: " + mSensor.getVendor() + ", name: " + mSensor.getName() + ")");
 
         currentMeasureType = measureType;
         currentCallBack = callBack;
@@ -111,13 +111,13 @@ public class HealthSensor21x31 extends BaseHealthSensor {
 
         // Acquire wake lock to keep device awake during measurement
         acquireWakeLock(context);
+        startTimeout(callBack);
 
         // Register sensor listener
         boolean registered = sensorManager.registerListener(
                 mDataListener,
                 mSensor,
-                SensorManager.SENSOR_DELAY_NORMAL
-        );
+                SensorManager.SENSOR_DELAY_NORMAL);
 
         if (!registered) {
             Log.e(TAG, "Failed to register sensor listener");
@@ -133,18 +133,22 @@ public class HealthSensor21x31 extends BaseHealthSensor {
 
     @Override
     public void stop() {
+        if (!busy)
+            return;
         Log.d(TAG, "Stopping measurement");
 
         if (sensorManager != null && mDataListener != null) {
             sensorManager.unregisterListener(mDataListener);
         }
+        sensorManager = null;
+        mSensor = null;
 
-        releaseWakeLock();
-        busy = false;
+        super.stop();
 
         if (currentCallBack != null) {
-            currentCallBack.onStop();
+            heartCallBack temp = currentCallBack;
             currentCallBack = null;
+            temp.onStop();
         }
     }
 
