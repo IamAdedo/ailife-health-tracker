@@ -12,6 +12,7 @@ public class StepSensorAndroid extends StepSensor {
     private SensorManager sensorManager;
     private Sensor sensor;
     private SensorEventListener listener;
+    private int offset = 0;
     private int steps = -1;
 
     @Override
@@ -27,6 +28,12 @@ public class StepSensorAndroid extends StepSensor {
             Log.d(TAG, "Step counter sensor not found");
             return false;
         }
+
+        // Load offset from SharedPreferences
+        offset = context.getSharedPreferences("StepSensorAndroid", Context.MODE_PRIVATE)
+                .getInt("offset", 0);
+        Log.d(TAG, "Loaded offset: " + offset);
+
         if (listener != null) {
             Log.d(TAG, "Listener already registered, skipping");
             return true;
@@ -35,7 +42,7 @@ public class StepSensorAndroid extends StepSensor {
             @Override
             public void onSensorChanged(android.hardware.SensorEvent event) {
                 steps = (int) event.values[0];
-                Log.d(TAG, "onSensorChanged: steps=" + steps);
+                Log.d(TAG, "onSensorChanged: rawSteps=" + steps + ", steps=" + (steps - offset));
             }
 
             @Override
@@ -60,8 +67,31 @@ public class StepSensorAndroid extends StepSensor {
 
     @Override
     public int getStep(Context context) {
-        Log.d(TAG, "getStep called, returning: " + steps);
-        return steps;
+        if (steps == -1)
+            return -1;
+
+        // Handle reboot: If hardware steps reset to 0, the offset becomes invalid.
+        if (steps < offset) {
+            Log.w(TAG, "Hardware steps (" + steps + ") less than offset (" + offset
+                    + "). Resetting offset to 0 due to reboot detection.");
+            offset = 0;
+            context.getSharedPreferences("StepSensorAndroid", Context.MODE_PRIVATE)
+                    .edit().putInt("offset", offset).apply();
+        }
+
+        int currentSteps = steps - offset;
+        Log.d(TAG, "getStep: raw=" + steps + ", offset=" + offset + ", returning=" + currentSteps);
+        return Math.max(0, currentSteps);
+    }
+
+    @Override
+    public void reset(Context context) {
+        if (steps != -1) {
+            offset = steps;
+            context.getSharedPreferences("StepSensorAndroid", Context.MODE_PRIVATE)
+                    .edit().putInt("offset", offset).apply();
+            Log.d(TAG, "Reset performed, new offset: " + offset);
+        }
     }
 
     @Override

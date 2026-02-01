@@ -64,6 +64,8 @@
     <string name="background_enable_dec">log your health data in background, a notification will be shown with your stats</string>
     <string name="log_type">Data to Log</string>
     <string name="log_interval">Measurement interval</string>
+    <string name="setting_alarm_logging">Use alarm for measurement</string>
+    <string name="setting_alarm_logging_dec">Use AlarmManager for measurement interval instead of Handler loop, this is more stable on some devices but might use more battery</string>
     <string name="detect_charging">Do not measure when charging</string>
     <string name="detect_charging_dec">when charging, sometimes random value can be measured, this option will prevent this</string>
     <string name="auto_start">Start on boot</string>

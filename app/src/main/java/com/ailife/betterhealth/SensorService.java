@@ -1,6 +1,7 @@
 package com.ailife.betterhealth;
 
 import android.app.Notification;
+import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -64,6 +65,7 @@ public class SensorService extends Service {
     boolean finished = true;
     static boolean isRunning = false;
     private boolean isIntentionalStop = false;
+    private boolean isFirstStartCommand = true;
     private BroadcastReceiver shutdownReceiver;
     StringBuilder debugInfo;
     private PowerManager.WakeLock wakeLock;
@@ -113,6 +115,20 @@ public class SensorService extends Service {
                 public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
                     if (key.equals("settingOverlayTypes")) {
                         updateOverlay();
+                    } else if (key.equals("settingAlarmLogging") || key.equals("settingLogInterval")
+                            || key.equals("settingWakeLock")) {
+                        Log.d(TAG, "Logging or WakeLock settings changed, rescheduling...");
+                        if (!sharedPreferences.getBoolean("settingAlarmLogging", false)) {
+                            if (sharedPreferences.getBoolean("settingWakeLock", false)) {
+                                acquireWakeLock();
+                            } else {
+                                releaseWakeLock();
+                            }
+                        }
+                        if (mRunnable != null) {
+                            m_Handler.removeCallbacksAndMessages(null);
+                            mRunnable.run();
+                        }
                     }
                 }
             };
@@ -150,6 +166,7 @@ public class SensorService extends Service {
         Log.d(TAG, "onStartCommand called");
         if (intent != null && intent.getBooleanExtra("intentional_stop", false)) {
             isIntentionalStop = true;
+            cancelLoggingAlarm();
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -158,116 +175,140 @@ public class SensorService extends Service {
         if (shutdownReceiver == null) {
             registerShutdownReceiver();
         }
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
 
-        // Check for evidence of a crash from a previous run (Heartbeat persistence)
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-        if (prefs.contains("service_last_alive_time")) {
-            long lastAlive = prefs.getLong("service_last_alive_time", 0);
-            prefs.edit().putLong("service_abnormal_stop_time", lastAlive).apply();
-            prefs.edit().remove("service_last_alive_time").apply();
-            Log.w(TAG, "Detected previous abnormal stop (sticky restart) at " + lastAlive);
-        }
-
-        try {
-            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-            if (sp.getBoolean("settingWakeLock", false)) {
-                PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
-                if (wakeLock == null) {
-                    wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
-                            "BetterHealthTracker:SensorServiceWakeLock");
-                }
-                if (!wakeLock.isHeld()) {
-                    wakeLock.acquire();
-                    Log.d(TAG, "Wake lock acquired");
-                }
+        if (isFirstStartCommand) {
+            isFirstStartCommand = false;
+            // Check for evidence of a crash from a previous run (Heartbeat persistence)
+            if (sp.contains("service_last_alive_time")) {
+                long lastAlive = sp.getLong("service_last_alive_time", 0);
+                sp.edit().putLong("service_abnormal_stop_time", lastAlive).apply();
+                sp.edit().remove("service_last_alive_time").apply();
+                Log.w(TAG, "Detected previous abnormal stop (sticky restart) at " + lastAlive);
             }
-        } catch (Exception e) {
-            Log.e(TAG, "Error in onStartCommand: " + e.getMessage(), e);
         }
+
+        // Initialize sensors and handlers before any intent processing
         hwlayer = HWlayer.getInstance(getApplicationContext());
-        measureHandler = new Handler();
-        measureRunnable = new Runnable() {
-            @Override
-            public void run() {
-                measureBloodOxygen();
-            }
-        };
-        m_Handler = new Handler();
-        mRunnable = new Runnable() {
-            @Override
-            public void run() {
-                debugInfo = new StringBuilder();
-                if (finished && !hwlayer.isBusy()) {
-                    BatteryManager batteryManager = (BatteryManager) getApplicationContext()
-                            .getSystemService(Context.BATTERY_SERVICE);
+        if (measureHandler == null)
+            measureHandler = new Handler();
+        if (measureRunnable == null) {
+            measureRunnable = new Runnable() {
+                @Override
+                public void run() {
+                    measureBloodOxygen();
+                }
+            };
+        }
+        if (m_Handler == null)
+            m_Handler = new Handler();
+        if (mRunnable == null) {
+            mRunnable = new Runnable() {
+                @Override
+                public void run() {
+                    debugInfo = new StringBuilder();
                     SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                    if (sp.getBoolean("settingChargingDetection", false) &&
-                            batteryManager.getIntProperty(
-                                    batteryManager.BATTERY_PROPERTY_STATUS) != BatteryManager.BATTERY_STATUS_DISCHARGING
-                            &&
-                            batteryManager.getIntProperty(
-                                    batteryManager.BATTERY_PROPERTY_STATUS) != BatteryManager.BATTERY_STATUS_UNKNOWN) {
-
-                        builder.setContentTitle(getText(R.string.notification_charging));
-                        if (sp.getBoolean("settingDebugService", false)) {
-                            builder.setContentText(getString(R.string.debug_charging)
-                                    + batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS));
+                    if (finished && !hwlayer.isBusy()) {
+                        if (sp.getBoolean("settingAlarmLogging", false)) {
+                            acquireWakeLock();
                         }
-                        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-                        notificationManager.notify(1, builder.build());
-                    } else {
-                        finished = false;
-                        steps = oxygen = heartrate = 0;
-                        Set<String> modes = sp.getStringSet("settingLogType",
-                                new HashSet<>(Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
-                        // ------------------step-----------------//
-                        if (modes.contains("steps")) {
-                            int currentsteps = hwlayer.steps();
-                            if (previoussteps > 65535) {
-                                steps = 0;
-                            } else {
-                                if (previoussteps > currentsteps) {
-                                    if (previoussteps > 60000) {
-                                        steps = (65536 - previoussteps) + currentsteps;// overflow
-                                    }
+                        BatteryManager batteryManager = (BatteryManager) getApplicationContext()
+                                .getSystemService(Context.BATTERY_SERVICE);
+                        if (sp.getBoolean("settingChargingDetection", false) &&
+                                batteryManager.getIntProperty(
+                                        batteryManager.BATTERY_PROPERTY_STATUS) != BatteryManager.BATTERY_STATUS_DISCHARGING
+                                &&
+                                batteryManager.getIntProperty(
+                                        batteryManager.BATTERY_PROPERTY_STATUS) != BatteryManager.BATTERY_STATUS_UNKNOWN) {
+
+                            builder.setContentTitle(getText(R.string.notification_waiting_data));
+                            if (sp.getBoolean("settingDebugService", false)) {
+                                builder.setContentText(getString(R.string.debug_charging)
+                                        + batteryManager.getIntProperty(batteryManager.BATTERY_PROPERTY_STATUS));
+                            }
+                            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+                            notificationManager.notify(1, builder.build());
+                        } else {
+                            finished = false;
+                            steps = oxygen = heartrate = 0;
+                            Set<String> modes = sp.getStringSet("settingLogType",
+                                    new HashSet<>(
+                                            Arrays.asList(getResources().getStringArray(R.array.log_type_default))));
+                            // ------------------step-----------------//
+                            if (modes.contains("steps")) {
+                                int currentsteps = hwlayer.steps();
+                                if (previoussteps > 65535) {
+                                    steps = 0;
                                 } else {
-                                    steps = currentsteps - previoussteps;
+                                    if (previoussteps > currentsteps) {
+                                        if (previoussteps > 60000) {
+                                            steps = (65536 - previoussteps) + currentsteps;// overflow
+                                        }
+                                    } else {
+                                        steps = currentsteps - previoussteps;
+                                    }
+                                }
+                                debugInfo.append(getString(R.string.debug_raw_steps));
+                                debugInfo.append(currentsteps);
+                                debugInfo.append(", ");
+                                debugInfo.append(getString(R.string.debug_prev_steps));
+                                debugInfo.append(previoussteps);
+                                debugInfo.append(", ");
+                                debugInfo.append(getString(R.string.debug_steps));
+                                debugInfo.append(steps);
+                                debugInfo.append(", ");
+                                previoussteps = currentsteps;
+
+                            }
+                            // -------------heart--------------//
+                            boolean measurementStarted = false;
+                            if (modes.contains("heartrate")) {
+                                if (measureHeartRate()) {
+                                    measurementStarted = true;
+                                }
+                            } else if (modes.contains("bloodoxygen")) {
+                                if (measureBloodOxygen()) {
+                                    measurementStarted = true;
                                 }
                             }
-                            debugInfo.append(getString(R.string.debug_raw_steps));
-                            debugInfo.append(currentsteps);
-                            debugInfo.append(", ");
-                            debugInfo.append(getString(R.string.debug_prev_steps));
-                            debugInfo.append(previoussteps);
-                            debugInfo.append(", ");
-                            debugInfo.append(getString(R.string.debug_steps));
-                            debugInfo.append(steps);
-                            debugInfo.append(", ");
-                            previoussteps = currentsteps;
 
+                            if (!measurementStarted) {
+                                setFinished();
+                            }
                         }
-                        // -------------heart--------------//
-                        if (modes.contains("heartrate")) {
-                            measureHeartRate();
-                        } else if (modes.contains("bloodoxygen")) {
-                            measureBloodOxygen();
-                        } else {
-                            setFinished();
-                        }
+                    } else {
+                        debugInfo.append("previous task is not finished");
                     }
-                } else {
-                    debugInfo.append("previous task is not finished");
-                }
-                // ------------------loop-----------------//
-                SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
-                // Heartbeat: Update last alive time
-                sp.edit().putLong("service_last_alive_time", System.currentTimeMillis()).apply();
+                    // ------------------loop-----------------//
+                    // Heartbeat: Update last alive time
+                    sp.edit().putLong("service_last_alive_time", System.currentTimeMillis()).apply();
 
-                m_Handler.removeCallbacksAndMessages(null);
-                m_Handler.postDelayed(mRunnable, Integer.parseInt(sp.getString("settingLogInterval", "15")) * 60000L);
-            }
-        };
-        mRunnable.run(); // missing
+                    m_Handler.removeCallbacksAndMessages(null);
+                    if (sp.getBoolean("settingAlarmLogging", false)) {
+                        scheduleNextLoggingAlarm();
+                    } else {
+                        cancelLoggingAlarm();
+                        m_Handler.postDelayed(mRunnable,
+                                Integer.parseInt(sp.getString("settingLogInterval", "15")) * 60000L);
+                    }
+                }
+            };
+        }
+
+        // Trigger or normal run
+        if (intent != null && intent.getBooleanExtra("trigger_measurement", false)) {
+            Log.d(TAG, "Triggered by AlarmManager");
+            m_Handler.removeCallbacksAndMessages(null);
+            mRunnable.run();
+            return START_STICKY;
+        }
+
+        // Only use long-lived WakeLock if NOT using AlarmManager logging
+        if (!sp.getBoolean("settingAlarmLogging", false) && sp.getBoolean("settingWakeLock", false)) {
+            acquireWakeLock();
+        }
+
+        mRunnable.run();
         return START_STICKY;
     }
 
@@ -329,21 +370,18 @@ public class SensorService extends Service {
         super.onTaskRemoved(rootIntent);
     }
 
-    private void measureHeartRate() {
-        hwlayer.heartrate(new heartCallBack() {
+    private boolean measureHeartRate() {
+        return hwlayer.heartrate(new heartCallBack() {
             @Override
             public void onError() {
-
             }
 
             @Override
             public void onWait() {
-
             }
 
             @Override
             public void onInstaVal(int i, int j) {
-
             }
 
             @Override
@@ -365,26 +403,22 @@ public class SensorService extends Service {
 
             @Override
             public void onGiveUp() {
-
             }
         });
     }
 
-    private void measureBloodOxygen() {
-        hwlayer.bloodoxygen(new heartCallBack() {
+    private boolean measureBloodOxygen() {
+        return hwlayer.bloodoxygen(new heartCallBack() {
             @Override
             public void onError() {
-
             }
 
             @Override
             public void onWait() {
-
             }
 
             @Override
             public void onInstaVal(int i, int j) {
-
             }
 
             @Override
@@ -399,7 +433,6 @@ public class SensorService extends Service {
 
             @Override
             public void onGiveUp() {
-
             }
         });
     }
@@ -443,6 +476,11 @@ public class SensorService extends Service {
 
         }
         finished = true;
+
+        // Release temporary WakeLock if using AlarmManager logging
+        if (sp.getBoolean("settingAlarmLogging", false)) {
+            releaseWakeLock();
+        }
     }
 
     private void createNotificationChannel() {
@@ -532,6 +570,59 @@ public class SensorService extends Service {
 
     public static boolean isRunning() {
         return isRunning;
+    }
+
+    private void acquireWakeLock() {
+        if (wakeLock == null) {
+            PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                    "BetterHealthTracker:SensorServiceWakeLock");
+        }
+        if (!wakeLock.isHeld()) {
+            wakeLock.acquire();
+            Log.d(TAG, "Wake lock acquired");
+        }
+    }
+
+    private void releaseWakeLock() {
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+            Log.d(TAG, "Wake lock released");
+        }
+    }
+
+    public void scheduleNextLoggingAlarm() {
+        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+        int intervalMinutes = Integer.parseInt(sp.getString("settingLogInterval", "15"));
+        long triggerAtMillis = System.currentTimeMillis() + (intervalMinutes * 60000L);
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(this, LoggingAlarmReceiver.class);
+        intent.setAction(LoggingAlarmReceiver.ACTION_TRIGGER_LOGGING);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 1, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+            } else {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+        } else {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent);
+        }
+        Log.d(TAG, "Next logging alarm scheduled in " + intervalMinutes + " minutes");
+    }
+
+    public void cancelLoggingAlarm() {
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(this, LoggingAlarmReceiver.class);
+        intent.setAction(LoggingAlarmReceiver.ACTION_TRIGGER_LOGGING);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 1, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        alarmManager.cancel(pendingIntent);
     }
 
     private void showOverlay(String text) {

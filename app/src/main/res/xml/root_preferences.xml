@@ -60,6 +60,12 @@
             android:defaultValue="15"
             app:useSimpleSummaryProvider="true"/>
         <SwitchPreferenceCompat
+            android:key="settingAlarmLogging"
+            android:title="@string/setting_alarm_logging"
+            android:summary="@string/setting_alarm_logging_dec"
+            android:dependency="settingBackgroundEnabled"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
             android:key="settingChargingDetection"
             android:title="@string/detect_charging"
             android:defaultValue="false"

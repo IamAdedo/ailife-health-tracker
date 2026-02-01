@@ -167,6 +167,15 @@
             android:enabled="true"
             android:exported="true" />
 
+        <receiver
+            android:name=".LoggingAlarmReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.ailife.betterhealth.TRIGGER_LOGGING" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
     <queries>

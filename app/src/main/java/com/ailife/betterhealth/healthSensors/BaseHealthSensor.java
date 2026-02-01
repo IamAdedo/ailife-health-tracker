@@ -37,6 +37,20 @@ public abstract class BaseHealthSensor extends HealthSensor {
         startTime = System.currentTimeMillis();
     }
 
+    protected boolean checkTimeout(heartCallBack callBack) {
+        if (context != null) {
+            android.content.SharedPreferences sp = androidx.preference.PreferenceManager
+                    .getDefaultSharedPreferences(context);
+            int timeout = sp.getInt("settingSensorTimeout", 20);
+            if (System.currentTimeMillis() - startTime > timeout * 1000L) {
+                // If it's a timeout, return the last stable value or 0
+                callBack.onStableVal(buffer[0], 0);
+                return true;
+            }
+        }
+        return false;
+    }
+
     protected boolean calculateStableValue(int newValue, heartCallBack callBack) {
         if (newValue != 0) {
             for (int x = 10; x > 0; x--) {
@@ -45,19 +59,8 @@ public abstract class BaseHealthSensor extends HealthSensor {
             buffer[0] = newValue;
             callBack.onInstaVal(newValue, 0);
 
-            if (context != null) {
-                android.content.SharedPreferences sp = androidx.preference.PreferenceManager
-                        .getDefaultSharedPreferences(context);
-                String stopCondition = sp.getString("settingSensorStopCondition", "stable");
-                int timeout = sp.getInt("settingSensorTimeout", 20);
-
-                if (stopCondition.equals("timeout")) {
-                    if (System.currentTimeMillis() - startTime > timeout * 1000L) {
-                        callBack.onStableVal(newValue, 0);
-                        return true;
-                    }
-                    return false;
-                }
+            if (checkTimeout(callBack)) {
+                return true;
             }
 
             if ((buffer[10] != 0)
