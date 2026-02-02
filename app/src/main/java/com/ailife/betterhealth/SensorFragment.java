@@ -33,6 +33,8 @@ public class SensorFragment extends Fragment {
     TextView tvHeartSub;
     TextView tvOxygenSub;
     TextView tvPressureSub;
+    View layoutOxygen;
+    View layoutPressure;
 
     Handler handler;
     Runnable runnable;
@@ -150,6 +152,16 @@ public class SensorFragment extends Fragment {
         tvHeartSub = rootView.findViewById(R.id.tvHeartSub);
         tvOxygenSub = rootView.findViewById(R.id.tvOxygenSub);
         tvPressureSub = rootView.findViewById(R.id.tvPressureSub);
+
+        layoutOxygen = rootView.findViewById(R.id.layoutOxygen);
+        layoutPressure = rootView.findViewById(R.id.layoutPressure);
+
+        if (!hwlayer.checkOxygen()) {
+            layoutOxygen.setVisibility(View.GONE);
+        }
+        if (!hwlayer.checkPressure()) {
+            layoutPressure.setVisibility(View.GONE);
+        }
 
         SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
 
